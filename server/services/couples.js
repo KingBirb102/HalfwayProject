@@ -167,6 +167,20 @@ export function updateProfile(userId, { name, timezone }) {
   }
 }
 
+/**
+ * Sets the couple's anniversary date ONLY if nobody has set one yet. Never overwrites.
+ * (The person who creates the couple is asked first; their partner is asked only if
+ * they skipped it. A date of "unknown" is just an empty value and is perfectly valid.)
+ * @returns {boolean} true if the date was saved, false if the couple already had one
+ */
+export function setAnniversaryIfEmpty(coupleId, date) {
+  const row = get(
+    'UPDATE couples SET anniversary_date = ? WHERE id = ? AND anniversary_date IS NULL RETURNING id',
+    date, coupleId,
+  );
+  return Boolean(row);
+}
+
 /** The couple row and its members (oldest first). */
 export function getCoupleWithMembers(coupleId) {
   const couple = get('SELECT id, code, anniversary_date FROM couples WHERE id = ?', coupleId);

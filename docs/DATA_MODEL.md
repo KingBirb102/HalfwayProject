@@ -26,6 +26,8 @@ meta: small key/value notes (question-file fingerprint, saved rate-limit lockout
 
 **couples**: `id`, `code` (unique, 8 chars from an alphabet without 0/O/1/I/L), `anniversary_date` (optional, used in phase 3), `created_at`.
 
+`anniversary_date` has one source of truth: this column. Empty (NULL) means "unknown" and is valid. Only the person who creates the couple is asked up front. The second person is asked after joining, and only if it is still empty. The rule is one statement (`UPDATE … WHERE anniversary_date IS NULL`), so once set it is never overwritten. There is no way to change it afterwards yet; that belongs to phase 3 (important days).
+
 **users**: `id`, `couple_id`, `display_name`, `timezone` (IANA name), `token_hash` (SHA-256 of the device token, unique), `recovery_pin_hash` (`scrypt$salt$hash`), `created_at`, `last_seen_at`. Names must differ within a couple, case-insensitively (a unique index on `lower(display_name)`), because recovery identifies you by code + name + PIN.
 
 **questions**: `id` (stable slug like `ldr-002`), `category`, `text`, `source` (`builtin` now, `custom` in phase 2), `couple_id` (NULL = everyone), `created_by`, `active` (1/0). Rows are never deleted. Removing a question from the JSON sets `active=0`, so past days keep their text.

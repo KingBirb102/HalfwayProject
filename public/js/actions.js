@@ -29,6 +29,11 @@ export async function updateProfile(changes) {
   await socket.request('update_profile', changes);
 }
 
+/** Saves the anniversary, only if the couple doesn't have one yet (the server enforces that). */
+export async function setAnniversary(date) {
+  await socket.request('set_anniversary', { date });
+}
+
 export function signOutLocally() {
   socket.clearToken();
   store.setState({ auth: 'signed_out', server: null, pending: [] });

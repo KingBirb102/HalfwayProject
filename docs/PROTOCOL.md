@@ -18,8 +18,8 @@ Connect to `/ws`. Every message, both directions, is JSON in one envelope:
 
 | type | payload | Needs sign-in | Reply |
 | --- | --- | --- | --- |
-| `create_couple` | `{ name, timezone, pin, anniversaryDate? }` | no | `auth_ok` with `token` + `state` |
-| `join_couple` | `{ code, name, timezone, pin, anniversaryDate? }` | no | `auth_ok` with `token` + `state` |
+| `create_couple` | `{ name, timezone, pin, anniversaryDate? }` (the date is optional; leaving it out means "unknown") | no | `auth_ok` with `token` + `state` |
+| `join_couple` | `{ code, name, timezone, pin }` (the app no longer sends a date here; see `set_anniversary`) | no | `auth_ok` with `token` + `state` |
 | `recover` | `{ code, name, pin }` | no | `auth_ok` with a NEW `token` (old phone is signed out) |
 | `auth` | `{ token }` | no | `auth_ok` with `state` |
 | `sync` | `{}` | yes | `state` |
@@ -27,6 +27,7 @@ Connect to `/ws`. Every message, both directions, is JSON in one envelope:
 | `submit_answer` | `{ id, dailyId, body }` (max 2000) | yes | `ack { id, createdAt }` |
 | `send_message` | `{ id, dailyId, body }` (max 1000) | yes | `ack { id, createdAt }` |
 | `edit_message` | `{ id, body }` | yes | `ack { id }` |
+| `set_anniversary` | `{ date }` (`YYYY-MM-DD`) | yes | `ack { ok, saved }`. `saved` is false if the couple already has a date (it is never overwritten). Both phones then get a fresh `state`. |
 | `update_profile` | `{ name?, timezone? }` | yes | `ack` (then a fresh `state` to both) |
 | `ping` (JSON form) | `{}` | no | `pong { t }` |
 

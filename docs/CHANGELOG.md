@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.0: Anniversary question simplified
+
+- Only the person who creates the couple is asked for the anniversary during setup.
+- The person who joins is asked only AFTER joining, and only if the creator skipped it
+  (new message `set_anniversary`). A date that is already set is never overwritten.
+- No date at all ("unknown") is valid.
+- Tests: new unit tests and a new end-to-end test for this rule. The end-to-end suite also now
+  puts a time-zone change back after testing it, because that change can legitimately start a
+  new day depending on the time of day the tests run.
+- Deploy note: the Hub's database is unchanged, so nothing to reset. Just push the files.
+
 ## 2.0.0: Moved from Render + Neon to Cloudflare
 
 - Hosting: one Cloudflare Worker (front door) + one Durable Object, "the Hub", on the free plan.

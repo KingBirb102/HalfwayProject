@@ -59,8 +59,29 @@ function stopWorker() {
   });
 }
 
+/**
+ * The app starts a new day at midnight (in the couple's earliest time zone). If the test
+ * happened to run across that moment, the "today" it is checking would change under it and
+ * fail for a reason that has nothing to do with a bug. So if midnight is close in any of
+ * the zones used below, wait for it to pass first.
+ */
+async function waitOutMidnight() {
+  const RUN_MINUTES = 4; // the whole run takes about a minute; this is a generous margin
+  for (const zone of ['America/New_York', 'America/Chicago', 'America/Los_Angeles']) {
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: false }).formatToParts(new Date());
+    const get = (type) => Number(parts.find((p) => p.type === type).value) % 24;
+    const secondsIntoDay = get('hour') * 3600 + get('minute') * 60 + get('second');
+    const secondsToMidnight = 86400 - secondsIntoDay;
+    if (secondsToMidnight < RUN_MINUTES * 60) {
+      console.log(`[test] midnight in ${zone} is ${secondsToMidnight}s away; waiting for it to pass`);
+      await new Promise((resolve) => setTimeout(resolve, (secondsToMidnight + 5) * 1000));
+    }
+  }
+}
+
 before(async () => {
   if (!ENABLED) return;
+  await waitOutMidnight();
   persistDir = mkdtempSync(join(tmpdir(), 'halfway-test-'));
   await startWorker();
 });
@@ -273,6 +294,12 @@ test('profile: changing a time zone reaches both phones; duplicate names are ref
   assert.equal(ok.type, 'ack');
   const pushed = await couple.a.waitFor((e) => e.type === 'state' && couple.a.frames.indexOf(e) >= mark);
   assert.equal(pushed.payload.partner.timezone, 'America/Chicago');
+
+  // Put it back. Depending on the time of day, Chicago and Los Angeles can be on different
+  // dates, and a change of zone can legitimately start a new day (that is a real rule, tested
+  // in services.test.js). Restoring the zone brings back the original day for the tests below.
+  const back = await couple.l.send('update_profile', { timezone: 'America/Los_Angeles' });
+  assert.equal(back.type, 'ack');
 });
 
 test('sign back in with the saved token on a new connection', opts, async () => {
@@ -348,6 +375,33 @@ test('admin: status shows counts only; reset needs confirmation and wipes people
   const p = await openPhone();
   assert.equal((await p.send('auth', { token: couple.tokens.a })).type, 'error');
   p.ws.close();
+});
+
+test('anniversary: creator skips, joiner fills it in once; a later attempt cannot overwrite it', opts, async () => {
+  const a = await openPhone();
+  const created = await a.send('create_couple', { name: 'Ann', timezone: 'America/New_York', pin: '1234' }); // no date: "unknown" is valid
+  assert.equal(created.type, 'auth_ok');
+  assert.equal(created.payload.state.couple.anniversaryDate, null);
+
+  const l = await openPhone();
+  const joined = await l.send('join_couple', { code: created.payload.state.couple.code, name: 'Lee', timezone: 'America/Chicago', pin: '5678' });
+  assert.equal(joined.payload.state.couple.anniversaryDate, null); // so the app knows to ask the joiner
+
+  const mark = a.frames.length;
+  const first = await l.send('set_anniversary', { date: '2024-02-29' });
+  assert.deepEqual(first.payload, { ok: true, saved: true });
+  const pushed = await a.waitFor((e) => e.type === 'state' && a.frames.indexOf(e) >= mark);
+  assert.equal(pushed.payload.couple.anniversaryDate, '2024-02-29'); // the creator's phone hears about it
+
+  const second = await a.send('set_anniversary', { date: '2025-01-01' });
+  assert.deepEqual(second.payload, { ok: true, saved: false });
+  assert.equal((await a.send('sync')).payload.couple.anniversaryDate, '2024-02-29');
+
+  assert.equal((await a.send('set_anniversary', { date: null })).payload.code, 'bad_request');
+  assert.equal((await a.send('set_anniversary', { date: 'not-a-date' })).payload.code, 'bad_request');
+  assert.equal((await a.send('set_anniversary', { date: '2999-01-01' })).payload.code, 'bad_request');
+  a.ws.close();
+  l.ws.close();
 });
 
 test('the server log never contains message text, tokens or PINs', opts, async () => {

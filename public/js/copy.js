@@ -70,6 +70,7 @@ export const copy = {
   together: {
     title: 'When did you two get together?',
     lede: "Totally optional. We'll use it for little anniversary things later.",
+    ledeJoiner: "Your partner skipped this one, so you can add it if you know the date. Totally optional.",
     label: 'Our day',
     next: 'Continue',
     skip: 'Skip for now',

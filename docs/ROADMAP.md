@@ -21,7 +21,7 @@ Search the code for `EXTENSION POINT (phase N)` to find each hook.
 
 ## Phase 3: important days
 
-`couples.anniversary_date` already exists and is returned in the state view. Add a table
+`couples.anniversary_date` already exists and is returned in the state view. It is currently set once (creator first, else the joiner) and never changed, so phase 3 needs an "edit" path, with a decision on whether either partner may change it. Add a table
 `important_days` (migration `00x_`), a Settings section, and show a countdown on Today.
 
 ## Phase 4: mood faces and a widget

@@ -13,7 +13,7 @@ import { all, get } from '../server/db.js';
 import { runMigrations } from '../server/migrate.js';
 import { seedQuestions, loadQuestionFile } from '../server/services/questions.js';
 import {
-  createCouple, joinCouple, recoverAccess, authenticateToken, updateProfile, getCoupleWithMembers,
+  createCouple, joinCouple, recoverAccess, authenticateToken, updateProfile, getCoupleWithMembers, setAnniversaryIfEmpty,
 } from '../server/services/couples.js';
 import { ensureToday, chooseQuestion, setDayCreatedHook } from '../server/services/daily.js';
 import { insertMessage, editMessage, getMessagesForDaily } from '../server/services/messages.js';
@@ -257,4 +257,25 @@ test('state view never contains token or PIN hashes', async () => {
   const row = get('SELECT token_hash, recovery_pin_hash FROM users WHERE id = ?', a.userId);
   assert.ok(!sent.includes(row.token_hash));
   assert.ok(!sent.includes(row.recovery_pin_hash));
+});
+
+test('anniversary: "unknown" (empty) is valid, the first date set wins, and nothing overwrites it', async () => {
+  freshDatabase();
+  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234' }); // creator skips it
+  const l = await joinCouple({ code: a.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '5678' });
+  assert.equal(getCoupleWithMembers(a.coupleId).couple.anniversary_date, null);
+  assert.equal(viewFor(a.coupleId, l.userId).couple.anniversaryDate, null);
+
+  assert.equal(setAnniversaryIfEmpty(a.coupleId, '2024-02-29'), true); // the joiner fills it in
+  assert.equal(setAnniversaryIfEmpty(a.coupleId, '2025-01-01'), false); // too late: it is already set
+  assert.equal(getCoupleWithMembers(a.coupleId).couple.anniversary_date, '2024-02-29');
+  assert.equal(viewFor(a.coupleId, a.userId).couple.anniversaryDate, '2024-02-29');
+});
+
+test('anniversary: the creator\'s date is kept even if the joiner sends a different one', async () => {
+  freshDatabase();
+  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234', anniversaryDate: '2023-05-06' });
+  await joinCouple({ code: a.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '5678', anniversaryDate: '2020-01-01' });
+  assert.equal(getCoupleWithMembers(a.coupleId).couple.anniversary_date, '2023-05-06');
+  assert.equal(setAnniversaryIfEmpty(a.coupleId, '2021-01-01'), false);
 });

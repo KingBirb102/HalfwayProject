@@ -8,13 +8,19 @@
  *           tzPicker.js, toast.js, lib/mascot.js, lib/motion.js, lib/tz.js, lib/storage.js
  *
  * STEP ORDER
- *   welcome > name > choice > [code, joiners only] > timezone > pin > together
- *   > [share, creators only] > [a2hs, iPhone Safari only] > finish
- *   (plus a separate "recover" screen for signing back in on a new phone)
+ *   creators: welcome > name > choice > timezone > pin > together > share > [a2hs] > finish
+ *   joiners:  welcome > name > choice > code > timezone > pin > [together] > [a2hs] > finish
+ *   ([a2hs] only on iPhone Safari. "recover" is a separate screen for a new phone.)
  *
- * WHY THE ACCOUNT IS CREATED AFTER THE "together" STEP, not at "choice":
+ * WHEN THE ACCOUNT IS CREATED, and why it isn't at "choice":
  * the server needs your time zone and PIN to create you, so we collect everything first
- * and make one request. Creators then see their code on the "share" step.
+ * and make one request. For creators that is after "together" (their date goes in the
+ * same request); for joiners it is right after "pin".
+ *
+ * THE ANNIVERSARY QUESTION: only the person who creates the couple is asked up front.
+ * The joiner is asked only AFTER joining, and only if the creator skipped it (the
+ * server never overwrites a date that is already set). Skipping leaves it empty
+ * ("unknown"), which is perfectly valid.
  */
 
 import { h, stagger, copyText } from '../lib/dom.js';
@@ -54,6 +60,7 @@ export function createOnboarding({ onDone }) {
     timezone: detectTimeZone(),
     together: null,
     accountCreated: false,
+    askTogether: false, // joiners only: true if the creator skipped the date, so we ask now
     pin: '', // memory only
     codeError: '',
     nameError: '',
@@ -69,7 +76,8 @@ export function createOnboarding({ onDone }) {
   function stepsFor() {
     const steps = ['welcome', 'name', 'choice'];
     if (ob.path === 'join') steps.push('code');
-    steps.push('timezone', 'pin', 'together');
+    steps.push('timezone', 'pin');
+    if (ob.path === 'create' || ob.askTogether) steps.push('together');
     if (ob.path === 'create') steps.push('share');
     if (shouldShowHomeScreenGuide()) steps.push('a2hs');
     steps.push('finish');
@@ -83,8 +91,10 @@ export function createOnboarding({ onDone }) {
     if (!steps.includes(ob.step)) ob.step = 'welcome';
     const index = steps.indexOf(ob.step);
     if (!ob.accountCreated && index > steps.indexOf('pin')) ob.step = 'pin'; // the PIN isn't saved, so ask again
-    if (ob.accountCreated && index < steps.indexOf('timezone') + 3) {
-      ob.step = steps[steps.indexOf('together') + 1];
+    // Once the account exists, never go back to the steps that collect its details.
+    const lastDetailsStep = steps.indexOf(ob.path === 'create' ? 'together' : 'pin');
+    if (ob.accountCreated && index <= lastDetailsStep) {
+      ob.step = steps[Math.min(lastDetailsStep + 1, steps.length - 1)];
     }
   })();
 
@@ -115,7 +125,9 @@ export function createOnboarding({ onDone }) {
     [...progress.children].forEach((seg, i) => seg.classList.toggle('is-done', i < position));
     progress.setAttribute('aria-valuenow', String(Math.round((position / track.length) * 100)));
     progress.setAttribute('aria-label', `Step ${position} of ${track.length}`);
-    const showBack = ob.step === 'recover' || !NO_BACK_ON.has(ob.step);
+    // A joiner's "together" step comes after their account exists, so there is no going back from it.
+    const joinerAfterAccount = ob.step === 'together' && ob.path === 'join';
+    const showBack = ob.step === 'recover' || (!NO_BACK_ON.has(ob.step) && !joinerAfterAccount);
     backButton.style.setProperty('visibility', showBack ? 'visible' : 'hidden');
   }
 
@@ -177,6 +189,41 @@ export function createOnboarding({ onDone }) {
   function showError(node, message) {
     node.textContent = message || '';
     node.hidden = !message;
+  }
+
+  /**
+   * Creates the account on the server. Returns true on success.
+   * If the server says the code or name is a problem, it sends the person back to that
+   * step; any other problem goes to `onError(message)` so the current step can show it.
+   */
+  async function createAccount(date, onError) {
+    try {
+      const base = { name: ob.name, timezone: ob.timezone, pin: ob.pin };
+      if (ob.path === 'create') {
+        if (date) base.anniversaryDate = date;
+        await actions.createCouple(base);
+      } else {
+        await actions.joinCouple({ ...base, code: ob.code });
+        // Ask about the date only if the creator left it empty.
+        const server = store.getState().server;
+        ob.askTogether = !(server && server.couple && server.couple.anniversaryDate);
+      }
+      ob.pin = '';
+      ob.accountCreated = true;
+      persist();
+      return true;
+    } catch (err) {
+      if (err.code === 'code_not_found' || err.code === 'code_locked') {
+        ob.codeError = errorText(err);
+        show('code', 'back');
+      } else if (err.code === 'name_taken') {
+        ob.nameError = errorText(err);
+        show('name', 'back');
+      } else {
+        onError(errorText(err));
+      }
+      return false;
+    }
   }
 
   // ---- the steps -------------------------------------------------------
@@ -357,9 +404,17 @@ export function createOnboarding({ onDone }) {
         second.setError(complete && !matches);
         showError(error, complete && !matches ? copy.pin.mismatch : '');
       }
-      function finish() {
+      async function finish() {
         ob.pin = first.getValue(); // kept in memory only, never saved
-        next();
+        if (ob.path !== 'join') return next(); // creators make their account after the next step
+        button.disabled = true;
+        showError(error, '');
+        const ok = await createAccount(null, (message) => {
+          button.disabled = false;
+          showError(error, message);
+        });
+        if (ok) next();
+        return undefined;
       }
       showError(error, '');
       return {
@@ -386,26 +441,26 @@ export function createOnboarding({ onDone }) {
         persist();
         buttons.forEach((b) => (b.disabled = true));
         showError(error, '');
+        const failed = (message) => {
+          buttons.forEach((b) => (b.disabled = false));
+          showError(error, message);
+        };
+
+        if (ob.path === 'create') {
+          // The creator's date goes in with the account.
+          const ok = await createAccount(date, failed);
+          if (ok) next();
+          else buttons.forEach((b) => (b.disabled = false));
+          return;
+        }
+
+        // A joiner already has an account. Save the date if they gave one (the server
+        // only accepts it if the couple still has none).
         try {
-          const base = { name: ob.name, timezone: ob.timezone, pin: ob.pin };
-          if (ob.together) base.anniversaryDate = ob.together;
-          if (ob.path === 'create') await actions.createCouple(base);
-          else await actions.joinCouple({ ...base, code: ob.code });
-          ob.pin = '';
-          ob.accountCreated = true;
-          persist();
+          if (date) await actions.setAnniversary(date);
           next();
         } catch (err) {
-          buttons.forEach((b) => (b.disabled = false));
-          if (err.code === 'code_not_found' || err.code === 'code_locked') {
-            ob.codeError = errorText(err);
-            show('code', 'back');
-          } else if (err.code === 'name_taken') {
-            ob.nameError = errorText(err);
-            show('name', 'back');
-          } else {
-            showError(error, errorText(err));
-          }
+          failed(errorText(err));
         }
       }
 
@@ -415,7 +470,7 @@ export function createOnboarding({ onDone }) {
       return {
         el: layout({
           title: copy.together.title,
-          lede: copy.together.lede,
+          lede: ob.path === 'join' ? copy.together.ledeJoiner : copy.together.lede,
           body: [h('div', { class: 'ob-form' }, h('label', { class: 'label', for: 'ob-date' }, copy.together.label), input, error)],
           actions: [go, skip],
         }),
