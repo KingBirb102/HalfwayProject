@@ -51,6 +51,26 @@ Cloudflare's free plan limits database rows written per day. The app is careful:
 not rewrite the questions on each start, updates `last_seen_at` at most every 5 minutes,
 and only saves rate-limit state when it changes.
 
+## Looking at your data (Data Studio)
+
+The tables above live inside the Hub, not in D1, so look for them here instead:
+
+1. Cloudflare dashboard → **Durable Objects** (it may sit under **Workers & Pages** or **Storage & databases**).
+2. Click the namespace for **Hub** (it may be shown as `halfway-Hub`).
+3. Click **Data Studio**.
+4. When it asks for the object, choose the **name** option and type `hub` (all lowercase).
+5. Click a table in the list to browse it, or use the **Query** tab to run SQL, for example
+   `SELECT id, display_name, timezone, last_seen_at FROM users;` or
+   `SELECT count(*) FROM messages;`
+
+Things to know: Data Studio is marked Beta, needs Editor access to the Worker (you own it,
+so you have that), and it talks to the live app: queries count toward your free-plan
+limits and are recorded in Cloudflare's audit log. Treat it like production: look freely,
+but **do not edit or delete rows by hand** unless you know why. Prefer `/admin/reset` for
+wiping. Also, it will show message text, including your partner's answer before you have
+answered, which the app itself never does. Looking defeats the point of the game, so
+stick to counts or the `users` table.
+
 ## Wiping test data
 
 Use the optional `/admin/reset` link (see `docs/DEPLOY.md` step 7), or delete the local

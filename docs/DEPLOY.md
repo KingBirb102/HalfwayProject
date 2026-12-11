@@ -122,8 +122,9 @@ and you can roll back to an earlier one there.
 - Cloudflare limits how much a free account can do per day (requests, database rows
   written). For two people, you will be nowhere near it. If you ever hit a limit, the app
   simply stops working until the next day (it resets at midnight UTC).
-- Your data lives inside the Hub on Cloudflare. It is not in a service you can open in a
-  separate database tool. Use the `/admin/status` link to see counts.
+- Your data lives inside the Hub on Cloudflare, so it will **not** show up under "D1" in the
+  dashboard (that is a different product). To look at it, use Data Studio, described in
+  `docs/DATA_MODEL.md` ("Looking at your data"). The `/admin/status` link shows counts only.
 
 ## Running it on your own computer (optional, needs Node 22+)
 

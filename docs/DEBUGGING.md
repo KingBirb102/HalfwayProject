@@ -45,6 +45,12 @@ you type here. After about 8 wrong tries from one connection (or 10 for one coup
 recovery locks for a while (15 to 60 minutes). The lockout is saved, so waiting for the
 server to "go to sleep" doesn't clear it.
 
+## Looking inside the database
+
+Not under "D1". Use Cloudflare's **Data Studio** for the Hub: steps are in
+`docs/DATA_MODEL.md` under "Looking at your data". Please avoid reading message text there
+(it would spoil the hidden answers); counts and the `users` table are enough for debugging.
+
 ## Wiping test data (starting fresh)
 
 With the optional `ADMIN_TOKEN` set up (DEPLOY.md step 7), open
