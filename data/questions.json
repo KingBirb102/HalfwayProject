@@ -1,0 +1,33 @@
+[
+  { "id": "gtk-001", "category": "getting-to-know-you", "text": "What's something you loved as a kid that you wish you could experience again?" },
+  { "id": "gtk-002", "category": "getting-to-know-you", "text": "What's a tiny habit of yours that you think would surprise me?" },
+  { "id": "gtk-003", "category": "getting-to-know-you", "text": "If you could master any skill overnight, what would you pick and why?" },
+
+  { "id": "con-001", "category": "connection", "text": "What's a small thing I do that makes you feel especially loved?" },
+  { "id": "con-002", "category": "connection", "text": "When did you last feel really close to me, even though we're far apart?" },
+  { "id": "con-003", "category": "connection", "text": "What's a moment from our relationship that you replay in your head sometimes?" },
+
+  { "id": "ldr-001", "category": "long-distance", "text": "What's the first thing you want to do when we're finally in the same place?" },
+  { "id": "ldr-002", "category": "long-distance", "text": "What's the hardest part of the distance for you this week?" },
+  { "id": "ldr-003", "category": "long-distance", "text": "What's something small I could send or do that would make a rough day feel shorter?" },
+
+  { "id": "fun-001", "category": "fun-random", "text": "Which game show do you think we'd do best in?" },
+  { "id": "fun-002", "category": "fun-random", "text": "If we had to survive a zombie apocalypse together, what would your job be?" },
+  { "id": "fun-003", "category": "fun-random", "text": "What's the most useless superpower you'd secretly love to have?" },
+
+  { "id": "fut-001", "category": "future", "text": "What's something you're really looking forward to experiencing together?" },
+  { "id": "fut-002", "category": "future", "text": "Where do you want us to travel first, once we can?" },
+  { "id": "fut-003", "category": "future", "text": "What do you hope our lives look like a few years from now?" },
+
+  { "id": "com-001", "category": "communication", "text": "When you're having a difficult day, what's the best way for me to support you?" },
+  { "id": "com-002", "category": "communication", "text": "Is there something you find hard to say out loud but easier to text?" },
+  { "id": "com-003", "category": "communication", "text": "How do you like to make up after a disagreement?" },
+
+  { "id": "imp-001", "category": "important", "text": "What can the other person do better in the relationship?" },
+  { "id": "imp-002", "category": "important", "text": "What's something you need more of from me right now?" },
+  { "id": "imp-003", "category": "important", "text": "What's one thing about us that you really want to protect?" },
+
+  { "id": "evd-001", "category": "everyday-life", "text": "What's been the highlight of your week so far?" },
+  { "id": "evd-002", "category": "everyday-life", "text": "What made you laugh today?" },
+  { "id": "evd-003", "category": "everyday-life", "text": "What's been taking up most of your headspace lately?" }
+]

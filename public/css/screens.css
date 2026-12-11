@@ -1,0 +1,549 @@
+/*
+  public/css/screens.css
+  Purpose: Layout for each screen: onboarding, Today, settings sheet content, waking.
+  Used by: index.html
+  Layout idea: everything is left-aligned in one column. Hierarchy comes from the big
+  serif headlines and generous space, not from boxes.
+*/
+
+/* ---- Onboarding ----------------------------------------------------------------------- */
+.ob {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.ob-top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: calc(env(safe-area-inset-top) + var(--sp-3)) var(--sp-4) 0 var(--sp-3);
+}
+.ob-top.is-quiet .progress {
+  visibility: hidden;
+}
+.progress {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+}
+.progress__seg {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--mist);
+  overflow: hidden;
+}
+.progress__seg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--plum);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-4) var(--ease-out);
+}
+.progress__seg.is-done::after {
+  transform: scaleX(1);
+}
+
+.ob-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.ob-step {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--sp-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ob-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  flex: 1;
+  padding-top: var(--sp-4);
+}
+.ob-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4) 0 calc(env(safe-area-inset-bottom) + var(--sp-4));
+  background: var(--paper);
+}
+.keyboard-open .ob-actions {
+  padding-bottom: var(--sp-3);
+}
+.ob-pip {
+  align-self: flex-start;
+  margin-left: -4px;
+}
+.ob-pip--big {
+  margin-top: var(--sp-6);
+  transform: rotate(-4deg);
+}
+.ob-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.ob-form .label {
+  margin-top: var(--sp-3);
+}
+.ob-form .label:first-child {
+  margin-top: 0;
+}
+
+.choices {
+  border-top: 1px solid var(--line);
+  margin-top: var(--sp-2);
+}
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  width: 100%;
+  padding: var(--sp-5) 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+.choice:active {
+  background: var(--plum-wash);
+}
+.choice__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.choice__title {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.15;
+}
+.choice__line {
+  color: var(--ink-soft);
+}
+.choice .icon {
+  flex: none;
+  color: var(--plum);
+}
+
+.tz-card {
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.tz-card__city {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+}
+.tz-card__meta {
+  color: var(--ink-soft);
+}
+.rule {
+  padding-left: var(--sp-4);
+  border-left: 3px solid var(--fern);
+  max-width: 36ch;
+}
+.rule__title {
+  font-size: var(--step-0);
+  font-weight: 700;
+  margin-bottom: var(--sp-1);
+}
+.rule p {
+  color: var(--ink-soft);
+}
+
+.share {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.code-display {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  color: var(--plum-deep);
+  user-select: all;
+  -webkit-user-select: all;
+}
+.share__actions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+.share__status {
+  margin-top: var(--sp-3);
+  color: var(--ink-soft);
+}
+.share__status.is-joined {
+  color: var(--fern-deep);
+  font-weight: 600;
+}
+
+/* Add-to-home-screen illustration ------------------------------------------------------ */
+.a2hs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-2) 0;
+}
+.a2hs__phone {
+  position: relative;
+  flex: none;
+  width: 6.5rem;
+  height: 10rem;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: var(--mist);
+  overflow: hidden;
+}
+.a2hs__page {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 18px;
+  height: 46px;
+  border-radius: var(--r-tag);
+  background: var(--paper);
+}
+.a2hs__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  border-top: 1.5px solid var(--line);
+  color: var(--plum);
+}
+.a2hs__share {
+  display: grid;
+  place-items: center;
+}
+.a2hs__sheet {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-field);
+  background: #fff;
+  overflow: hidden;
+}
+.a2hs__row {
+  padding: 12px 14px;
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.a2hs__row--dim {
+  color: var(--ink-soft);
+  font-weight: 400;
+  border-top: 1px solid var(--line);
+}
+.a2hs__steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* ---- Today -------------------------------------------------------------------------------- */
+.today {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.today-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: calc(env(safe-area-inset-top) + var(--sp-2)) var(--sp-3) var(--sp-2) var(--sp-5);
+}
+.today-brand {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  color: var(--plum-deep);
+}
+.today-head__right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.today-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--sp-5);
+}
+.today-content {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.dock {
+  padding: var(--sp-3) var(--sp-4) calc(env(safe-area-inset-bottom) + var(--sp-3));
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+.keyboard-open .dock {
+  padding-bottom: var(--sp-3);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: var(--sp-5) 0 var(--sp-6);
+}
+.panel--top {
+  padding-top: var(--sp-3);
+}
+.panel--thread {
+  align-items: stretch;
+  flex: 1;
+}
+.panel__pip {
+  margin-left: -4px;
+}
+
+.options {
+  list-style: none;
+  width: 100%;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.options li {
+  border-bottom: 1px solid var(--line);
+}
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: var(--sp-5) var(--sp-2) var(--sp-5) 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+}
+.option:active {
+  background: var(--plum-wash);
+}
+.option__category {
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--plum-deep);
+}
+.option__text {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.3;
+}
+.options.is-picking .option:not(.is-picked) {
+  opacity: 0.35;
+}
+.option.is-leaving {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.qhead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.qhead__text {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-3);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.qhead__meta {
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--plum-deep);
+}
+.qhead__meta--soft {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+  color: var(--ink-soft);
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  padding-bottom: var(--sp-4);
+}
+.thread__divider {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: var(--sp-2) 0;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+.thread__divider::before,
+.thread__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ---- Settings sheet content --------------------------------------------------------------- */
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+.settings__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.settings__inline {
+  display: flex;
+  gap: var(--sp-2);
+}
+.settings__inline .input {
+  flex: 1;
+  min-width: 0;
+}
+.settings__zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.settings__zone-city {
+  font-weight: 600;
+}
+.settings__code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.settings__code {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  letter-spacing: 0.12em;
+  color: var(--plum-deep);
+}
+
+/* ---- Splash and waking screens -------------------------------------------------------------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: var(--paper);
+  animation: fade var(--dur-3) var(--ease-out) both;
+}
+.wake {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  height: 100%;
+  padding: var(--sp-6) var(--sp-5);
+}
+.wake__pip {
+  position: relative;
+  margin-left: -6px;
+}
+.wake__zs {
+  position: absolute;
+  left: 86%;
+  top: 4px;
+  font-family: var(--font-display);
+  color: var(--plum);
+}
+.wake__z {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: var(--step-1);
+  opacity: 0;
+  animation: zfloat 3.6s var(--ease-out) infinite;
+}
+.wake__z:nth-child(2) {
+  animation-delay: 1.2s;
+  font-size: var(--step-0);
+}
+.wake__z:nth-child(3) {
+  animation-delay: 2.4s;
+  font-size: var(--step--1);
+}
+.wake__line {
+  color: var(--ink-soft);
+  max-width: 30ch;
+}
+.wake__tries,
+.wake__hint {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+.wake__hint {
+  max-width: 34ch;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Tab bar: hidden until a second tab exists (see router.js registerTab) ------------------------ */
+.tabbar {
+  display: flex;
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--paper);
+}
+.tabbar__tab {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: var(--tap);
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-decoration: none;
+}
+.tabbar__tab.is-current {
+  color: var(--plum-deep);
+}
+
+/* A user-supplied mascot image (see MASCOT_IMAGES in config.js) */
+.pip--img {
+  object-fit: contain;
+}

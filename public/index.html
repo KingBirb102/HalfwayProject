@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  public/index.html
+  Purpose: The one page. It loads the fonts, the stylesheets, and js/main.js, which builds everything.
+  Notes:   - No inline scripts or styles (the server's Content-Security-Policy forbids them).
+           - viewport-fit=cover + the apple-* tags make it look right when added to the iPhone home screen.
+           - There is NO service worker in phase 1 (phase 5 adds one for notifications).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Halfway</title>
+    <meta name="description" content="A tiny private daily-question app for two." />
+    <meta name="theme-color" content="#FBF8F4" />
+    <meta name="color-scheme" content="light" />
+
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Halfway" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Fonts: Young Serif (display) + Hanken Grotesk (body). See docs/DESIGN_SYSTEM.md for why. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Young+Serif&display=swap"
+    />
+
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/screens.css" />
+    <link rel="stylesheet" href="/css/motion.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript><p class="noscript">Halfway needs JavaScript to run. Please turn it on and reload.</p></noscript>
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>

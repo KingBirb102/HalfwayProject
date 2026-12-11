@@ -1,0 +1,33 @@
+// wrangler.jsonc: tells Cloudflare how to run Halfway. (Comments are allowed in this file.)
+// Only edit this if you know why. The full explanation is in docs/DEPLOY.md.
+{
+  // The name becomes part of your address:  https://halfway.<your-account>.workers.dev
+  "name": "halfway",
+
+  // The Worker (the "front door"). It also exports the Hub, our back end.
+  "main": "server/worker.js",
+
+  // A date that pins Cloudflare's behaviour so future updates never change it under us.
+  // nodejs_compat lets us use Node's crypto (PIN hashing) inside a Worker.
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // The website itself: everything in public/ is served directly by Cloudflare.
+  // Only these addresses are sent to our code (server/worker.js) first.
+  "assets": {
+    "directory": "./public",
+    "run_worker_first": ["/ws", "/healthz", "/admin/*"]
+  },
+
+  // The Hub: one Durable Object holding the database and live connections.
+  "durable_objects": {
+    "bindings": [{ "name": "HUB", "class_name": "Hub" }]
+  },
+
+  // "new_sqlite_classes" gives the Hub a built-in SQLite database (included in the free plan).
+  // To change the Hub's storage setup later, add a NEW entry ("v2"), never edit "v1".
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+
+  // Lets you read logs in the Cloudflare dashboard (Workers & Pages > halfway > Logs).
+  "observability": { "enabled": true }
+}

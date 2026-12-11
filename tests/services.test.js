@@ -1,0 +1,260 @@
+/**
+ * tests/services.test.js
+ * Purpose:  Tests the real game rules against a real (in-memory) SQLite database:
+ *           pairing, the code lock, first-to-pick, hidden answers, edits, recovery,
+ *           idempotent sends, day rollover, and question seeding.
+ * Run with: npm test
+ */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { freshDatabase } from './helpers/test-db.js';
+import { all, get } from '../server/db.js';
+import { runMigrations } from '../server/migrate.js';
+import { seedQuestions, loadQuestionFile } from '../server/services/questions.js';
+import {
+  createCouple, joinCouple, recoverAccess, authenticateToken, updateProfile, getCoupleWithMembers,
+} from '../server/services/couples.js';
+import { ensureToday, chooseQuestion, setDayCreatedHook } from '../server/services/daily.js';
+import { insertMessage, editMessage, getMessagesForDaily } from '../server/services/messages.js';
+import { loadSnapshot } from '../server/services/state.js';
+import { buildStateView } from '../server/views.js';
+
+const NOON = new Date('2026-11-19T17:00:00Z'); // noon in New York, 9am in Los Angeles
+const NEXT_DAY = new Date('2026-11-20T17:00:00Z');
+
+/** A couple with Ayden (New York) and Lynn (Los Angeles). */
+async function makeCouple() {
+  freshDatabase();
+  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234' });
+  const l = await joinCouple({ code: a.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '5678' });
+  return { a, l, coupleId: a.coupleId };
+}
+
+function viewFor(coupleId, viewerId, now = NOON) {
+  const snapshot = loadSnapshot(coupleId, now);
+  return buildStateView({ ...snapshot, viewerId, serverNow: now });
+}
+
+test('migrations are safe to run twice, and the questions load once', () => {
+  freshDatabase();
+  runMigrations();
+  assert.equal(all('SELECT id FROM schema_migrations').length, 1);
+  assert.equal(get('SELECT count(*) AS n FROM questions').n, 24);
+  assert.equal(seedQuestions(), false); // same list: it writes nothing
+});
+
+test('seeding updates edited text and retires removed questions without deleting them', () => {
+  freshDatabase();
+  const list = loadQuestionFile();
+  const edited = list.slice(1).map((q, i) => (i === 0 ? { ...q, text: 'A brand new wording of this question?' } : q));
+  assert.equal(seedQuestions(edited), true);
+  assert.equal(get('SELECT count(*) AS n FROM questions').n, 24); // nothing deleted
+  assert.equal(get('SELECT active FROM questions WHERE id = ?', list[0].id).active, 0);
+  assert.equal(get('SELECT text FROM questions WHERE id = ?', list[1].id).text, 'A brand new wording of this question?');
+});
+
+test('a bad question file is rejected with a readable message', () => {
+  freshDatabase();
+  assert.throws(() => seedQuestions([{ id: 'x-1', category: 'nope', text: 'Hello there?' }]), /unknown category/);
+  assert.throws(() => seedQuestions([{ id: 'x-1', category: 'future', text: 'Hello there?' }, { id: 'x-1', category: 'future', text: 'Hello again?' }]), /repeats the id/);
+});
+
+test('pairing: code works once, then the couple is locked; names must differ', async () => {
+  freshDatabase();
+  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234' });
+  assert.match(a.code, /^[A-HJKMNP-Z2-9]{8}$/);
+  await assert.rejects(joinCouple({ code: a.code, name: 'ayden', timezone: 'America/Los_Angeles', pin: '1111' }), { code: 'name_taken' });
+  await assert.rejects(joinCouple({ code: 'ZZZZZZZZ', name: 'Lynn', timezone: 'America/Los_Angeles', pin: '1111' }), { code: 'code_not_found' });
+  const l = await joinCouple({ code: a.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '5678' });
+  assert.equal(l.coupleId, a.coupleId);
+  await assert.rejects(joinCouple({ code: a.code, name: 'Third', timezone: 'Asia/Tokyo', pin: '0000' }), { code: 'code_locked' });
+  assert.equal(getCoupleWithMembers(a.coupleId).members.length, 2);
+});
+
+test('two people joining at the same moment: only one gets in', async () => {
+  freshDatabase();
+  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234' });
+  const results = await Promise.allSettled([
+    joinCouple({ code: a.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '1111' }),
+    joinCouple({ code: a.code, name: 'Sam', timezone: 'America/Chicago', pin: '2222' }),
+  ]);
+  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
+  assert.equal(results.filter((r) => r.status === 'rejected')[0].reason.code, 'code_locked');
+  assert.equal(getCoupleWithMembers(a.coupleId).members.length, 2);
+});
+
+test('tokens and PINs are stored hashed, never as given', async () => {
+  const { a } = await makeCouple();
+  const row = get('SELECT token_hash, recovery_pin_hash FROM users WHERE id = ?', a.userId);
+  assert.notEqual(row.token_hash, a.token);
+  assert.equal(row.token_hash.length, 64);
+  assert.ok(!row.recovery_pin_hash.includes('1234'));
+  assert.deepEqual(authenticateToken(a.token), { id: a.userId, coupleId: a.coupleId });
+  assert.equal(authenticateToken('x'.repeat(43)), null);
+  assert.equal(authenticateToken(undefined), null);
+});
+
+test('no day until both have joined; then one shared day with 3 options, created once', async () => {
+  freshDatabase();
+  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234' });
+  assert.equal(ensureToday(a.coupleId, NOON), null);
+  await joinCouple({ code: a.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '5678' });
+  const first = ensureToday(a.coupleId, NOON);
+  const second = ensureToday(a.coupleId, NOON);
+  assert.equal(first.created, true);
+  assert.equal(second.created, false);
+  assert.equal(first.daily.id, second.daily.id);
+  assert.equal(first.daily.option_ids.length, 3);
+  assert.equal(first.daily.day_key, '2026-11-19');
+  assert.equal(get('SELECT count(*) AS n FROM daily_questions').n, 1);
+});
+
+test('a new day is created at the new date and tells the hook', async () => {
+  const { coupleId } = await makeCouple();
+  const calls = [];
+  setDayCreatedHook((id) => calls.push(id));
+  const day1 = ensureToday(coupleId, NOON);
+  const day2 = ensureToday(coupleId, NEXT_DAY);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.notEqual(day1.daily.id, day2.daily.id);
+  assert.equal(day2.daily.day_key, '2026-11-20');
+  assert.deepEqual(calls, [coupleId, coupleId]);
+  setDayCreatedHook(() => {});
+});
+
+test('day follows the EARLIEST time zone: 3 a.m. in New York is still "yesterday" for Los Angeles', async () => {
+  const { coupleId } = await makeCouple();
+  // 2026-11-20 07:30 UTC = 02:30 New York, 23:30 (Nov 19) Los Angeles
+  const day = ensureToday(coupleId, new Date('2026-11-20T07:30:00Z'));
+  assert.equal(day.daily.day_key, '2026-11-19');
+});
+
+test('first to pick wins; the other gets already_chosen with the winner named', async () => {
+  const { a, l, coupleId } = await makeCouple();
+  const { daily } = ensureToday(coupleId, NOON);
+  const [first, second, third] = daily.option_ids;
+
+  const won = chooseQuestion({ coupleId, userId: a.userId, dailyId: daily.id, questionId: first, now: NOON });
+  assert.equal(won.chosen_question_id, first);
+  assert.throws(
+    () => chooseQuestion({ coupleId, userId: l.userId, dailyId: daily.id, questionId: second, now: NOON }),
+    (err) => err.code === 'already_chosen' && err.extra.chosenByName === 'Ayden' && err.extra.resync === true,
+  );
+  assert.equal(get('SELECT chosen_by FROM daily_questions WHERE id = ?', daily.id).chosen_by, a.userId);
+  assert.equal(get('SELECT chosen_question_id AS q FROM daily_questions WHERE id = ?', daily.id).q, first);
+  assert.ok(third);
+});
+
+test('picking something that is not an option, or on the wrong day, is refused', async () => {
+  const { a, coupleId } = await makeCouple();
+  const { daily } = ensureToday(coupleId, NOON);
+  assert.throws(() => chooseQuestion({ coupleId, userId: a.userId, dailyId: daily.id, questionId: 'nope-000', now: NOON }), { code: 'not_an_option' });
+  assert.throws(() => chooseQuestion({ coupleId, userId: a.userId, dailyId: daily.id, questionId: daily.option_ids[0], now: NEXT_DAY }), { code: 'day_changed' });
+});
+
+test('HIDDEN ANSWERS: nothing of the partner is in what you receive until you answer', async () => {
+  const { a, l, coupleId } = await makeCouple();
+  const { daily } = ensureToday(coupleId, NOON);
+  chooseQuestion({ coupleId, userId: a.userId, dailyId: daily.id, questionId: daily.option_ids[0], now: NOON });
+
+  insertMessage({ id: crypto.randomUUID(), dailyId: daily.id, userId: l.userId, kind: 'answer', body: 'LYNN-SECRET-ANSWER', now: NOON });
+  insertMessage({ id: crypto.randomUUID(), dailyId: daily.id, userId: l.userId, kind: 'chat', body: 'LYNN-SECRET-CHAT', now: NOON });
+
+  const before = JSON.stringify(viewFor(coupleId, a.userId));
+  assert.ok(!before.includes('LYNN-SECRET'));
+  assert.equal(viewFor(coupleId, a.userId).today.partnerHasAnswered, true);
+  assert.equal(viewFor(coupleId, a.userId).today.messages.length, 0);
+  assert.equal(viewFor(coupleId, l.userId).today.messages.length, 2); // Lynn sees her own
+
+  insertMessage({ id: crypto.randomUUID(), dailyId: daily.id, userId: a.userId, kind: 'answer', body: 'ayden-answer', now: NOON });
+  const after = viewFor(coupleId, a.userId).today;
+  assert.equal(after.revealed, true);
+  assert.deepEqual(after.messages.map((m) => m.body), ['LYNN-SECRET-ANSWER', 'LYNN-SECRET-CHAT', 'ayden-answer']);
+});
+
+test('sending is idempotent (retries are safe) and only one answer per person per day', async () => {
+  const { a, coupleId } = await makeCouple();
+  const { daily } = ensureToday(coupleId, NOON);
+  const id = crypto.randomUUID();
+  const one = insertMessage({ id, dailyId: daily.id, userId: a.userId, kind: 'answer', body: 'first', now: NOON });
+  const retry = insertMessage({ id, dailyId: daily.id, userId: a.userId, kind: 'answer', body: 'first', now: NOON });
+  assert.equal(one.created, true);
+  assert.equal(retry.created, false);
+  assert.throws(() => insertMessage({ id: crypto.randomUUID(), dailyId: daily.id, userId: a.userId, kind: 'answer', body: 'second', now: NOON }), { code: 'already_answered' });
+  assert.equal(getMessagesForDaily(daily.id).length, 1);
+});
+
+test('messages come back in the order they were written', async () => {
+  const { a, l, coupleId } = await makeCouple();
+  const { daily } = ensureToday(coupleId, NOON);
+  const bodies = ['one', 'two', 'three', 'four'];
+  insertMessage({ id: crypto.randomUUID(), dailyId: daily.id, userId: a.userId, kind: 'answer', body: bodies[0], now: NOON });
+  insertMessage({ id: crypto.randomUUID(), dailyId: daily.id, userId: l.userId, kind: 'answer', body: bodies[1], now: NOON });
+  insertMessage({ id: crypto.randomUUID(), dailyId: daily.id, userId: a.userId, kind: 'chat', body: bodies[2], now: NOON });
+  insertMessage({ id: crypto.randomUUID(), dailyId: daily.id, userId: l.userId, kind: 'chat', body: bodies[3], now: NOON });
+  assert.deepEqual(getMessagesForDaily(daily.id).map((m) => m.body), bodies);
+});
+
+test('editing: only your own message, stamps edited_at, same text changes nothing', async () => {
+  const { a, l, coupleId } = await makeCouple();
+  const { daily } = ensureToday(coupleId, NOON);
+  const id = crypto.randomUUID();
+  insertMessage({ id, dailyId: daily.id, userId: a.userId, kind: 'answer', body: 'draft', now: NOON });
+  const limits = { answer: 2000, chat: 1000 };
+
+  assert.throws(() => editMessage({ id, userId: l.userId, coupleId, body: 'hijack', maxLengths: limits }), { code: 'not_found' });
+  assert.equal(editMessage({ id, userId: a.userId, coupleId, body: 'draft', maxLengths: limits }).changed, false);
+  const edited = editMessage({ id, userId: a.userId, coupleId, body: 'final', maxLengths: limits, now: NEXT_DAY });
+  assert.equal(edited.changed, true);
+  assert.equal(edited.row.body, 'final');
+  assert.equal(edited.row.edited_at, NEXT_DAY.toISOString());
+  assert.throws(() => editMessage({ id, userId: a.userId, coupleId, body: 'x'.repeat(2001), maxLengths: limits }), { code: 'bad_request' });
+});
+
+test('recovery: right PIN gives a new token and kills the old one; wrong PIN fails the same way as an unknown name', async () => {
+  const { a, coupleId } = await makeCouple();
+  const code = get('SELECT code FROM couples WHERE id = ?', coupleId).code;
+  await assert.rejects(recoverAccess({ code, name: 'Ayden', pin: '0000' }), { code: 'recover_failed' });
+  await assert.rejects(recoverAccess({ code, name: 'Nobody', pin: '1234' }), { code: 'recover_failed' });
+  const back = await recoverAccess({ code, name: 'AYDEN', pin: '1234' });
+  assert.notEqual(back.token, a.token);
+  assert.equal(authenticateToken(a.token), null);
+  assert.equal(authenticateToken(back.token).id, a.userId);
+});
+
+test('changing your name is checked against your partner, case-insensitively', async () => {
+  const { a } = await makeCouple();
+  assert.throws(() => updateProfile(a.userId, { name: 'LYNN' }), { code: 'name_taken' });
+  updateProfile(a.userId, { name: 'Ayd', timezone: 'Europe/London' });
+  assert.equal(get('SELECT display_name, timezone FROM users WHERE id = ?', a.userId).timezone, 'Europe/London');
+});
+
+test('changing time zone can change which day it is for the couple', async () => {
+  const { l, coupleId } = await makeCouple();
+  assert.equal(ensureToday(coupleId, new Date('2026-11-20T07:30:00Z')).daily.day_key, '2026-11-19'); // LA is the earliest
+  updateProfile(l.userId, { timezone: 'America/New_York' }); // now both in New York
+  assert.equal(ensureToday(coupleId, new Date('2026-11-20T07:30:00Z')).daily.day_key, '2026-11-20');
+});
+
+test('options do not repeat across days until the pool is used up', async () => {
+  const { a, coupleId } = await makeCouple();
+  const seen = new Set();
+  for (let day = 0; day < 8; day++) {
+    const now = new Date(Date.UTC(2026, 10, 19 + day, 17));
+    const { daily } = ensureToday(coupleId, now);
+    const pick = daily.option_ids[0];
+    assert.ok(!seen.has(pick), `question ${pick} came back on day ${day}`);
+    seen.add(pick);
+    chooseQuestion({ coupleId, userId: a.userId, dailyId: daily.id, questionId: pick, now });
+  }
+  assert.equal(seen.size, 8);
+});
+
+test('state view never contains token or PIN hashes', async () => {
+  const { a, coupleId } = await makeCouple();
+  const sent = JSON.stringify(viewFor(coupleId, a.userId));
+  const row = get('SELECT token_hash, recovery_pin_hash FROM users WHERE id = ?', a.userId);
+  assert.ok(!sent.includes(row.token_hash));
+  assert.ok(!sent.includes(row.recovery_pin_hash));
+});

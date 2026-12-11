@@ -1,0 +1,74 @@
+/*
+  public/css/tokens.css
+  Purpose: Every design decision as a named value: colours, fonts, type scale, spacing,
+           radii, and motion. Change a value here and it changes everywhere.
+  Used by: all other stylesheets (loaded first).
+  See also: docs/DESIGN_SYSTEM.md for the reasoning.
+*/
+
+:root {
+  /* ---- Colour: six named colours, each with a job -------------------- */
+  --paper: #fbf8f4;        /* surface: the page. A hair warm so it isn't clinical */
+  --ink: #2a2230;          /* text and the mascot's face */
+  --plum: #8c3f7a;         /* YOU: your bubbles, buttons, accents. Flat, never a gradient */
+  --fern: #3e7a3f;         /* YOUR PARTNER: their bubbles. Also answered / success states */
+  --mist: #e9e3ea;         /* soft neutral: tracks, chips, disabled */
+  --ember: #b3261e;        /* warning: errors only */
+
+  /* supporting shades (same hues, used sparingly) */
+  --plum-deep: #6f2f60;    /* pressed buttons, small plum text */
+  --plum-wash: #f2e7f0;    /* very light plum for pressed rows */
+  --fern-deep: #2f5f30;    /* small green text, envelope flap */
+  --fern-wash: #e7f0e5;    /* very light green for the answered chip, envelope */
+  --ink-soft: #5e5566;     /* secondary text (6.7:1 on paper) */
+  --line: #d9d1db;         /* hairline dividers (decoration only, never the only cue) */
+  --line-strong: #8d8394;  /* input borders (3.3:1 on paper, meets the 3:1 UI minimum) */
+  --pip-body: #efe4ec;     /* the mascot's body */
+  --on-plum: #ffffff;      /* text on plum  (6.7:1) */
+  --on-fern: #ffffff;      /* text on fern  (5.2:1) */
+
+  /* ---- Type ------------------------------------------------------------ */
+  --font-display: 'Young Serif', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Hanken Grotesk', 'Helvetica Neue', Helvetica, sans-serif;
+
+  /* A real modular scale: ratio 1.25 (major third) from a 1rem base. */
+  --step--1: 0.8rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.563rem;
+  --step-3: 1.953rem;
+  --step-4: 2.441rem;
+  --step-5: 3.052rem;
+
+  /* ---- Space: a 4px-based scale ------------------------------------------ */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+
+  /* ---- Radii: an intentional scale, each size has a job ------------------- */
+  --r-tag: 6px;       /* tiny things: envelope corners, letter lines */
+  --r-field: 12px;    /* inputs, segmented boxes, icon buttons */
+  --r-button: 14px;   /* buttons */
+  --r-bubble: 20px;   /* message bubbles and the composer */
+  --r-bubble-tail: 6px; /* the one sharp corner that points at the speaker */
+  --r-sheet: 28px;    /* bottom sheet top corners */
+  --r-pill: 999px;    /* chips, meters, toasts */
+
+  /* ---- Motion ------------------------------------------------------------- */
+  --dur-1: 120ms;  /* press feedback */
+  --dur-2: 200ms;  /* small fades */
+  --dur-3: 320ms;  /* screen parts */
+  --dur-4: 520ms;  /* entrances, the meter fill */
+  --dur-5: 800ms;  /* big moments: the question expanding */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);      /* things arriving: quick then soft */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);   /* things leaving or turning */
+  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1); /* the springy one: overshoots a little, like a pillow settling */
+
+  /* ---- Layout ------------------------------------------------------------- */
+  --column: 34rem;
+  --tap: 44px; /* minimum touch target */
+}

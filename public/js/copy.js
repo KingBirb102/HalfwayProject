@@ -1,0 +1,235 @@
+/**
+ * public/js/copy.js
+ * Purpose:  ALL the words in the app. Edit text here without touching any other file.
+ * Used by:  every screen and component.
+ * Depends:  config.js (app name).
+ *
+ * Voice: warm, playful, short sentences, a little teasing. Never corporate.
+ * Some entries are functions because they mention a name: copy.today.waitingOn('Lynn').
+ */
+
+import { APP_NAME } from './config.js';
+
+export const copy = {
+  appName: APP_NAME,
+  partnerFallback: 'your person',
+
+  welcome: {
+    line: 'A tiny daily ritual for two people who are far apart.',
+    start: 'Get started',
+    recover: 'Back on a new phone?',
+  },
+
+  name: {
+    title: 'What should we call you?',
+    lede: 'This is the name your person sees.',
+    label: 'Your name',
+    next: "That's me",
+    errorEmpty: 'Type a name first. Nicknames count.',
+  },
+
+  choice: {
+    title: 'Starting this, or joining in?',
+    createTitle: 'Start our space',
+    createLine: 'You get a code to send to your person.',
+    joinTitle: 'I have a code',
+    joinLine: 'Your person already started one.',
+  },
+
+  code: {
+    title: 'Got the code?',
+    lede: 'Eight letters from your person. Pasting works too.',
+    label: 'Couple code',
+    next: 'Join them',
+    errorShort: 'That needs 8 letters or numbers.',
+  },
+
+  timezone: {
+    title: (city) => `We think you're in ${city}, right?`,
+    titleFallback: "Where's your clock?",
+    yes: "Yes, that's me",
+    change: 'Pick a different one',
+    searchLabel: 'Search for a city',
+    searchPlaceholder: 'Try "Chicago" or "Tokyo"',
+    noMatches: 'No matches. Try the nearest big city.',
+    ruleTitle: 'How the day works',
+    ruleBody:
+      "Your daily question switches when the new day has started for both of you, so it follows whoever's clock is furthest behind. New York and California? That's 3 AM Eastern. Nobody gets tomorrow's question early.",
+    back: 'Keep my current one',
+  },
+
+  pin: {
+    title: 'Make a recovery PIN',
+    lede: "4 digits. On a new phone you'll need it, plus your name and the couple code. Don't reuse a PIN from anywhere important.",
+    label: 'PIN',
+    confirmLabel: 'Once more',
+    mismatch: "Those don't match yet. Try the second one again.",
+    next: 'Save my PIN',
+  },
+
+  together: {
+    title: 'When did you two get together?',
+    lede: "Totally optional. We'll use it for little anniversary things later.",
+    label: 'Our day',
+    next: 'Continue',
+    skip: 'Skip for now',
+  },
+
+  share: {
+    title: 'Send this to your person',
+    lede: 'The first question shows up the moment they join.',
+    codeLabel: 'Your couple code',
+    copy: 'Copy code',
+    copied: 'Copied',
+    share: 'Share',
+    shareText: (code) => `Join me on ${APP_NAME}. Our code is ${code}`,
+    waiting: 'Waiting for them to join...',
+    joined: (name) => `${name} is in!`,
+    joinedLine: "Look at that. You're a pair now.",
+    insideInstead: "I'll wait inside",
+  },
+
+  a2hs: {
+    title: 'Put us on your home screen',
+    lede: "It opens faster, fills the whole screen, and feels like a real app. It's also the only way to get notifications later.",
+    step1: 'Tap the share button in Safari',
+    step2: 'Choose "Add to Home Screen"',
+    next: "I'll do it later",
+    done: 'Done, continue',
+  },
+
+  finish: {
+    title: (name) => `You're in, ${name}.`,
+    lede: "Let's see what today's question is.",
+    go: "Show me today's question",
+  },
+
+  recover: {
+    title: 'Welcome back',
+    lede: 'Enter your couple code, your name, and your recovery PIN. Your old phone will be signed out.',
+    next: 'Sign me in',
+    nameLabel: 'Your name',
+    back: 'Back',
+  },
+
+  today: {
+    waitingTitle: 'Your space is ready',
+    waitingLede: 'Send your person this code. The first question shows up the moment they join.',
+    choosingTitle: "Today's question",
+    choosingLede: 'Pick one. First tap decides for both of you.',
+    pickedByMe: 'You picked this one',
+    pickedBy: (name) => `${name} picked this one`,
+    answeringLede: (name) => `Take your time. ${name} can't see it until they answer too.`,
+    chatDivider: 'Now talk about it',
+    sealedTitle: (name) => `${name}'s answer is sealed`,
+    sealedLine: (name) => `waiting on ${name}... probably thinking about it.`,
+    sealedChatNote: (name) => `${name} will see anything you write here once they answer.`,
+    sealedLineOpening: 'Opening...',
+    composerAnswer: 'Say it your way...',
+    composerChat: 'Say something...',
+    send: 'Send',
+    sending: 'sending...',
+    queued: 'waiting for connection...',
+    failed: "didn't send. Tap to retry",
+    edited: 'edited',
+    edit: 'Edit',
+    save: 'Save',
+    cancel: 'Cancel',
+    editLabel: 'Edit your message',
+    partnerJoined: (name) => `${name} just joined. Pick a question!`,
+    dayRolled: 'A new day, a new question.',
+    loading: 'Loading today...',
+  },
+
+  chip: {
+    notPicked: (name) => `${name} hasn't picked`,
+    thinking: (name) => `${name} is thinking`,
+    answered: (name) => `${name} answered`,
+    inChat: (name) => `${name} is here`,
+    alone: 'Just you for now',
+  },
+
+  // Playful nudges, one per depth level (see DEPTH_LEVELS in config.js).
+  depth: [
+    { label: 'Just a spark', pip: 'curious' },
+    { label: 'Getting somewhere', pip: 'happy' },
+    { label: "Now we're talking", pip: 'happy' },
+    { label: 'Okay, a whole story', pip: 'celebrating' },
+  ],
+  depthNudges: [
+    'A few more words and it gets interesting.',
+    'Keep going. What was that like?',
+    "You're warming up. One more detail?",
+    "She's going to love reading this.",
+  ],
+
+  settings: {
+    title: 'Settings',
+    open: 'Open settings',
+    name: 'Your name',
+    saveName: 'Save name',
+    nameSaved: 'Name saved',
+    timezone: 'Your time zone',
+    changeZone: 'Change',
+    zoneSaved: 'Time zone saved',
+    code: 'Couple code',
+    done: 'Done',
+    nameNote: 'Your name is also part of how you sign back in on a new phone.',
+  },
+
+  conn: {
+    reconnecting: 'Reconnecting...',
+    offline: 'No connection. Your words are safe on this phone.',
+  },
+
+  wake: {
+    title: 'Waking the server up',
+    lines: [
+      'Free servers nap when nobody is around.',
+      'Usually under a minute.',
+      'Stretching... yawning... almost.',
+      'Still here, still trying.',
+    ],
+    tries: (n) => (n <= 1 ? 'Trying now...' : `Tried ${n} times so far`),
+  },
+
+  splash: 'One sec...',
+
+  error: {
+    title: 'Something broke on our side',
+    line: 'Try again in a moment.',
+    retry: 'Try again',
+    startup: 'The server started but could not reach its database.',
+    startupHint: 'Check the Cloudflare logs. docs/DEBUGGING.md has the steps.',
+    generic: 'Something went wrong. Try again in a moment.',
+  },
+
+  // Friendlier wording for server error codes; unknown codes fall back to the server's message.
+  errors: {
+    offline: 'No connection right now. Try again in a moment.',
+    timeout: 'That took too long. Try again.',
+    code_not_found: "Hmm, that code isn't a match. Double-check it with your person.",
+    code_locked: 'That couple already has two people, so the code is locked.',
+    name_taken: 'Your person already uses that name. Try a nickname?',
+    recover_failed: "That didn't match. Check the code, your name, and your PIN.",
+    rate_limited: 'Too many tries. Take a breather, then try again.',
+    already_chosen: 'Someone beat you to it.',
+    day_changed: 'A new day just started.',
+    answer_first: 'Write your answer first, then you can chat.',
+    already_answered: "You've already answered. Edit it instead.",
+    bad_request: 'Something looked off with that. Check it and try again.',
+    auth_failed: "This phone isn't signed in any more.",
+    server_error: 'Something went wrong on our side. Try again in a moment.',
+    signed_in_elsewhere: 'You signed in on another phone, so this one was signed out.',
+  },
+
+  ios: {
+    iosShare: 'Share',
+  },
+};
+
+/** Friendly text for an error object from the server or the socket client. */
+export function errorText(err) {
+  if (!err) return copy.error.generic;
+  return copy.errors[err.code] || err.message || copy.error.generic;
+}

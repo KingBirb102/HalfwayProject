@@ -1,0 +1,63 @@
+# Data model
+
+The database is **SQLite stored inside the Hub** (a Cloudflare Durable Object). Tables are
+created by numbered migrations in `server/migrations/` (written as small JavaScript files
+holding SQL). `server/migrate.js` runs any it hasn't run yet each time the Hub starts and
+records them in `schema_migrations`.
+
+**Never edit a migration that has run. Add a new numbered file, and add it to the list in `server/migrate.js`.**
+
+```
+couples 1 ──< users (max 2 per couple)
+couples 1 ──< daily_questions >── 1 questions
+daily_questions 1 ──< messages >── 1 users
+meta: small key/value notes (question-file fingerprint, saved rate-limit lockouts)
+```
+
+## Conventions
+
+- ids are random UUID text made in JavaScript; timestamps are ISO-8601 text
+  (`2026-12-10T18:30:00.000Z`); dates are `YYYY-MM-DD` text; true/false is `1`/`0`.
+- Safe "check then change" is easy here: the Hub runs one request at a time and SQL calls
+  don't wait, so nothing slips in between. The important rules are also enforced by the
+  database itself (unique indexes, one-statement updates), as a second layer.
+
+## Tables
+
+**couples**: `id`, `code` (unique, 8 chars from an alphabet without 0/O/1/I/L), `anniversary_date` (optional, used in phase 3), `created_at`.
+
+**users**: `id`, `couple_id`, `display_name`, `timezone` (IANA name), `token_hash` (SHA-256 of the device token, unique), `recovery_pin_hash` (`scrypt$salt$hash`), `created_at`, `last_seen_at`. Names must differ within a couple, case-insensitively (a unique index on `lower(display_name)`), because recovery identifies you by code + name + PIN.
+
+**questions**: `id` (stable slug like `ldr-002`), `category`, `text`, `source` (`builtin` now, `custom` in phase 2), `couple_id` (NULL = everyone), `created_by`, `active` (1/0). Rows are never deleted. Removing a question from the JSON sets `active=0`, so past days keep their text.
+
+**daily_questions**: one per couple per day. `UNIQUE (couple_id, day_key)` makes creation safe to repeat. `option_ids` is a JSON list of the 3 offered ids. `chosen_question_id/chosen_by/chosen_at` are filled by one statement, `UPDATE … WHERE chosen_question_id IS NULL`, so only one person's pick can ever win.
+
+**messages**: `kind` is `answer` or `chat`. A partial unique index allows only one `answer` per person per day. Order is SQLite's built-in `rowid` (counts up as rows are added). `id` is supplied by the phone (UUID) so retries are idempotent. `deleted_at` is reserved; deleting is out of scope.
+
+**meta**: `key`, `value`. Keys in use: `questions_fingerprint` (so the question file is only rewritten when it changes) and `limiters` (rate-limit lockouts, so they survive the Hub sleeping).
+
+## Day key
+
+`day_key` is a calendar date. It is the date in the **earliest** time zone of the two
+people, meaning the one with the smallest current UTC offset (Los Angeles at UTC-8 beats
+New York at UTC-5). In practice the new day starts when midnight arrives in the zone that
+reaches it last, so the previous question stays open until it is a new day for both of you
+(3 a.m. in New York). The offset is recomputed from `Intl` every time, so daylight-saving
+changes are handled. See `server/services/time.js` and `tests/time.test.js`.
+
+## Free-plan write budget
+
+Cloudflare's free plan limits database rows written per day. The app is careful: it does
+not rewrite the questions on each start, updates `last_seen_at` at most every 5 minutes,
+and only saves rate-limit state when it changes.
+
+## Wiping test data
+
+Use the optional `/admin/reset` link (see `docs/DEPLOY.md` step 7), or delete the local
+`.wrangler` folder when running on your own computer.
+
+## Backups
+
+The data lives only inside the Hub on Cloudflare. Cloudflare keeps point-in-time recovery
+for SQLite Durable Objects, but I could not verify the details or how to trigger a restore
+without a command line. If your history matters to you, treat that as not yet guaranteed.

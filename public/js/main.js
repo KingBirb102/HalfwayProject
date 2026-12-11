@@ -1,0 +1,103 @@
+/**
+ * public/js/main.js
+ * Purpose:  The app's entry point. Builds the page shell, starts the connection, and
+ *           decides which screen to show based on the store:
+ *             - still connecting for the first time  -> splash
+ *             - server asleep / starting             -> "waking the server up" screen
+ *             - not signed in                        -> onboarding ("/welcome")
+ *             - signed in                            -> Today ("/")
+ *           Also shows the small "reconnecting" banner and handles "signed out elsewhere".
+ * Used by:  index.html (as a module)
+ * Depends:  everything else in public/js.
+ */
+
+import { h } from './lib/dom.js';
+import { trackViewport } from './lib/viewport.js';
+import { withViewTransition } from './lib/motion.js';
+import { readJson } from './lib/storage.js';
+import { STORAGE_KEYS } from './config.js';
+import { copy, errorText } from './copy.js';
+import * as store from './state.js';
+import * as socket from './socket.js';
+import { defineRoute, mountRouter, navigate, resolve, registerTab } from './router.js';
+import { mountToastRoot, showToast } from './components/toast.js';
+import { createSplash, createWakeScreen } from './screens/wake.js';
+import { createOnboarding } from './screens/onboarding.js';
+import { createToday } from './screens/today.js';
+
+// ---- the page shell --------------------------------------------------
+const app = document.getElementById('app');
+const outlet = h('div', { class: 'outlet' });
+const tabbar = h('nav', { class: 'tabbar', hidden: true, 'aria-label': 'Main' });
+const connPill = h('div', { class: 'conn-pill', role: 'status', 'aria-live': 'polite', hidden: true });
+const overlay = h('div', { class: 'overlay', hidden: true });
+app.append(outlet, tabbar, connPill, overlay);
+mountToastRoot(document.body);
+trackViewport();
+
+// ---- routes ----------------------------------------------------------
+defineRoute('/', () => createToday());
+defineRoute('/welcome', () => createOnboarding({ onDone: () => goToToday() }));
+registerTab({ path: '/', label: 'Today' }); // the only tab for now, so the tab bar stays hidden
+mountRouter({ outletEl: outlet, tabbarEl: tabbar });
+
+/** Leaves onboarding and slides into the first question. */
+async function goToToday() {
+  await withViewTransition(() => navigate('/', { replace: true }));
+}
+
+// ---- overlays (splash / waking) ----------------------------------------
+let overlayKind = null;
+let overlayEl = null;
+
+function setOverlay(kind) {
+  if (kind === overlayKind) return;
+  if (overlayEl && typeof overlayEl.destroy === 'function') overlayEl.destroy();
+  overlay.replaceChildren();
+  overlayKind = kind;
+  overlayEl = null;
+  overlay.hidden = !kind;
+  if (!kind) return;
+  overlayEl = kind === 'wake' ? createWakeScreen() : createSplash();
+  overlay.append(overlayEl);
+}
+
+// ---- deciding what to show ---------------------------------------------
+let lastNotice = null;
+
+function onState(state) {
+  // 1. Overlays. The waking screen wins; the splash only shows before we know anything.
+  if (state.connection === 'waking' && !state.server) setOverlay('wake');
+  else if (state.auth === 'unknown') setOverlay('splash');
+  else setOverlay(null);
+
+  // 2. Reconnecting banner (only once we've been connected before).
+  const offline = state.everConnected && state.connection !== 'online';
+  connPill.hidden = !offline;
+  if (offline) connPill.textContent = copy.conn.reconnecting;
+
+  // 3. Which screen? Onboarding keeps control while it is running.
+  if (state.auth === 'signed_out') {
+    navigate('/welcome', { replace: true });
+  } else if (state.auth === 'signed_in') {
+    const resume = readJson(STORAGE_KEYS.ONBOARDING, null);
+    const unfinished = resume && resume.accountCreated;
+    if (!state.onboardingActive && unfinished) navigate('/welcome', { replace: true });
+    else if (!state.onboardingActive) navigate('/', { replace: true });
+  }
+
+  // 4. One-off notices.
+  if (state.notice && state.notice !== lastNotice) {
+    lastNotice = state.notice;
+    showToast(errorText({ code: state.notice }), { tone: 'warn' });
+  }
+}
+
+store.subscribe(onState);
+store.on('server_error', (payload) => {
+  if (payload && payload.code && payload.code !== 'server_starting') showToast(errorText(payload), { tone: 'warn' });
+});
+
+resolve();
+onState(store.getState());
+socket.start();

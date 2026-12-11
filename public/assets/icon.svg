@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- PLACEHOLDER app icon (Lynn is making the real one). Replace the PNGs in this folder with the same names. -->
+  <rect width="512" height="512" fill="#8C3F7A"/>
+  <path d="M256 130 C346 130 400 198 394 284 C388 366 330 410 256 410 C182 410 124 366 118 284 C112 198 166 130 256 130 Z" fill="#FBF8F4"/>
+  <path d="M190 158 C170 106 118 104 104 134 C132 172 168 178 190 158 Z" fill="#8C3F7A" stroke="#FBF8F4" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M322 158 C342 106 394 104 408 134 C380 172 344 178 322 158 Z" fill="#3E7A3F"/>
+  <circle cx="206" cy="268" r="17" fill="#2A2230"/>
+  <circle cx="306" cy="268" r="17" fill="#2A2230"/>
+  <path d="M226 312 Q256 340 286 312" fill="none" stroke="#2A2230" stroke-width="13" stroke-linecap="round"/>
+</svg>

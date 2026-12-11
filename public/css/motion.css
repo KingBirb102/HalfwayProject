@@ -1,0 +1,179 @@
+/*
+  public/css/motion.css
+  Purpose: All keyframes and animation rules. Only transform and opacity are animated.
+           A reduced-motion block at the bottom swaps movement for simple fades.
+  Used by: index.html (loaded last)
+*/
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.82) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(32px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-32px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes leave-left {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-32px); }
+}
+@keyframes leave-right {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(32px); }
+}
+@keyframes bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-6px); }
+}
+@keyframes blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+@keyframes zfloat {
+  0% { opacity: 0; transform: translate(0, 6px) rotate(-8deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(14px, -26px) rotate(8deg); }
+}
+@keyframes sway {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-4px) rotate(1.5deg); }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toast-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.6); }
+}
+@keyframes a2hs-sheet {
+  0%, 20% { opacity: 0; transform: translateY(16px); }
+  35%, 85% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(16px); }
+}
+@keyframes a2hs-tap {
+  0%, 10%, 30%, 100% { transform: scale(1); }
+  18% { transform: scale(1.3); }
+}
+
+/* ---- Staggered entrance: used on each screen's first appearance ------------------------ */
+.stagger > * {
+  animation: rise var(--dur-4) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+/* ---- Onboarding: directional slide + fade (back reverses it) --------------------------- */
+.is-enter-forward { animation: slide-in-right var(--dur-4) var(--ease-out) both; }
+.is-enter-back { animation: slide-in-left var(--dur-4) var(--ease-out) both; }
+.is-leave-forward { animation: leave-left var(--dur-3) var(--ease-in-out) both; pointer-events: none; }
+.is-leave-back { animation: leave-right var(--dur-3) var(--ease-in-out) both; pointer-events: none; }
+.is-fade { animation: fade var(--dur-3) var(--ease-out) both; }
+.route--enter { animation: fade var(--dur-3) var(--ease-out) both; }
+
+/* ---- Messages pop in ------------------------------------------------------------------------ */
+.msg.is-new { animation: pop var(--dur-4) var(--ease-spring) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.msg--mine.is-new { transform-origin: bottom right; }
+.msg--theirs.is-new { transform-origin: bottom left; }
+
+/* ---- The mascot's idle life: a gentle bob and a blink ---------------------------------------- */
+.pip__body,
+.pip__face {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.pip__face { transform-origin: center; }
+.pip--idle .pip__body { animation: bob 3.4s ease-in-out infinite alternate; }
+.pip--celebrating.pip--idle .pip__body { animation: hop 0.9s ease-in-out infinite; }
+.pip--idle .pip__face--blink { animation: blink 5.6s ease-in-out infinite; }
+
+/* ---- The waiting loop: the sealed envelope sways gently ------------------------------------------ */
+.sealed:not(.is-open) .envelope { animation: sway 3.6s ease-in-out infinite; }
+.sealed:not(.is-open) .envelope__seal { animation: pulse 2.4s ease-in-out infinite; }
+
+/* ---- Add-to-home-screen illustration ----------------------------------------------------------- */
+.a2hs__sheet { animation: a2hs-sheet 5s var(--ease-out) infinite; }
+.a2hs__share { animation: a2hs-tap 5s ease-in-out infinite; }
+
+/* ---- View Transitions: the chosen question expands into the answering screen ------------------ */
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: var(--dur-3); }
+::view-transition-group(question) {
+  animation-duration: var(--dur-5);
+  animation-timing-function: var(--ease-spring);
+}
+::view-transition-old(question),
+::view-transition-new(question) { animation-duration: var(--dur-4); }
+
+/* ---- Reduced motion: no movement, just gentle fades ------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *,
+  .msg.is-new,
+  .route--enter,
+  .is-enter-forward,
+  .is-enter-back,
+  .is-fade,
+  .overlay,
+  .toast {
+    animation: fade var(--dur-3) linear both;
+    animation-delay: 0ms;
+  }
+  .is-leave-forward,
+  .is-leave-back { animation: fade-out var(--dur-2) linear both; }
+  .toast.is-leaving { animation: fade-out var(--dur-2) linear both; }
+
+  .pip--idle .pip__body,
+  .pip--idle .pip__face--blink,
+  .sealed:not(.is-open) .envelope,
+  .sealed:not(.is-open) .envelope__seal,
+  .wake__z,
+  .a2hs__share { animation: none; }
+  .wake__z:first-child { opacity: 1; }
+  .a2hs__sheet { animation: none; opacity: 1; }
+
+  /* Things that slid or scaled now just fade. */
+  .meter__fill { transition: none; }
+  .sheet__panel { transform: none; opacity: 0; transition: opacity var(--dur-3) linear; }
+  .sheet.is-open .sheet__panel { opacity: 1; }
+  .sheet.is-closing .sheet__panel { opacity: 0; transform: none; }
+  .envelope__flap,
+  .envelope__letter { transition: none; }
+  .sealed.is-open .envelope { opacity: 0; transition: opacity var(--dur-3) linear; }
+  .progress__seg::after { transition: none; }
+  .option { transition: opacity var(--dur-2) linear; }
+  .option.is-leaving { transform: none; }
+  .btn:active,
+  .icon-btn:active,
+  .composer__send:active { transform: none; }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation-duration: 0.01ms; }
+}

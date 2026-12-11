@@ -1,0 +1,113 @@
+/**
+ * public/js/actions.js
+ * Purpose:  Everything a person can DO, as plain functions the screens call:
+ *           create/join/recover, choose a question, send/edit messages, change profile.
+ *           Handles optimistic sending ("sending / failed / retry") and resending after
+ *           a reconnect.
+ * Used by:  screens and components.
+ * Depends:  socket.js, state.js, lib/uuid.js
+ */
+
+import * as socket from './socket.js';
+import * as store from './state.js';
+import { newId } from './lib/uuid.js';
+
+// ---- account --------------------------------------------------------
+export async function createCouple(input) {
+  await socket.request('create_couple', input); // auth_ok handled inside socket.js
+}
+
+export async function joinCouple(input) {
+  await socket.request('join_couple', input);
+}
+
+export async function recover(input) {
+  await socket.request('recover', input);
+}
+
+export async function updateProfile(changes) {
+  await socket.request('update_profile', changes);
+}
+
+export function signOutLocally() {
+  socket.clearToken();
+  store.setState({ auth: 'signed_out', server: null, pending: [] });
+}
+
+// ---- picking --------------------------------------------------------
+export async function chooseQuestion(dailyId, questionId) {
+  await socket.request('choose_question', { dailyId, questionId });
+}
+
+// ---- sending (optimistic) ------------------------------------------
+/**
+ * Shows the message at once as "sending", then asks the server. The id is made on the
+ * phone, so if we have to retry, the server recognises it and never saves a duplicate.
+ */
+export async function sendNew(kind, body) {
+  const server = store.getState().server;
+  const today = server && server.today;
+  if (!today) return null;
+
+  const entry = { id: newId(), kind, body, dailyId: today.dailyId, createdAt: new Date().toISOString(), status: 'sending' };
+  store.setState({ pending: [...store.getState().pending, entry] });
+  await deliver(entry.id);
+  return entry.id;
+}
+
+async function deliver(id) {
+  const entry = store.getState().pending.find((p) => p.id === id);
+  if (!entry) return;
+  store.updatePending(id, { status: 'sending' });
+  const type = entry.kind === 'answer' ? 'submit_answer' : 'send_message';
+  try {
+    await socket.request(type, { id: entry.id, dailyId: entry.dailyId, body: entry.body });
+    // Confirmed. The server's own message arrives separately and prunePending removes this entry.
+    store.updatePending(id, { status: 'sent' });
+  } catch (err) {
+    if (err.code === 'offline') {
+      store.updatePending(id, { status: 'queued' }); // will be resent when we reconnect
+    } else if (err.code === 'already_answered' || err.code === 'day_changed') {
+      store.removePending(id); // the truth is arriving in a state update
+      store.emit('send_rejected', err);
+    } else {
+      store.updatePending(id, { status: 'failed', error: err });
+      store.emit('send_rejected', err);
+    }
+  }
+}
+
+export function retry(id) {
+  return deliver(id);
+}
+
+/** After reconnecting, resend anything that was waiting for the connection. */
+export function flushQueued() {
+  for (const entry of store.getState().pending) {
+    if (entry.status === 'queued' || entry.status === 'sending') deliver(entry.id);
+  }
+}
+store.on('authenticated', flushQueued);
+
+// ---- editing --------------------------------------------------------
+/** Edits your own message: shows the new text at once, restores the old one if the server says no. */
+export async function editMessage(id, body) {
+  const state = store.getState();
+  const today = state.server && state.server.today;
+  const original = today && today.messages.find((m) => m.id === id);
+  if (original) patchMessage(id, { body, editedAt: new Date().toISOString() });
+  try {
+    await socket.request('edit_message', { id, body });
+  } catch (err) {
+    if (original) patchMessage(id, { body: original.body, editedAt: original.editedAt });
+    throw err;
+  }
+}
+
+function patchMessage(id, patch) {
+  const state = store.getState();
+  const today = state.server && state.server.today;
+  if (!today) return;
+  const messages = today.messages.map((m) => (m.id === id ? { ...m, ...patch } : m));
+  store.setState({ server: { ...state.server, today: { ...today, messages } } });
+}

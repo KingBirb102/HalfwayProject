@@ -1,0 +1,77 @@
+# Halfway (placeholder name)
+
+A tiny private web app for two people. Every day it offers three questions. One of you
+picks one, you both answer privately, and answers stay hidden until **both** of you have
+answered. Then you talk about it.
+
+Built for one couple (Ayden in New York, Lynn in California), phase 1 of 5.
+It runs entirely on Cloudflare's free plan: no separate server, no separate database.
+
+## What phase 1 includes
+
+- Pairing with an 8-character couple code, plus a 4-digit recovery PIN for new phones
+- A new question every day, following the **earliest** time zone of the two of you
+- Server-picked options (3 per day, no repeats until the pool runs out)
+- First person to tap picks the question for both of you
+- Hidden answers until both have answered (enforced on the server, not just hidden on screen)
+- Chat after the reveal, editing your own messages, "depth meter" while you type
+- Installable on an iPhone home screen (PWA), no app store
+
+## What is NOT in phase 1
+
+Custom questions, history, rerolls, important days, mood faces, widgets, push
+notifications. See `docs/ROADMAP.md` for where each one plugs in. There is deliberately
+**no service worker** yet (it comes with push in phase 5).
+
+## Deploying
+
+Follow `docs/DEPLOY.md`: upload to GitHub in the browser, connect the repo to Cloudflare in
+the browser. No command line.
+
+## Running it on your own computer (optional)
+
+You do not need this to deploy. With Node 22 or newer installed:
+
+1. `npm install`
+2. `npm run dev`
+3. Open http://localhost:8787 (the data is kept in a hidden `.wrangler` folder; delete it to start fresh)
+
+## Running the tests
+
+- `npm test` runs the fast tests: day key, question picking, hidden-answer rules, security
+  helpers, and every game rule against an in-memory SQLite database.
+- `RUN_WORKER_TESTS=1 npm test` additionally starts Cloudflare's local runtime and plays two
+  fake phones through the whole app over real WebSockets, including a restart (about a minute).
+
+## Folder map
+
+| Folder / file | What lives there |
+| --- | --- |
+| `wrangler.jsonc` | Cloudflare settings: name, the Hub, where the website files are |
+| `server/worker.js` | The front door: `/ws`, `/healthz`, optional `/admin/*` |
+| `server/hub.js` | The Hub: the database, live connections, and the new-day alarm |
+| `server/views.js` | The single gate for hidden answers |
+| `server/services/` | The rules: day key (`time.js`), picking (`picking.js`), couples, daily, messages |
+| `server/ws/` | WebSocket router and one handler file per message type |
+| `server/migrations/` | Numbered database setup steps, applied automatically |
+| `public/` | Everything the phone loads: HTML, CSS, plain JavaScript modules, icons, `_headers` |
+| `data/questions.json` | The question bank (see `docs/QUESTION_BANK.md`) |
+| `tests/` | `node --test` tests |
+| `docs/` | Architecture, protocol, data model, design system, roadmap, deploy, debugging |
+
+## Honest status
+
+Automated tests pass, including the whole app running on Cloudflare's local runtime with
+two fake phones, and the screens were driven with two emulated iPhones in a headless browser.
+What has **not** been checked: a real deploy to your Cloudflare account, a real iPhone in
+Safari (keyboard behaviour, home-screen mode), and the Google Fonts (blocked in the build
+environment, so the fallback fonts were what got screenshotted). See `docs/DEBUGGING.md`
+for what to send back if something looks off.
+
+## A note on security (XSS, once, in plain words)
+
+"XSS" means someone sneaking their own code into a page by typing it into a text box, so
+it runs on the other person's phone. This app prevents it two ways: all user text is put
+on screen with `textContent` (the browser treats it as plain text, never as code), and a
+Content-Security-Policy header (in `public/_headers`) tells the browser to run only scripts
+from this site. Never change the code to use `innerHTML` with user text.

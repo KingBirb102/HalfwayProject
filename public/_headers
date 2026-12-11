@@ -1,0 +1,18 @@
+# public/_headers
+# Cloudflare adds these headers to every page and file in public/. (This file is not
+# served to visitors.) It replaces the security-header code the old Node server had.
+#
+# Content-Security-Policy: only our own files may run scripts. This is the second line of
+# defence against injected code (the first is that we only ever show user text as plain text).
+# If the app ever looks blank and the browser console mentions "Content Security Policy",
+# temporarily delete the Content-Security-Policy line below to rule it out.
+#
+# Cache-Control: no-cache means "ask Cloudflare if the file changed before using your copy"
+# (cheap, and it avoids stale-file bugs because we have no service worker yet).
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Cache-Control: no-cache
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' ws: wss:; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'

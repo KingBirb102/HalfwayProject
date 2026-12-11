@@ -1,0 +1,34 @@
+# Changelog
+
+## 2.0.0: Moved from Render + Neon to Cloudflare
+
+- Hosting: one Cloudflare Worker (front door) + one Durable Object, "the Hub", on the free plan.
+- Database: SQLite built into the Hub, replacing Neon Postgres. Existing test data was
+  not migrated (it was discarded on purpose); the question bank reloads automatically.
+- WebSockets: Cloudflare's hibernating WebSockets replace the `ws` library. Heartbeat is now
+  the plain text `ping`/`pong`, answered by Cloudflare without waking the server code.
+- New-day check: an alarm inside the Hub (about once a minute while someone is connected)
+  replaces the server timer.
+- Rate-limit lockouts are saved to the database so sleeping can't clear them.
+- Security headers and CSP moved to `public/_headers`; WebSocket connections from other
+  websites are refused (Origin check).
+- Optional `/admin/status` and `/admin/reset` links, enabled only if you set `ADMIN_TOKEN`.
+- Removed: Express, `ws`, `pg`, Render settings, the Postgres integration tests.
+- Added: `wrangler.jsonc`, `tests/services.test.js` (data layer on in-memory SQLite),
+  `tests/worker.test.js` (end to end on Cloudflare's local runtime).
+- Docs: DEPLOY, ARCHITECTURE, DATA_MODEL, DEBUGGING, README rewritten for Cloudflare.
+- The browser app itself is unchanged apart from the heartbeat (`public/js/socket.js`).
+
+## 1.0.0 (0.1.0 in the first notes): Phase 1 on Render + Neon
+
+- Pairing with couple code, scrypt-hashed recovery PIN, device tokens (hashed on the server)
+- Daily question: server-picked options, earliest-time-zone day key, atomic first-to-pick
+- Hidden answers until both answered, enforced in `server/views.js`
+- Chat, editing own messages, depth meter, sealed envelope reveal
+- Installable PWA (no service worker yet)
+- WebSocket protocol with reconnect, heartbeat, optimistic sending
+- Migrations, question seeding, `/healthz`
+- 63 automated tests (including real-database integration tests)
+
+Known deviations from the brief:
+- The onboarding screens run in this order: welcome, name, create-or-join, [code], time zone, PIN, together, [share], [home-screen guide], finish.

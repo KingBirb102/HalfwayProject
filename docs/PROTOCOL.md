@@ -1,0 +1,86 @@
+# WebSocket protocol
+
+Connect to `/ws`. Every message, both directions, is JSON in one envelope:
+
+```json
+{ "type": "submit_answer", "id": "req-123", "payload": { } }
+```
+
+- `id` is optional on client→server messages. If present, the server echoes it on the reply
+  (`ack`, `auth_ok`, `state`, `pong`, or `error`) so the client can match them up.
+- Maximum message size is 16 KB (a bigger one closes the socket with code 1009). Anything else invalid gets an `error` reply; the socket stays open.
+- **Heartbeat:** the phone sends the plain text `ping` (not JSON) about every 25 seconds. Cloudflare answers the plain text `pong` by itself, without waking the server code. A JSON `ping` envelope also works and gets a JSON `pong`.
+- Close code **4001** means "you signed in on another phone"; **4000** means the server data was reset.
+- Each socket may send about 20 messages per 10 seconds.
+- Messages from one socket are processed in the order they were sent.
+
+## Client → server
+
+| type | payload | Needs sign-in | Reply |
+| --- | --- | --- | --- |
+| `create_couple` | `{ name, timezone, pin, anniversaryDate? }` | no | `auth_ok` with `token` + `state` |
+| `join_couple` | `{ code, name, timezone, pin, anniversaryDate? }` | no | `auth_ok` with `token` + `state` |
+| `recover` | `{ code, name, pin }` | no | `auth_ok` with a NEW `token` (old phone is signed out) |
+| `auth` | `{ token }` | no | `auth_ok` with `state` |
+| `sync` | `{}` | yes | `state` |
+| `choose_question` | `{ dailyId, questionId }` | yes | `ack` (or `already_chosen`) |
+| `submit_answer` | `{ id, dailyId, body }` (max 2000) | yes | `ack { id, createdAt }` |
+| `send_message` | `{ id, dailyId, body }` (max 1000) | yes | `ack { id, createdAt }` |
+| `edit_message` | `{ id, body }` | yes | `ack { id }` |
+| `update_profile` | `{ name?, timezone? }` | yes | `ack` (then a fresh `state` to both) |
+| `ping` (JSON form) | `{}` | no | `pong { t }` |
+
+`id` values on messages are **client-generated UUIDs**. Sending the same id twice is safe:
+the server stores it once (this is what makes retry-after-reconnect safe).
+
+The device token is a 32-byte random value stored on the phone. The server stores only its
+SHA-256 hash.
+
+## Server → client
+
+| type | payload | When |
+| --- | --- | --- |
+| `auth_ok` | `{ token?, state }` | After create/join/recover/auth |
+| `state` | full state view | After `sync`, profile change |
+| `partner_joined` | full state view | Second person joined |
+| `daily_updated` | `{ today }` | Question chosen or someone answered |
+| `day_rolled` | full state view | A new day's options were created |
+| `message_new` | `{ dailyId, message }` | Only to people allowed to see it |
+| `message_edited` | `{ dailyId, message }` | Only to people allowed to see it |
+| `ack` | `{ ok? , id?, createdAt? }` | Reply to a request |
+| `error` | `{ code, message, retryAfterMs? }` | Any failure |
+| `pong` | `{ t }` | Reply to `ping` |
+
+### State view (what a phone receives)
+
+```json
+{
+  "serverTime": "2026-11-19T18:00:00.000Z",
+  "couple": { "code": "ABCD2345", "memberCount": 2, "locked": true, "anniversaryDate": null },
+  "me":      { "id": "…", "name": "Ayden", "timezone": "America/New_York" },
+  "partner": { "id": "…", "name": "Lynn",  "timezone": "America/Los_Angeles" },
+  "today": {
+    "dailyId": "…", "dayKey": "2026-11-19",
+    "options": [ { "id": "con-001", "category": "connection", "categoryName": "Connection", "text": "…" } ],
+    "chosen": { "id": "…", "text": "…", "byMe": true, "byName": "Ayden", "at": "…" },
+    "iHaveAnswered": false,
+    "partnerHasAnswered": true,
+    "revealed": false,
+    "messages": [ { "id": "…", "kind": "answer", "body": "…", "mine": true, "createdAt": "…", "editedAt": null } ]
+  }
+}
+```
+
+**The hidden-answer rule:** while you have not answered, the partner's answer and chat
+messages are not in `messages`, and there is no count of them. The only hint is the boolean
+`partnerHasAnswered`. This is built in `server/views.js` and nowhere else.
+
+## Error codes
+
+`bad_request`, `rate_limited`, `server_starting`, `not_signed_in`, `auth_failed`,
+`code_not_found`, `code_locked` (couple already has two people), `name_taken`,
+`recover_failed`, `already_chosen`, `not_an_option`, `not_chosen_yet`, `already_answered`,
+`answer_first`, `day_changed`, `not_found`, `server_error`.
+
+`recover_failed` is intentionally vague (does not say whether the code, name, or PIN was
+wrong). `day_changed` means the day rolled while you were typing; the client re-syncs.
