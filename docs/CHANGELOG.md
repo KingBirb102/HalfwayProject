@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Redo of the look** to the supplied design doc: a genuinely dark purple-black surface, purple
+  as the main colour and deep green as the second. Scrapbook pieces (parchment, washi tape, arched
+  pages, grain, handwriting font) are removed. Headings use IM Fell English, everything else Hanken Grotesk.
+- **Companion:** a temporary, original Takodachi-inspired stand-in replaces Pip's drawing. The app
+  still calls it Pip for now. Real artwork can be set in `MASCOT_IMAGES`.
+- **Docs:** `docs/design-guidelines.md` and `docs/DESIGN_SYSTEM.md` are rewritten to match.
+- No behaviour, data or server changes.
+
 ## 3.0.0: Email and password instead of name, code and PIN
 
 - **Sign-in:** the welcome screen now offers **Sign up** and **I already have an account**.

@@ -31,5 +31,5 @@ export function createCodeShare(code) {
     });
     row.append(shareButton);
   }
-  return h('div', { class: 'share' }, h('span', { class: 'label' }, copy.share.codeLabel), h('div', { class: 'ticket page page--taped' }, display), row);
+  return h('div', { class: 'share' }, h('span', { class: 'label' }, copy.share.codeLabel), h('div', { class: 'ticket' }, display), row);
 }

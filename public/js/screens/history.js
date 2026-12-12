@@ -1,6 +1,6 @@
 /**
  * public/js/screens/history.js
- * Purpose:  The Messages tab: every PAST day, newest first. Each day is a parchment page
+ * Purpose:  The Messages tab: every PAST day, newest first. Each day is one entry
  *           showing the question, both answers (when you are allowed to see them), and the
  *           chat from that day tucked behind a "read more" button.
  * Used by:  main.js (route "/history")
@@ -74,7 +74,7 @@ export function createHistory() {
 
     const entry = h(
       'article',
-      { class: `entry page ${index % 3 === 0 ? 'page--taped' : ''}` },
+      { class: 'entry' },
       h('p', { class: 'entry__date' }, prettyDate(day.dayKey)),
       h('h2', { class: 'entry__question' }, day.chosen.text),
     );

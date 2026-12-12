@@ -97,8 +97,8 @@ export function createToday() {
     const picked = chosen.byMe ? copy.today.pickedByMe : copy.today.pickedBy(chosen.byName || partnerName(server));
     const title = h('h1', { class: 'qhead__text' }, chosen.text);
     title.dataset.vtName = 'question'; // the View Transition name is applied only while animating
-    // The question lives on a parchment page with an arched top, held down with tape.
-    return h('div', { class: 'qhead page page--arch page--framed page--taped' }, h('p', { class: 'qhead__meta' }, chosen.categoryName), title, h('p', { class: 'qhead__meta qhead__meta--soft' }, picked));
+    // The question sits in a calm raised panel at the top of the screen.
+    return h('div', { class: 'qhead' }, h('p', { class: 'qhead__meta' }, chosen.categoryName), title, h('p', { class: 'qhead__meta qhead__meta--soft' }, picked));
   }
 
   // ---- group builders --------------------------------------------------
@@ -128,7 +128,7 @@ export function createToday() {
     today.options.forEach((option) => {
       const row = h(
         'button',
-        { class: 'option page', type: 'button', dataset: { id: option.id } },
+        { class: 'option', type: 'button', dataset: { id: option.id } },
         h('span', { class: 'option__category' }, option.categoryName),
         h('span', { class: 'option__text' }, option.text),
       );

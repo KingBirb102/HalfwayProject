@@ -94,7 +94,7 @@ export function createSettings() {
     h(
       'div',
       { class: 'settings__code-row' },
-      h('div', { class: 'ticket page page--taped' }, h('p', { class: 'settings__code', 'aria-label': code.split('').join(' ') }, code)),
+      h('div', { class: 'ticket' }, h('p', { class: 'settings__code', 'aria-label': code.split('').join(' ') }, code)),
       h(
         'button',
         {

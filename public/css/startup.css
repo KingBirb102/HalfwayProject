@@ -18,50 +18,6 @@ body:has(.ob) {
    These override the shared tokens for everything inside .ob. Shared components (buttons,
    inputs, choices, the code boxes) read these names, so they pick up the new look for free. */
 .ob {
-  /* surfaces */
-  --surface: #17131b;          /* background: deep purple-black */
-  --surface-raised: #211a26;   /* a lifted area, like the code ticket */
-  --surface-elevated: #2b2231; /* pressed rows, disabled buttons, tracks */
-  --field: #211a26;            /* text fields */
-
-  /* text */
-  --ink: #eee5dc;              /* primary text: warm cream, never pure white */
-  --ink-soft: #bdb0be;         /* secondary text */
-  --ink-muted: #897f8d;        /* hints and disabled text (not for anything essential) */
-
-  /* lines */
-  --line: #2b2231;             /* hairlines (decoration only) */
-  --line-strong: #918299;      /* field borders: 4.7:1 against the field */
-  --stone-fill: #2b2231;
-
-  /* purple: the main colour, for primary actions and "you" */
-  --plum: #805080;
-  --plum-deep: #624267;        /* pressed */
-  --on-plum: #eee5dc;          /* 5.0:1 on plum */
-  --plum-ink: #d6a8d0;         /* small plum text on the surface: 9.0:1 */
-  --plum-wash: #2b2231;
-
-  /* green: the secondary colour, for "your partner", the rule and the code */
-  --fern: #344c3c;             /* dark green fills (partner's bubbles, badges) */
-  --fern-deep: #283c2f;
-  --on-fern: #eee5dc;          /* 7.5:1 on dark green */
-  --fern-ink: #a9c4a2;         /* small green text: 9.7:1 */
-  --fern-wash: #1f2c23;
-  --green-accent: #536d54;     /* secondary green: rules and illustration accents */
-
-  /* focus and errors */
-  --accent: #a9c4a2;           /* focus ring: 9.7:1 against the surface */
-  --ember: #f0a39a;            /* error text: 9.1:1 */
-  --ember-bg: #7a2a24;
-
-  /* Pip, the mascot (its halves, face and blush) */
-  --pip-a: #805080;
-  --pip-b: #536d54;
-  --pip-face: #17131b;
-  --pip-cheek: #d6a8d0;
-  --pip-body: #eee5dc;
-  --pip-feet-mid: #bdb0be;
-
   background: var(--surface);
   color: var(--ink);
 }

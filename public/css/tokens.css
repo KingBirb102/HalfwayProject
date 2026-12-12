@@ -1,79 +1,72 @@
 /*
   public/css/tokens.css
   Purpose: Every design decision as a named value: colours, fonts, type scale, spacing,
-           radii, and motion. Change a value here and it changes everywhere.
+           radii and motion. Change a value here and it changes everywhere.
   Used by: all other stylesheets (loaded first).
-  See also: docs/DESIGN_SYSTEM.md for the reasoning.
+  See also: docs/DESIGN_SYSTEM.md for the reasoning, and docs/design-guidelines.md for the rules.
 
-  THE IDEA: a scrapbook kept on a dark desk. Two surfaces:
-    - the DESK  (plum-black, where text is cream), the default for the whole app
-    - a PAGE    (aged parchment pieces laid on the desk, where text is dark ink)
-  Components never use raw colours for text or backgrounds. They use the "current surface"
-  tokens (--surface, --ink, --ink-soft, --line ...) and a `.page` element simply swaps them.
-  So the same button or line of text works on both surfaces without extra rules.
+  THE IDEA: a cozy, personal journal for two people who are far apart. Dark, calm and
+  genuinely dark (not grey-dark), with purple as the main colour and deep green as the second.
+  Serif for headings, a clean sans for everything you read or press. No gradients,
+  no glass, no cards inside cards.
 
-  Want a different mood? Edit the PALETTE block only. (Try --desk for the "background" colour.)
+  Components never use raw colours. They use the surface tokens (--surface, --ink, --line ...).
 */
 
 :root {
   /* ---- PALETTE: the raw colours. Only this block says what colour things are. ------- */
-  --desk: #18101c;          /* the desk: plum-black. The app background */
-  --desk-raised: #21162a;   /* bars and docks that sit on the desk (tab bar, composer) */
-  --desk-inset: #110b15;    /* text fields: a little deeper than the desk */
-  --stone: #30233a;         /* tracks, chips, disabled things on the desk */
-  --cream: #f1e6d0;         /* main text on the desk (warm, never pure white) */
-  --cream-soft: #c3b4c5;    /* secondary text on the desk */
-  --gold: #d3ad58;          /* aged gold: ornaments, the current tab, small accents */
-  --gold-dim: #7a6130;      /* gold as a quiet line */
+  --night: #17131b;         /* the background: deep purple-black */
+  --night-raised: #211a26;  /* a lifted area, bars, the code panel */
+  --night-elevated: #2b2231; /* pressed rows, tracks, disabled things */
+  --night-field: #211a26;   /* text fields */
 
-  --parchment: #e9dcbc;     /* a page of the scrapbook */
-  --parchment-deep: #d9c79b; /* a page's torn edge / pressed state */
-  --parchment-field: #f6edd5; /* text fields that sit on a page */
-  --page-ink: #2b2025;      /* text on a page (deep plum-brown) */
-  --page-soft: #5b4850;     /* secondary text on a page */
-  --page-line: #bda673;     /* hairlines on a page */
-  --page-line-strong: #7d6a58; /* field borders on a page */
+  --plum: #805080;          /* the main colour: your bubbles, primary actions */
+  --plum-deep: #624267;     /* pressed plum */
+  --plum-ink: #d6a8d0;      /* small plum text on the background (9.0:1) */
 
-  --plum: #8c3f7a;          /* YOU: your bubbles, buttons. Flat, never a gradient */
-  --plum-deep: #6f2f60;     /* pressed plum */
-  --fern: #35692f;          /* YOUR PARTNER: their bubbles. Also answered / success */
-  --fern-deep: #285225;     /* pressed fern, the wax seal's rim */
-  --oxblood: #7a1f2b;       /* wax and ink accents; errors on parchment */
-  --tape: #b99a54;          /* washi tape */
+  --green: #344c3c;         /* the second colour: your partner's bubbles, badges */
+  --green-deep: #283c2f;    /* pressed green */
+  --green-accent: #536d54;  /* rules and illustration accents */
+  --green-ink: #a9c4a2;     /* small green text (9.7:1) */
 
-  --on-plum: #fbf3e4;       /* text on plum */
-  --on-fern: #fbf3e4;       /* text on fern */
+  --cream: #eee5dc;         /* primary text: warm cream, never pure white */
+  --mauve: #bdb0be;         /* secondary text */
+  --mauve-muted: #897f8d;   /* hints and disabled text (never for anything essential) */
 
-  /* ---- CURRENT SURFACE: the tokens components actually use (desk by default) ----------- */
-  --surface: var(--desk);
-  --surface-raised: var(--desk-raised);
-  --field: var(--desk-inset);
+  --ember: #f0a39a;         /* error text (9.1:1) */
+  --ember-bg: #7a2a24;      /* error fills */
+
+  /* ---- CURRENT SURFACE: the tokens components actually use ---------------------------- */
+  --surface: var(--night);
+  --surface-raised: var(--night-raised);
+  --surface-elevated: var(--night-elevated);
+  --field: var(--night-field);
   --ink: var(--cream);
-  --ink-soft: var(--cream-soft);
-  --line: #3d2e48;              /* hairlines (decoration only, never the only cue) */
-  --line-strong: #9b8aa3;       /* field borders (3:1 or better on the desk) */
-  --stone-fill: var(--stone);   /* tracks and chips */
-  --plum-ink: #dfaed3;          /* small plum text (readable on this surface) */
-  --fern-ink: #a9d8a3;          /* small green text */
-  --plum-wash: #2e1d33;         /* pressed row */
-  --fern-wash: #1c2c1f;
-  --ember: #f4a69b;             /* error text */
-  --ember-bg: #9a2a22;          /* error fills (white text on it) */
-  --accent: var(--gold);        /* ornaments and the current tab */
-  /* The mascot, Pip (see lib/mascot.js and docs/design-guidelines.md). Its body is two halves. */
-  --pip-a: var(--plum);         /* left half */
-  --pip-b: var(--fern);         /* right half and sprout */
-  --pip-feet-mid: #a88a5a;      /* the middle foot */
-  --pip-face: #140e17;          /* eyes and mouth */
-  --pip-body: var(--cream);     /* the highlight */
-  --pip-cheek: #f2b5c9;         /* blush, used at low opacity */
+  --ink-soft: var(--mauve);
+  --ink-muted: var(--mauve-muted);
+  --line: var(--night-elevated);       /* hairlines: decoration only, never the only cue */
+  --line-strong: #918299;              /* field borders (4.7:1 on the field) */
+  --stone-fill: var(--night-elevated); /* tracks and chips */
+  --plum-wash: var(--night-elevated);  /* pressed row */
+  --fern-wash: #1f2c23;
+  --fern-ink: var(--green-ink);
+  --on-plum: var(--cream);             /* 5.0:1 on plum */
+  --on-fern: var(--cream);             /* 7.5:1 on dark green */
+  --accent: var(--green-ink);          /* focus ring and current tab: 9.7:1 */
+
+  /* The companion (lib/mascot.js, TEMPORARY stand-in). Its body, tentacles and face. */
+  --pip-a: var(--plum);
+  --pip-b: var(--green-accent);
+  --pip-face: #17131b;
+  --pip-body: var(--cream);
+  --pip-cheek: var(--plum-ink);
 
   /* ---- Type ------------------------------------------------------------------------ */
-  --font-display: 'IM Fell English', 'Iowan Old Style', Georgia, serif; /* old-book headings */
-  --font-hand: 'Caveat', 'Segoe Script', 'Bradley Hand', cursive;       /* pencil notes */
-  --font-body: 'Hanken Grotesk', 'Helvetica Neue', Helvetica, sans-serif;
+  --font-display: 'IM Fell English', 'Iowan Old Style', Georgia, serif; /* headings only */
+  --font-body: 'Hanken Grotesk', 'Helvetica Neue', Helvetica, sans-serif; /* everything else */
+  --font-hand: var(--font-body); /* no handwriting: notes use the sans, smaller and calmer */
 
-  /* A real modular scale: ratio 1.25 (major third) from a 1rem base. */
+  /* A modular scale: ratio 1.25 from a 1rem base. */
   --step--1: 0.8rem;
   --step-0: 1rem;
   --step-1: 1.25rem;
@@ -81,11 +74,10 @@
   --step-3: 1.953rem;
   --step-4: 2.441rem;
   --step-5: 3.052rem;
-  /* The handwriting looks small next to the serif, so it gets its own, larger steps. */
-  --hand-0: 1.25rem;
-  --hand-1: 1.5rem;
+  --hand-0: 0.9rem;
+  --hand-1: 1.1rem;
 
-  /* ---- Space: a 4px-based scale ------------------------------------------------------ */
+  /* ---- Space: a 4px-based scale. Generous: the doc asks for room between things. ------ */
   --sp-1: 0.25rem;
   --sp-2: 0.5rem;
   --sp-3: 0.75rem;
@@ -93,56 +85,28 @@
   --sp-5: 1.5rem;
   --sp-6: 2rem;
   --sp-7: 3rem;
+  --sp-8: 4rem;
 
-  /* ---- Radii: an intentional scale, each size has a job ------------------------------- */
-  --r-tag: 4px;       /* paper corners, letter lines: scraps have near-square corners */
-  --r-field: 10px;    /* inputs, segmented boxes, icon buttons */
-  --r-button: 12px;   /* buttons */
-  --r-bubble: 18px;   /* message bubbles and the composer */
-  --r-bubble-tail: 5px; /* the one sharp corner that points at the speaker */
-  --r-pill: 999px;    /* chips, meters, toasts */
-  /* The gothic window: round elliptical top corners, nearly square bottom. See .page--arch. */
-  --arch: 50% 50% 3px 3px / 3.4rem 3.4rem 3px 3px;
+  /* ---- Radii: roomy and rounded. Each size has a job. ---------------------------------- */
+  --r-tag: 8px;          /* small tags and code cells */
+  --r-field: 14px;       /* inputs, segmented boxes, icon buttons */
+  --r-button: 16px;      /* buttons: roomy and rounded */
+  --r-bubble: 22px;      /* message bubbles and the composer */
+  --r-bubble-tail: 8px;  /* the one tighter corner that points at the speaker */
+  --r-sheet: 24px;       /* sheets and panels */
+  --r-pill: 999px;       /* chips, meters, toasts */
 
-  /* ---- Motion -------------------------------------------------------------------------- */
-  --dur-1: 120ms;  /* press feedback */
-  --dur-2: 200ms;  /* small fades */
-  --dur-3: 320ms;  /* screen parts */
-  --dur-4: 520ms;  /* entrances, the meter fill */
-  --dur-5: 800ms;  /* big moments: the question expanding */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);      /* things arriving: quick then soft */
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);   /* things leaving or turning */
-  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1); /* the springy one: overshoots a little */
+  /* ---- Motion ---------------------------------------------------------------------- */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --dur-4: 520ms;
+  --dur-5: 800ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
 
-  /* ---- Layout -------------------------------------------------------------------------- */
+  /* ---- Layout ---------------------------------------------------------------------- */
   --column: 34rem;
   --tap: 44px; /* minimum touch target */
-
-  /* ---- Textures (tiny inline SVG noise, so no image files are needed) --------------------
-     feTurbulence makes a fine grain. The first is light grain for the desk, the second is
-     dark grain for parchment. Both are very faint on purpose: you feel them more than see them. */
-  --grain-desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .85 0 0 0 0 .75 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grain-page: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* ---- A PAGE: parchment laid on the desk. Everything inside flips to dark ink. ----------
-   Add class="page" to any element and the surface tokens switch for that element's children. */
-.page {
-  --surface: var(--parchment);
-  --surface-raised: var(--parchment-deep);
-  --field: var(--parchment-field);
-  --ink: var(--page-ink);
-  --ink-soft: var(--page-soft);
-  --line: var(--page-line);
-  --line-strong: var(--page-line-strong);
-  --stone-fill: var(--parchment-deep);
-  --plum-ink: #6f2f60;
-  --fern-ink: #2c5a28;
-  --plum-wash: #e2cfb0;
-  --fern-wash: #d3d9b0;
-  --ember: #9a1f17;
-  --accent: var(--oxblood);
-  color: var(--ink);
-  background-color: var(--parchment);
-  background-image: var(--grain-page);
 }

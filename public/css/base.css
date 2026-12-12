@@ -57,17 +57,6 @@ body {
   overflow: hidden;
   background-color: var(--surface);
 }
-/* A faint grain over the whole app, like a worn desk. It is one overlay (not a background
-   on each piece) so bars and docks never show a visible edge. It ignores taps. */
-#app::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 35;
-  background-image: var(--grain-desk);
-  pointer-events: none;
-}
-
 .outlet {
   position: relative;
   flex: 1;
@@ -163,7 +152,7 @@ textarea {
 /* ---- Focus: a visible ring that works on any background ------------------------
    The ring is ink with a paper gap, so it shows up on plum buttons and paper alike. */
 :focus-visible {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -172,9 +161,9 @@ textarea {
   color: var(--on-plum);
 }
 
-/* On a parchment page the ring is dark, so it never disappears into the paper. */
+/* The focus ring is light on the dark surface, so it stands out from the purple. */
 .page :focus-visible {
-  outline-color: var(--page-ink);
+  outline-color: var(--ink);
 }
 
 .noscript {
