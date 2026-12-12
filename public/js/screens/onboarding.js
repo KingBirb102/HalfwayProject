@@ -2,20 +2,22 @@
  * public/js/screens/onboarding.js
  * Purpose:  The first-run flow, one real screen per step, with a progress bar, a back
  *           button, and directional slide transitions (back reverses them). Progress is
- *           saved in localStorage so a refresh doesn't restart it (the PIN is NOT saved).
+ *           saved in localStorage so a refresh doesn't restart it (the password is NOT saved).
+ *           Also holds the separate "log in" screen for an existing account.
  * Used by:  main.js (route "/welcome")
  * Depends:  dom.js, copy.js, config.js, actions.js, state.js, socket.js, segmentedInput.js,
  *           tzPicker.js, toast.js, lib/mascot.js, lib/motion.js, lib/tz.js, lib/storage.js
  *
  * STEP ORDER
- *   creators: welcome > name > choice > timezone > pin > together > share > [a2hs] > finish
- *   joiners:  welcome > name > choice > code > timezone > pin > [together] > [a2hs] > finish
- *   ([a2hs] only on iPhone Safari. "recover" is a separate screen for a new phone.)
+ *   sign up, creator: welcome > name > choice > timezone > account > together > share > [a2hs] > finish
+ *   sign up, joiner:  welcome > name > choice > code > timezone > account > [together] > [a2hs] > finish
+ *   log in:           welcome > login   (a separate path for someone who already has an account)
+ *   ([a2hs] only on iPhone Safari.)
  *
  * WHEN THE ACCOUNT IS CREATED, and why it isn't at "choice":
- * the server needs your time zone and PIN to create you, so we collect everything first
- * and make one request. For creators that is after "together" (their date goes in the
- * same request); for joiners it is right after "pin".
+ * the server needs your email, password and time zone to create you, so we collect everything
+ * first and make one request. For creators that is after "together" (their date goes in the
+ * same request); for joiners it is right after "account".
  *
  * THE ANNIVERSARY QUESTION: only the person who creates the couple is asked up front.
  * The joiner is asked only AFTER joining, and only if the creator skipped it (the
@@ -37,7 +39,7 @@ import { showToast } from '../components/toast.js';
 import * as actions from '../actions.js';
 import * as store from '../state.js';
 
-const PROGRESS_HIDDEN_ON = new Set(['welcome', 'finish', 'recover']);
+const PROGRESS_HIDDEN_ON = new Set(['welcome', 'finish', 'login']);
 const NO_BACK_ON = new Set(['welcome', 'share', 'a2hs', 'finish']);
 
 /** True on iPhone/iPad Safari when NOT yet added to the home screen. */
@@ -61,12 +63,14 @@ export function createOnboarding({ onDone }) {
     together: null,
     accountCreated: false,
     askTogether: false, // joiners only: true if the creator skipped the date, so we ask now
-    pin: '', // memory only
+    email: '',
+    password: '', // memory only, never saved
     codeError: '',
     nameError: '',
+    emailError: '',
     ...saved,
   };
-  ob.pin = '';
+  ob.password = '';
 
   // If we think the account exists but this phone isn't signed in, start over.
   if (ob.accountCreated && store.getState().auth !== 'signed_in') {
@@ -76,7 +80,7 @@ export function createOnboarding({ onDone }) {
   function stepsFor() {
     const steps = ['welcome', 'name', 'choice'];
     if (ob.path === 'join') steps.push('code');
-    steps.push('timezone', 'pin');
+    steps.push('timezone', 'account');
     if (ob.path === 'create' || ob.askTogether) steps.push('together');
     if (ob.path === 'create') steps.push('share');
     if (shouldShowHomeScreenGuide()) steps.push('a2hs');
@@ -87,19 +91,19 @@ export function createOnboarding({ onDone }) {
   // Restore position safely.
   (function fixRestoredStep() {
     const steps = stepsFor();
-    if (ob.step === 'recover') return;
+    if (ob.step === 'login') return;
     if (!steps.includes(ob.step)) ob.step = 'welcome';
     const index = steps.indexOf(ob.step);
-    if (!ob.accountCreated && index > steps.indexOf('pin')) ob.step = 'pin'; // the PIN isn't saved, so ask again
+    if (!ob.accountCreated && index > steps.indexOf('account')) ob.step = 'account'; // the password isn't saved, so ask again
     // Once the account exists, never go back to the steps that collect its details.
-    const lastDetailsStep = steps.indexOf(ob.path === 'create' ? 'together' : 'pin');
+    const lastDetailsStep = steps.indexOf(ob.path === 'create' ? 'together' : 'account');
     if (ob.accountCreated && index <= lastDetailsStep) {
       ob.step = steps[Math.min(lastDetailsStep + 1, steps.length - 1)];
     }
   })();
 
   function persist() {
-    const { pin, codeError, nameError, ...rest } = ob; // never save the PIN or error text
+    const { password, codeError, nameError, emailError, ...rest } = ob; // never save the password or error text
     writeJson(STORAGE_KEYS.ONBOARDING, rest);
   }
 
@@ -127,7 +131,7 @@ export function createOnboarding({ onDone }) {
     progress.setAttribute('aria-label', `Step ${position} of ${track.length}`);
     // A joiner's "together" step comes after their account exists, so there is no going back from it.
     const joinerAfterAccount = ob.step === 'together' && ob.path === 'join';
-    const showBack = ob.step === 'recover' || (!NO_BACK_ON.has(ob.step) && !joinerAfterAccount);
+    const showBack = ob.step === 'login' || (!NO_BACK_ON.has(ob.step) && !joinerAfterAccount);
     backButton.style.setProperty('visibility', showBack ? 'visible' : 'hidden');
   }
 
@@ -166,7 +170,7 @@ export function createOnboarding({ onDone }) {
   }
 
   function back() {
-    if (ob.step === 'recover') return show('welcome', 'back');
+    if (ob.step === 'login') return show('welcome', 'back');
     const steps = stepsFor();
     const index = steps.indexOf(ob.step);
     if (index > 0) show(steps[index - 1], 'back');
@@ -193,12 +197,12 @@ export function createOnboarding({ onDone }) {
 
   /**
    * Creates the account on the server. Returns true on success.
-   * If the server says the code or name is a problem, it sends the person back to that
-   * step; any other problem goes to `onError(message)` so the current step can show it.
+   * If the server says the code, name or email is a problem, it sends the person back to
+   * that step; any other problem goes to `onError(message)` so the current step can show it.
    */
   async function createAccount(date, onError) {
     try {
-      const base = { name: ob.name, timezone: ob.timezone, pin: ob.pin };
+      const base = { name: ob.name, email: ob.email, password: ob.password, timezone: ob.timezone };
       if (ob.path === 'create') {
         if (date) base.anniversaryDate = date;
         await actions.createCouple(base);
@@ -208,7 +212,7 @@ export function createOnboarding({ onDone }) {
         const server = store.getState().server;
         ob.askTogether = !(server && server.couple && server.couple.anniversaryDate);
       }
-      ob.pin = '';
+      ob.password = '';
       ob.accountCreated = true;
       persist();
       return true;
@@ -219,6 +223,10 @@ export function createOnboarding({ onDone }) {
       } else if (err.code === 'name_taken') {
         ob.nameError = errorText(err);
         show('name', 'back');
+      } else if (err.code === 'email_taken') {
+        ob.emailError = errorText(err);
+        ob.password = '';
+        show('account', 'back');
       } else {
         onError(errorText(err));
       }
@@ -235,7 +243,7 @@ export function createOnboarding({ onDone }) {
           title: copy.appName,
           titleClass: 'display',
           lede: copy.welcome.line,
-          actions: [primary(copy.welcome.start, next), quiet(copy.welcome.recover, () => show('recover', 'forward'))],
+          actions: [primary(copy.welcome.start, next), quiet(copy.welcome.login, () => show('login', 'forward'))],
         }),
       };
     },
@@ -389,26 +397,45 @@ export function createOnboarding({ onDone }) {
       return { el: root, destroy };
     },
 
-    pin() {
+    account() {
       const error = errorLine();
-      const first = segmentedInput({ length: LIMITS.PIN_LENGTH, mask: true, label: copy.pin.label, onComplete: () => second.focus(), onChange: check });
-      const second = segmentedInput({ length: LIMITS.PIN_LENGTH, mask: true, label: copy.pin.confirmLabel, onChange: check });
-      const button = primary(copy.pin.next, () => finish(), { disabled: true });
+      const email = h('input', {
+        class: 'input', id: 'ob-email', type: 'email', autocomplete: 'email', autocapitalize: 'none',
+        spellcheck: 'false', inputmode: 'email', enterkeyhint: 'next', maxlength: String(LIMITS.EMAIL_MAX),
+      });
+      email.value = ob.email || '';
+      const password = h('input', {
+        class: 'input', id: 'ob-password', type: 'password', autocomplete: 'new-password',
+        minlength: String(LIMITS.PASSWORD_MIN), maxlength: String(LIMITS.PASSWORD_MAX), enterkeyhint: 'next',
+      });
+      const confirm = h('input', {
+        class: 'input', id: 'ob-password2', type: 'password', autocomplete: 'new-password',
+        maxlength: String(LIMITS.PASSWORD_MAX),
+      });
+      const button = primary(copy.account.next, submit, { disabled: true });
 
       function check() {
-        const a = first.getValue();
-        const b = second.getValue();
-        const complete = a.length === LIMITS.PIN_LENGTH && b.length === LIMITS.PIN_LENGTH;
-        const matches = complete && a === b;
-        button.disabled = !matches;
-        second.setError(complete && !matches);
-        showError(error, complete && !matches ? copy.pin.mismatch : '');
+        const e = email.value.trim();
+        const p = password.value;
+        const c = confirm.value;
+        const emailLooksRight = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+        const passwordLongEnough = p.length >= LIMITS.PASSWORD_MIN;
+        const matches = passwordLongEnough && p === c;
+        button.disabled = !(emailLooksRight && matches);
+        // Only complain about the second box once it is as long as the first and still different.
+        confirm.setAttribute('aria-invalid', String(c.length >= p.length && c !== p && c.length > 0));
+        showError(error, c.length > 0 && c.length >= p.length && c !== p ? copy.account.mismatch : '');
       }
-      async function finish() {
-        ob.pin = first.getValue(); // kept in memory only, never saved
-        if (ob.path !== 'join') return next(); // creators make their account after the next step
+      [email, password, confirm].forEach((input) => input.addEventListener('input', check));
+
+      async function submit() {
+        if (button.disabled) return undefined;
         button.disabled = true;
         showError(error, '');
+        ob.email = email.value.trim();
+        ob.password = password.value; // kept in memory only, never saved
+        persist();
+        if (ob.path !== 'join') return next(); // creators make their account after the next step
         const ok = await createAccount(null, (message) => {
           button.disabled = false;
           showError(error, message);
@@ -416,13 +443,27 @@ export function createOnboarding({ onDone }) {
         if (ok) next();
         return undefined;
       }
-      showError(error, '');
+
+      check();
+      // Shown after check(), which would otherwise clear it. Set when the server said this email is taken.
+      showError(error, ob.emailError);
+      ob.emailError = '';
       return {
         el: layout({
-          title: copy.pin.title,
-          lede: copy.pin.lede,
+          title: copy.account.title,
+          lede: copy.account.lede,
           body: [
-            h('div', { class: 'ob-form' }, h('span', { class: 'label' }, copy.pin.label), first.el, h('span', { class: 'label' }, copy.pin.confirmLabel), second.el, error),
+            h(
+              'div',
+              { class: 'ob-form' },
+              h('label', { class: 'label', for: 'ob-email' }, copy.account.emailLabel),
+              email,
+              h('label', { class: 'label', for: 'ob-password' }, copy.account.passwordLabel),
+              password,
+              h('label', { class: 'label', for: 'ob-password2' }, copy.account.confirmLabel),
+              confirm,
+              error,
+            ),
           ],
           actions: [button],
         }),
@@ -572,46 +613,54 @@ export function createOnboarding({ onDone }) {
       };
     },
 
-    recover() {
+    login() {
       const error = errorLine();
-      const code = segmentedInput({ length: LIMITS.CODE_LENGTH, alphabet: CODE_ALPHABET, label: copy.code.label, onChange: refresh });
-      const name = h('input', { class: 'input', id: 'rec-name', type: 'text', maxlength: String(LIMITS.NAME_MAX), autocomplete: 'nickname', placeholder: copy.recover.nameLabel });
-      const pin = segmentedInput({ length: LIMITS.PIN_LENGTH, mask: true, label: copy.pin.label, onChange: refresh });
-      const button = primary(copy.recover.next, submit, { disabled: true });
-      name.addEventListener('input', refresh);
-      code.setValue(ob.code);
+      const email = h('input', {
+        class: 'input', id: 'login-email', type: 'email', autocomplete: 'email', autocapitalize: 'none',
+        spellcheck: 'false', inputmode: 'email', enterkeyhint: 'next', maxlength: String(LIMITS.EMAIL_MAX),
+      });
+      const password = h('input', {
+        class: 'input', id: 'login-password', type: 'password', autocomplete: 'current-password',
+        maxlength: String(LIMITS.PASSWORD_MAX), enterkeyhint: 'go',
+      });
+      const button = primary(copy.login.next, submit, { disabled: true });
+      email.addEventListener('input', refresh);
+      password.addEventListener('input', refresh);
+      password.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !button.disabled) submit();
+      });
 
       function refresh() {
-        button.disabled = !(code.getValue().length === LIMITS.CODE_LENGTH && name.value.trim() && pin.getValue().length === LIMITS.PIN_LENGTH);
+        button.disabled = !(email.value.trim() && password.value);
         showError(error, '');
       }
       async function submit() {
+        if (button.disabled) return;
         button.disabled = true;
         try {
-          await actions.recover({ code: code.getValue(), name: name.value.replace(/\s+/g, ' ').trim(), pin: pin.getValue() });
+          await actions.login({ email: email.value.trim(), password: password.value });
+          password.value = '';
           finishOnboarding();
         } catch (err) {
+          password.value = ''; // retype it; the email stays
+          refresh(); // clears the error line, so the message is set after it
           showError(error, errorText(err));
-          button.disabled = false;
         }
       }
       showError(error, '');
-      refresh();
       return {
         el: layout({
           mascot: h('div', { class: 'ob-pip' }, renderMascot('happy', { size: 84 })),
-          title: copy.recover.title,
-          lede: copy.recover.lede,
+          title: copy.login.title,
+          lede: copy.login.lede,
           body: [
             h(
               'div',
               { class: 'ob-form' },
-              h('span', { class: 'label' }, copy.code.label),
-              code.el,
-              h('label', { class: 'label', for: 'rec-name' }, copy.recover.nameLabel),
-              name,
-              h('span', { class: 'label' }, copy.pin.label),
-              pin.el,
+              h('label', { class: 'label', for: 'login-email' }, copy.login.emailLabel),
+              email,
+              h('label', { class: 'label', for: 'login-password' }, copy.login.passwordLabel),
+              password,
               error,
             ),
           ],

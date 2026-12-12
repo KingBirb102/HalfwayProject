@@ -20,7 +20,7 @@ import { attachmentOf, bindUserToSocket } from './registry.js';
 
 import * as createCouple from './handlers/create_couple.js';
 import * as joinCouple from './handlers/join_couple.js';
-import * as recover from './handlers/recover.js';
+import * as login from './handlers/login.js';
 import * as auth from './handlers/auth.js';
 import * as sync from './handlers/sync.js';
 import * as chooseQuestion from './handlers/choose_question.js';
@@ -38,7 +38,7 @@ import * as ping from './handlers/ping.js';
 const handlers = new Map([
   ['create_couple', createCouple],
   ['join_couple', joinCouple],
-  ['recover', recover],
+  ['login', login],
   ['auth', auth],
   ['sync', sync],
   ['choose_question', chooseQuestion],
@@ -160,7 +160,7 @@ async function processMessage(ws, raw) {
 
 /**
  * Entry point called for every raw text message. Messages from one socket are queued so
- * they run one at a time, in the order they arrived (a slow PIN check must not let a
+ * they run one at a time, in the order they arrived (a slow login check must not let a
  * later message overtake it). Returns a promise that finishes when this message is done.
  */
 export function handleRawMessage(ws, raw) {

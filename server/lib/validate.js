@@ -36,11 +36,23 @@ export function cleanName(value) {
   return name;
 }
 
-/** Recovery PIN: exactly 4 digits. */
-export function cleanPin(value) {
-  const pattern = new RegExp(`^\\d{${config.PIN_LENGTH}}$`);
-  if (typeof value !== 'string' || !pattern.test(value)) {
-    throw bad(`The PIN must be ${config.PIN_LENGTH} digits.`, 'pin');
+/** Email address: trimmed, lowercased, one "@", and a dot in the domain. */
+export function cleanEmail(value) {
+  if (typeof value !== 'string') throw bad('Please enter your email.', 'email');
+  const email = value.trim().toLowerCase();
+  if (email.length > config.EMAIL_MAX || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw bad("That email doesn't look quite right.", 'email');
+  }
+  return email;
+}
+
+/** Password: 8 to 200 characters. Spaces and symbols are allowed and kept exactly as typed. */
+export function cleanPassword(value) {
+  if (typeof value !== 'string' || value.length < config.PASSWORD_MIN) {
+    throw bad(`Passwords need at least ${config.PASSWORD_MIN} characters.`, 'password');
+  }
+  if (value.length > config.PASSWORD_MAX) {
+    throw bad(`Passwords can be at most ${config.PASSWORD_MAX} characters.`, 'password');
   }
   return value;
 }

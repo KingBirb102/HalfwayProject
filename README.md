@@ -9,7 +9,8 @@ It runs entirely on Cloudflare's free plan: no separate server, no separate data
 
 ## What phase 1 includes
 
-- Pairing with an 8-character couple code, plus a 4-digit recovery PIN for new phones
+- Sign up with an email and password, then log in on any phone (no codes to remember)
+- Pairing with an 8-character couple code, which is only needed once, to link your two accounts
 - A new question every day, following the **earliest** time zone of the two of you
 - Server-picked options (3 per day, no repeats until the pool runs out)
 - First person to tap picks the question for both of you
@@ -67,6 +68,13 @@ What has **not** been checked: a real deploy to your Cloudflare account, a real 
 Safari (keyboard behaviour, home-screen mode), and the Google Fonts (blocked in the build
 environment, so the fallback fonts were what got screenshotted). See `docs/DEBUGGING.md`
 for what to send back if something looks off.
+
+## A note on passwords
+
+For this version (a two-person testing app), passwords are stored exactly as typed, not hashed.
+They are only sent over the secure connection (WebSocket over HTTPS), and logins are rate
+limited. Before the app is used by anyone else, hash them (for example with scrypt, as the old
+PIN code did). Device tokens are already stored hashed.
 
 ## A note on security (XSS, once, in plain words)
 

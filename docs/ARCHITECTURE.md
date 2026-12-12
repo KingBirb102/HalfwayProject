@@ -52,7 +52,8 @@ Ayden types an answer and taps send:
 | Category weighting hook (phase 2) | `server/services/daily.js` → `getCategoryWeight` |
 | Who picks first (atomic) | `server/services/daily.js` → `chooseQuestion` |
 | Who may see which message | `server/views.js` → `canViewerSeeMessage` |
-| PIN hashing, token hashing | `server/lib/security.js` |
+| Device token hashing | `server/lib/security.js` |
+| Email + password login | `server/services/couples.js` → `loginAccount` (handler `ws/handlers/login.js`) |
 | Rate limits (saved so they survive sleep) | `server/lib/limiters.js`, numbers in `server/config.js` |
 | All database access | `server/db.js` (queries live in `server/services/`) |
 

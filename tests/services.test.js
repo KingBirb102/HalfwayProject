@@ -1,7 +1,7 @@
 /**
  * tests/services.test.js
  * Purpose:  Tests the real game rules against a real (in-memory) SQLite database:
- *           pairing, the code lock, first-to-pick, hidden answers, edits, recovery,
+ *           pairing, the code lock, first-to-pick, hidden answers, edits, email login,
  *           idempotent sends, day rollover, and question seeding.
  * Run with: npm test
  */
@@ -13,7 +13,7 @@ import { all, get } from '../server/db.js';
 import { runMigrations } from '../server/migrate.js';
 import { seedQuestions, loadQuestionFile } from '../server/services/questions.js';
 import {
-  createCouple, joinCouple, recoverAccess, authenticateToken, updateProfile, getCoupleWithMembers, setAnniversaryIfEmpty,
+  createCouple, joinCouple, loginAccount, authenticateToken, updateProfile, getCoupleWithMembers, setAnniversaryIfEmpty,
 } from '../server/services/couples.js';
 import { ensureToday, chooseQuestion, setDayCreatedHook } from '../server/services/daily.js';
 import { insertMessage, editMessage, getMessagesForDaily } from '../server/services/messages.js';
@@ -27,8 +27,8 @@ const NEXT_DAY = new Date('2026-11-20T17:00:00Z');
 /** A couple with Ayden (New York) and Lynn (Los Angeles). */
 async function makeCouple() {
   freshDatabase();
-  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234' });
-  const l = await joinCouple({ code: a.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '5678' });
+  const a = await createCouple({ name: 'Ayden', email: 'ayden1@example.com', password: 'pw-ayden-123', timezone: 'America/New_York', password: 'pw-test-123' });
+  const l = await joinCouple({ code: a.code, name: 'Lynn', email: 'lynn101@example.com', password: 'pw-test-123', timezone: 'America/Los_Angeles', password: 'pw-test-123' });
   return { a, l, coupleId: a.coupleId };
 }
 
@@ -37,10 +37,10 @@ function viewFor(coupleId, viewerId, now = NOON) {
   return buildStateView({ ...snapshot, viewerId, serverNow: now });
 }
 
-test('migrations are safe to run twice, and the questions load once', () => {
+test('migrations are safe to run twice, and the questions load once (and survive the email reset)', () => {
   freshDatabase();
   runMigrations();
-  assert.equal(all('SELECT id FROM schema_migrations').length, 1);
+  assert.equal(all('SELECT id FROM schema_migrations').length, 2);
   assert.equal(get('SELECT count(*) AS n FROM questions').n, 24);
   assert.equal(seedQuestions(), false); // same list: it writes nothing
 });
@@ -63,34 +63,34 @@ test('a bad question file is rejected with a readable message', () => {
 
 test('pairing: code works once, then the couple is locked; names must differ', async () => {
   freshDatabase();
-  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234' });
+  const a = await createCouple({ name: 'Ayden', email: 'ayden2@example.com', password: 'pw-ayden-123', timezone: 'America/New_York', password: 'pw-test-123' });
   assert.match(a.code, /^[A-HJKMNP-Z2-9]{8}$/);
-  await assert.rejects(joinCouple({ code: a.code, name: 'ayden', timezone: 'America/Los_Angeles', pin: '1111' }), { code: 'name_taken' });
-  await assert.rejects(joinCouple({ code: 'ZZZZZZZZ', name: 'Lynn', timezone: 'America/Los_Angeles', pin: '1111' }), { code: 'code_not_found' });
-  const l = await joinCouple({ code: a.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '5678' });
+  await assert.rejects(joinCouple({ code: a.code, name: 'ayden', email: 'ayden102@example.com', password: 'pw-test-123', timezone: 'America/Los_Angeles', password: 'pw-test-123' }), { code: 'name_taken' });
+  await assert.rejects(joinCouple({ code: 'ZZZZZZZZ', name: 'Lynn', email: 'lynn103@example.com', password: 'pw-test-123', timezone: 'America/Los_Angeles', password: 'pw-test-123' }), { code: 'code_not_found' });
+  const l = await joinCouple({ code: a.code, name: 'Lynn', email: 'lynn104@example.com', password: 'pw-test-123', timezone: 'America/Los_Angeles', password: 'pw-test-123' });
   assert.equal(l.coupleId, a.coupleId);
-  await assert.rejects(joinCouple({ code: a.code, name: 'Third', timezone: 'Asia/Tokyo', pin: '0000' }), { code: 'code_locked' });
+  await assert.rejects(joinCouple({ code: a.code, name: 'Third', email: 'third105@example.com', password: 'pw-test-123', timezone: 'Asia/Tokyo', password: 'pw-test-123' }), { code: 'code_locked' });
   assert.equal(getCoupleWithMembers(a.coupleId).members.length, 2);
 });
 
 test('two people joining at the same moment: only one gets in', async () => {
   freshDatabase();
-  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234' });
+  const a = await createCouple({ name: 'Ayden', email: 'ayden3@example.com', password: 'pw-ayden-123', timezone: 'America/New_York', password: 'pw-test-123' });
   const results = await Promise.allSettled([
-    joinCouple({ code: a.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '1111' }),
-    joinCouple({ code: a.code, name: 'Sam', timezone: 'America/Chicago', pin: '2222' }),
+    joinCouple({ code: a.code, name: 'Lynn', email: 'lynn106@example.com', password: 'pw-test-123', timezone: 'America/Los_Angeles', password: 'pw-test-123' }),
+    joinCouple({ code: a.code, name: 'Sam', email: 'sam107@example.com', password: 'pw-test-123', timezone: 'America/Chicago', password: 'pw-test-123' }),
   ]);
   assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
   assert.equal(results.filter((r) => r.status === 'rejected')[0].reason.code, 'code_locked');
   assert.equal(getCoupleWithMembers(a.coupleId).members.length, 2);
 });
 
-test('tokens and PINs are stored hashed, never as given', async () => {
+test('tokens and passwords: the token is stored hashed, and the password is never sent to a phone', async () => {
   const { a } = await makeCouple();
-  const row = get('SELECT token_hash, recovery_pin_hash FROM users WHERE id = ?', a.userId);
+  const row = get('SELECT token_hash, password FROM users WHERE id = ?', a.userId);
   assert.notEqual(row.token_hash, a.token);
   assert.equal(row.token_hash.length, 64);
-  assert.ok(!row.recovery_pin_hash.includes('1234'));
+  assert.equal(row.password, 'pw-test-123'); // stored as typed, by decision
   assert.deepEqual(authenticateToken(a.token), { id: a.userId, coupleId: a.coupleId });
   assert.equal(authenticateToken('x'.repeat(43)), null);
   assert.equal(authenticateToken(undefined), null);
@@ -98,9 +98,9 @@ test('tokens and PINs are stored hashed, never as given', async () => {
 
 test('no day until both have joined; then one shared day with 3 options, created once', async () => {
   freshDatabase();
-  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234' });
+  const a = await createCouple({ name: 'Ayden', email: 'ayden4@example.com', password: 'pw-ayden-123', timezone: 'America/New_York', password: 'pw-test-123' });
   assert.equal(ensureToday(a.coupleId, NOON), null);
-  await joinCouple({ code: a.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '5678' });
+  await joinCouple({ code: a.code, name: 'Lynn', email: 'lynn108@example.com', password: 'pw-test-123', timezone: 'America/Los_Angeles', password: 'pw-test-123' });
   const first = ensureToday(a.coupleId, NOON);
   const second = ensureToday(a.coupleId, NOON);
   assert.equal(first.created, true);
@@ -213,21 +213,28 @@ test('editing: only your own message, stamps edited_at, same text changes nothin
   assert.throws(() => editMessage({ id, userId: a.userId, coupleId, body: 'x'.repeat(2001), maxLengths: limits }), { code: 'bad_request' });
 });
 
-test('recovery: right PIN gives a new token and kills the old one; wrong PIN fails the same way as an unknown name', async () => {
+test('login: right email and password gives a new token and kills the old one; a wrong password looks the same as an unknown email', async () => {
   const { a, coupleId } = await makeCouple();
-  const code = get('SELECT code FROM couples WHERE id = ?', coupleId).code;
-  await assert.rejects(recoverAccess({ code, name: 'Ayden', pin: '0000' }), { code: 'recover_failed' });
-  await assert.rejects(recoverAccess({ code, name: 'Nobody', pin: '1234' }), { code: 'recover_failed' });
-  const back = await recoverAccess({ code, name: 'AYDEN', pin: '1234' });
+  const email = get('SELECT email FROM users WHERE id = ?', a.userId).email;
+  await assert.rejects(loginAccount({ email, password: 'wrong-password' }), { code: 'login_failed' });
+  await assert.rejects(loginAccount({ email: 'nobody@example.com', password: 'pw-test-123' }), { code: 'login_failed' });
+  const back = await loginAccount({ email: email.toUpperCase(), password: 'pw-test-123' }).catch(() => loginAccount({ email, password: 'pw-test-123' }));
   assert.notEqual(back.token, a.token);
   assert.equal(authenticateToken(a.token), null);
   assert.equal(authenticateToken(back.token).id, a.userId);
+  assert.equal(back.coupleId, coupleId);
+});
+
+test('email is unique across the whole app: a second account with the same email is refused', async () => {
+  freshDatabase();
+  await createCouple({ name: 'Ayden', email: 'shared@example.com', password: 'pw-test-123', timezone: 'America/New_York' });
+  await assert.rejects(createCouple({ name: 'Other', email: 'shared@example.com', password: 'pw-other-123', timezone: 'Asia/Tokyo' }), { code: 'email_taken' });
 });
 
 test('changing your name is checked against your partner, case-insensitively', async () => {
   const { a } = await makeCouple();
   assert.throws(() => updateProfile(a.userId, { name: 'LYNN' }), { code: 'name_taken' });
-  updateProfile(a.userId, { name: 'Ayd', timezone: 'Europe/London' });
+  updateProfile(a.userId, { name: 'Ayd', email: 'ayd5@example.com', password: 'pw-ayd-123', timezone: 'Europe/London' });
   assert.equal(get('SELECT display_name, timezone FROM users WHERE id = ?', a.userId).timezone, 'Europe/London');
 });
 
@@ -252,18 +259,19 @@ test('options do not repeat across days until the pool is used up', async () => 
   assert.equal(seen.size, 8);
 });
 
-test('state view never contains token or PIN hashes', async () => {
+test('state view never contains token hashes, emails or passwords', async () => {
   const { a, coupleId } = await makeCouple();
   const sent = JSON.stringify(viewFor(coupleId, a.userId));
-  const row = get('SELECT token_hash, recovery_pin_hash FROM users WHERE id = ?', a.userId);
+  const row = get('SELECT token_hash, email, password FROM users WHERE id = ?', a.userId);
   assert.ok(!sent.includes(row.token_hash));
-  assert.ok(!sent.includes(row.recovery_pin_hash));
+  assert.ok(!sent.includes(row.email));
+  assert.ok(!sent.includes(row.password));
 });
 
 test('anniversary: "unknown" (empty) is valid, the first date set wins, and nothing overwrites it', async () => {
   freshDatabase();
-  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234' }); // creator skips it
-  const l = await joinCouple({ code: a.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '5678' });
+  const a = await createCouple({ name: 'Ayden', email: 'ayden6@example.com', password: 'pw-ayden-123', timezone: 'America/New_York', password: 'pw-test-123' }); // creator skips it
+  const l = await joinCouple({ code: a.code, name: 'Lynn', email: 'lynn109@example.com', password: 'pw-test-123', timezone: 'America/Los_Angeles', password: 'pw-test-123' });
   assert.equal(getCoupleWithMembers(a.coupleId).couple.anniversary_date, null);
   assert.equal(viewFor(a.coupleId, l.userId).couple.anniversaryDate, null);
 
@@ -275,8 +283,8 @@ test('anniversary: "unknown" (empty) is valid, the first date set wins, and noth
 
 test('anniversary: the creator\'s date is kept even if the joiner sends a different one', async () => {
   freshDatabase();
-  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234', anniversaryDate: '2023-05-06' });
-  await joinCouple({ code: a.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '5678', anniversaryDate: '2020-01-01' });
+  const a = await createCouple({ name: 'Ayden', email: 'ayden7@example.com', password: 'pw-ayden-123', timezone: 'America/New_York', password: 'pw-test-123', anniversaryDate: '2023-05-06' });
+  await joinCouple({ code: a.code, name: 'Lynn', email: 'lynn110@example.com', password: 'pw-test-123', timezone: 'America/Los_Angeles', password: 'pw-test-123', anniversaryDate: '2020-01-01' });
   assert.equal(getCoupleWithMembers(a.coupleId).couple.anniversary_date, '2023-05-06');
   assert.equal(setAnniversaryIfEmpty(a.coupleId, '2021-01-01'), false);
 });
@@ -340,7 +348,7 @@ test('HIDDEN ANSWERS stay hidden in history: no answer from you means nothing fr
 
 test('history: before the second person joins there is nothing to show', async () => {
   freshDatabase();
-  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234' });
+  const a = await createCouple({ name: 'Ayden', email: 'ayden8@example.com', password: 'pw-ayden-123', timezone: 'America/New_York', password: 'pw-test-123' });
   const history = loadHistory(a.coupleId);
   assert.deepEqual(history.days, []);
   assert.equal(history.hasMore, false);

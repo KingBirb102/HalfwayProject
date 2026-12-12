@@ -1,31 +1,18 @@
 /**
  * tests/security.test.js
- * Purpose:  Tests the small security helpers: PIN hashing, token hashing, rate limiters,
+ * Purpose:  Tests the small security helpers: token hashing, rate limiters,
  *           input cleaners, couple codes, and the question-file loader.
  * Run with: npm test
  */
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hashPin, verifyPin, newDeviceToken, hashToken, safeEqualHex, DUMMY_PIN_HASH } from '../server/lib/security.js';
+import { newDeviceToken, hashToken, safeEqualHex } from '../server/lib/security.js';
 import { createRateLimiter, createAttemptLimiter } from '../server/lib/limiters.js';
-import { cleanName, cleanPin, cleanCode, cleanBody, cleanUuid, cleanDateOrNull, cleanTimeZone } from '../server/lib/validate.js';
+import { cleanName, cleanEmail, cleanPassword, cleanCode, cleanBody, cleanUuid, cleanDateOrNull, cleanTimeZone } from '../server/lib/validate.js';
 import { generateCoupleCode } from '../server/services/couples.js';
 import { loadQuestionFile } from '../server/services/questions.js';
 import { config } from '../server/config.js';
-
-test('PIN hash verifies the right PIN and rejects wrong ones; salts differ', async () => {
-  const a = await hashPin('1234');
-  const b = await hashPin('1234');
-  assert.notEqual(a, b);
-  assert.equal(await verifyPin('1234', a), true);
-  assert.equal(await verifyPin('1235', a), false);
-  assert.equal(await verifyPin('1234', 'garbage'), false);
-});
-
-test('dummy hash can be verified without throwing', async () => {
-  assert.equal(await verifyPin('0000', DUMMY_PIN_HASH), false);
-});
 
 test('device tokens are long, unique, and only their hash is compared', () => {
   const t1 = newDeviceToken();
@@ -79,10 +66,17 @@ test('cleaners accept good input and reject bad input', () => {
   assert.throws(() => cleanName('bad\u0000name'), { code: 'bad_request' });
   assert.throws(() => cleanName(42), { code: 'bad_request' });
 
-  assert.equal(cleanPin('0042'), '0042');
-  assert.throws(() => cleanPin('123'));
-  assert.throws(() => cleanPin('12a4'));
-  assert.throws(() => cleanPin(1234));
+  assert.equal(cleanEmail('  Ayden@Example.COM '), 'ayden@example.com');
+  assert.throws(() => cleanEmail('no-at-sign.com'), { code: 'bad_request' });
+  assert.throws(() => cleanEmail('two@@example.com'), { code: 'bad_request' });
+  assert.throws(() => cleanEmail('spaces in@example.com'), { code: 'bad_request' });
+  assert.throws(() => cleanEmail('x'.repeat(250) + '@a.co'), { code: 'bad_request' });
+  assert.throws(() => cleanEmail(undefined), { code: 'bad_request' });
+
+  assert.equal(cleanPassword('correct horse'), 'correct horse'); // kept exactly as typed, spaces and all
+  assert.throws(() => cleanPassword('short7!'), { code: 'bad_request' }); // 7 characters
+  assert.throws(() => cleanPassword('p'.repeat(config.PASSWORD_MAX + 1)), { code: 'bad_request' });
+  assert.throws(() => cleanPassword(12345678), { code: 'bad_request' });
 
   assert.equal(cleanCode('k7m2-qxd4'), 'K7M2QXD4');
   assert.equal(cleanCode(' k7m2 qxd4 '), 'K7M2QXD4');

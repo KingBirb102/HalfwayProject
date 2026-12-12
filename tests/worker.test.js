@@ -3,7 +3,7 @@
  * Purpose:  END-TO-END test of the real thing: starts Cloudflare's local runtime
  *           (`wrangler dev`, the same engine Cloudflare uses), connects fake phones over
  *           real WebSockets, and plays through pairing, picking, hidden answers, chat,
- *           edits, recovery, rate limits, and a restart.
+ *           edits, email login, rate limits, and a restart.
  * Run with: RUN_WORKER_TESTS=1 npm test      (skipped otherwise; it takes about a minute)
  * Needs:    Node 22+ (it uses Node's built-in WebSocket) and `npm install` done.
  */
@@ -181,7 +181,7 @@ test('plain-text ping gets a plain pong; junk is rejected without killing the so
 
 test('pairing: Ayden creates, Lynn joins with the code, both get state', opts, async () => {
   couple.a = await openPhone();
-  const created = await couple.a.send('create_couple', { name: 'Ayden', timezone: 'America/New_York', pin: '1234' });
+  const created = await couple.a.send('create_couple', { name: 'Ayden', email: 'ayden@test.example.com', password: 'pw-ayden-123', timezone: 'America/New_York' });
   assert.equal(created.type, 'auth_ok');
   couple.tokens.a = created.payload.token;
   couple.code = created.payload.state.couple.code;
@@ -189,7 +189,7 @@ test('pairing: Ayden creates, Lynn joins with the code, both get state', opts, a
   assert.equal(created.payload.state.partner, null);
 
   couple.l = await openPhone();
-  const joined = await couple.l.send('join_couple', { code: couple.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '5678' });
+  const joined = await couple.l.send('join_couple', { code: couple.code, name: 'Lynn', email: 'lynn@test.example.com', password: 'pw-lynn-123', timezone: 'America/Los_Angeles' });
   assert.equal(joined.type, 'auth_ok');
   couple.tokens.l = joined.payload.token;
   assert.equal(joined.payload.state.partner.name, 'Ayden');
@@ -200,7 +200,7 @@ test('pairing: Ayden creates, Lynn joins with the code, both get state', opts, a
   assert.equal(told.payload.today.options.length, 3);
 
   const third = await openPhone();
-  const refused = await third.send('join_couple', { code: couple.code, name: 'Sam', timezone: 'Asia/Tokyo', pin: '0000' }).catch((e) => e);
+  const refused = await third.send('join_couple', { code: couple.code, name: 'Sam', email: 'sam@test.example.com', password: 'pw-sam-123', timezone: 'Asia/Tokyo' }).catch((e) => e);
   assert.equal(refused.type, 'error');
   assert.equal(refused.payload.code, 'code_locked');
   third.ws.close();
@@ -310,12 +310,12 @@ test('sign back in with the saved token on a new connection', opts, async () => 
   p.ws.close();
 });
 
-test('recovery on a new phone gives a new token and signs the old phone out', opts, async () => {
-  const wrong = await (await openPhone()).send('recover', { code: couple.code, name: 'Lynn', pin: '0000' });
-  assert.equal(wrong.payload.code, 'recover_failed');
+test('logging in on a new phone gives a new token and signs the old phone out', opts, async () => {
+  const wrong = await (await openPhone()).send('login', { email: 'lynn@test.example.com', password: 'wrong-password' });
+  assert.equal(wrong.payload.code, 'login_failed');
 
   const fresh = await openPhone();
-  const back = await fresh.send('recover', { code: couple.code, name: 'lynn', pin: '5678' });
+  const back = await fresh.send('login', { email: 'LYNN@test.example.com', password: 'pw-lynn-123' });
   assert.equal(back.type, 'auth_ok');
   assert.notEqual(back.payload.token, couple.tokens.l);
   assert.equal(await couple.l.waitClosed(), 4001); // the old phone is kicked out
@@ -325,11 +325,11 @@ test('recovery on a new phone gives a new token and signs the old phone out', op
   couple.l = fresh;
 });
 
-test('too many wrong recovery tries locks it out, and the lockout survives a restart', opts, async () => {
+test('too many wrong login tries locks it out, and the lockout survives a restart', opts, async () => {
   let last = null;
   for (let i = 0; i < 12 && !(last && last.payload.code === 'rate_limited'); i++) {
     const p = await openPhone();
-    last = await p.send('recover', { code: couple.code, name: 'Lynn', pin: '9999' });
+    last = await p.send('login', { email: 'lynn@test.example.com', password: 'wrong-password' });
     p.ws.close();
   }
   assert.equal(last.payload.code, 'rate_limited');
@@ -343,7 +343,7 @@ test('too many wrong recovery tries locks it out, and the lockout survives a res
   await startWorker();
 
   const p = await openPhone();
-  const still = await p.send('recover', { code: couple.code, name: 'Lynn', pin: '5678' });
+  const still = await p.send('login', { email: 'lynn@test.example.com', password: 'pw-lynn-123' });
   assert.equal(still.payload.code, 'rate_limited', 'lockout must survive a restart');
   p.ws.close();
 });
@@ -379,12 +379,12 @@ test('admin: status shows counts only; reset needs confirmation and wipes people
 
 test('anniversary: creator skips, joiner fills it in once; a later attempt cannot overwrite it', opts, async () => {
   const a = await openPhone();
-  const created = await a.send('create_couple', { name: 'Ann', timezone: 'America/New_York', pin: '1234' }); // no date: "unknown" is valid
+  const created = await a.send('create_couple', { name: 'Ann', email: 'ann@test.example.com', password: 'pw-ann-123', timezone: 'America/New_York' }); // no date: "unknown" is valid
   assert.equal(created.type, 'auth_ok');
   assert.equal(created.payload.state.couple.anniversaryDate, null);
 
   const l = await openPhone();
-  const joined = await l.send('join_couple', { code: created.payload.state.couple.code, name: 'Lee', timezone: 'America/Chicago', pin: '5678' });
+  const joined = await l.send('join_couple', { code: created.payload.state.couple.code, name: 'Lee', email: 'lee@test.example.com', password: 'pw-lee-123', timezone: 'America/Chicago' });
   assert.equal(joined.payload.state.couple.anniversaryDate, null); // so the app knows to ask the joiner
 
   const mark = a.frames.length;
@@ -406,7 +406,7 @@ test('anniversary: creator skips, joiner fills it in once; a later attempt canno
 
 test('history: signed-in phones get a page (empty on day one); a bad cursor is refused; strangers are refused', opts, async () => {
   const a = await openPhone();
-  const created = await a.send('create_couple', { name: 'Hal', timezone: 'America/New_York', pin: '1234' });
+  const created = await a.send('create_couple', { name: 'Hal', email: 'hal@test.example.com', password: 'pw-hal-123', timezone: 'America/New_York' });
   const empty = await a.send('list_history', {});
   assert.equal(empty.type, 'history');
   assert.deepEqual(empty.payload.days, []);
@@ -420,8 +420,10 @@ test('history: signed-in phones get a page (empty on day one); a bad cursor is r
   assert.ok(created.payload.state);
 });
 
-test('the server log never contains message text, tokens or PINs', opts, async () => {
+test('the server log never contains message text, tokens or passwords', opts, async () => {
   assert.ok(!output.includes(SECRET));
+  assert.ok(!output.includes('pw-lynn-123'));
+  assert.ok(!output.includes('pw-ayden-123'));
   assert.ok(!output.includes(couple.tokens.a));
   assert.ok(!output.includes(couple.tokens.l));
 });

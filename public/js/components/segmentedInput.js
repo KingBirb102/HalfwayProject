@@ -1,7 +1,7 @@
 /**
  * public/js/components/segmentedInput.js
- * Purpose:  The boxed input used for the couple code (8 characters) and the PIN (4 digits).
- * Used by:  onboarding (code, PIN, recover).
+ * Purpose:  The boxed input used for the couple code (8 characters).
+ * Used by:  onboarding (the couple code step).
  * Depends:  dom.js
  *
  * How it works: ONE real (invisible) text input sits on top of N drawn boxes. The real
@@ -15,7 +15,7 @@ import { h } from '../lib/dom.js';
  * @param {object} options
  * @param {number} options.length        how many boxes
  * @param {string} [options.alphabet]    allowed characters (uppercase). Omit for digits only.
- * @param {boolean} [options.mask]       show dots instead of characters (PIN)
+ * @param {boolean} [options.mask]       show dots instead of characters (no longer used by the app)
  * @param {string} options.label         accessible name
  * @param {(value: string) => void} [options.onChange]
  * @param {(value: string) => void} [options.onComplete]  fires when the last box is filled

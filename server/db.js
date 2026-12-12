@@ -15,8 +15,8 @@
  * WHY EVERYTHING HERE IS SYNCHRONOUS:
  *   Durable Object SQLite calls do not wait. While one request is between two queries
  *   and has no `await` in between, nothing else can run. That makes "check then change"
- *   safe, and it is why we no longer need row locks. (scrypt PIN hashing IS async, so
- *   services hash first, then do their database work in one synchronous step.)
+ *   safe, and it is why we no longer need row locks. (async work, such as the
+ *   login check, runs first, then the database work happens in one synchronous step.)
  *
  * RULES FOR WRITING SQL IN THIS PROJECT
  *   - Values always go in as `?` parameters. Never glue user text into a SQL string.

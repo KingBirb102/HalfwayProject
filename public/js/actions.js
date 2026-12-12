@@ -1,7 +1,7 @@
 /**
  * public/js/actions.js
  * Purpose:  Everything a person can DO, as plain functions the screens call:
- *           create/join/recover, choose a question, send/edit messages, change profile.
+ *           sign up (create/join), log in, choose a question, send/edit messages, change profile.
  *           Handles optimistic sending ("sending / failed / retry") and resending after
  *           a reconnect.
  * Used by:  screens and components.
@@ -21,8 +21,9 @@ export async function joinCouple(input) {
   await socket.request('join_couple', input);
 }
 
-export async function recover(input) {
-  await socket.request('recover', input);
+/** Log in on this phone with email + password. Signs out the phone that was signed in before. */
+export async function login(input) {
+  await socket.request('login', input);
 }
 
 export async function updateProfile(changes) {

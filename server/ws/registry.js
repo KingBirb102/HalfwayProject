@@ -66,7 +66,7 @@ export function connectedCoupleIds() {
   return ids;
 }
 
-/** Closes a person's other sockets (used after recovery replaces their device token). */
+/** Closes a person's other sockets (used after a login replaces their device token). */
 export function closeUserSockets(userId, exceptSocket, code = 4001, reason = 'signed_in_elsewhere') {
   const exceptSid = exceptSocket ? sidOf(exceptSocket) : null;
   for (const ws of allSockets()) {

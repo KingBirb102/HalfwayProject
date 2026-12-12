@@ -1,6 +1,7 @@
 /**
  * server/ws/handlers/join_couple.js
- * Purpose:  Handles `join_couple`: the second person joins with the 8-letter code.
+ * Purpose:  Handles `join_couple`: the second person creates their account (email + password)
+ *           and joins with the 8-letter couple code.
  *           Locks the couple, signs this socket in, replies `auth_ok`, and tells the
  *           first person with `partner_joined`.
  * Used by:  ws/router.js
@@ -9,7 +10,7 @@
 
 import { joinCouple } from '../../services/couples.js';
 import {
-  cleanCode, cleanName, cleanPin, cleanTimeZone, cleanDateOrNull, requireObject,
+  cleanCode, cleanName, cleanEmail, cleanPassword, cleanTimeZone, cleanDateOrNull, requireObject,
 } from '../../lib/validate.js';
 import { limiters } from '../../lib/limiters.js';
 import { AppError, rateLimitedError } from '../../lib/errors.js';
@@ -29,7 +30,8 @@ export async function handle(ctx, rawPayload) {
       code: cleanCode(payload.code),
       name: cleanName(payload.name),
       timezone: cleanTimeZone(payload.timezone),
-      pin: cleanPin(payload.pin),
+      email: cleanEmail(payload.email),
+      password: cleanPassword(payload.password),
       anniversaryDate: payload.anniversaryDate === undefined ? null : cleanDateOrNull(payload.anniversaryDate),
     };
   } catch (err) {

@@ -1,7 +1,7 @@
 /**
  * server/lib/errors.js
  * Purpose:  One error type for "expected" problems we want to show the user
- *           (bad input, wrong PIN, already chosen...). The WebSocket router turns
+ *           (bad input, wrong password, already chosen...). The WebSocket router turns
  *           these into friendly `error` messages. Anything else becomes a
  *           generic server_error so internals never leak.
  * Used by:  services, ws handlers, ws router.

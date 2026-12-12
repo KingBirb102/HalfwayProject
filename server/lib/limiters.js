@@ -2,7 +2,7 @@
  * server/lib/limiters.js
  * Purpose:  Rate limiting. Two kinds:
  *             - createRateLimiter: "at most N events per window" (messages per socket)
- *             - createAttemptLimiter: "too many FAILURES => temporary lockout" (join/recover)
+ *             - createAttemptLimiter: "too many FAILURES => temporary lockout" (join/login)
  * Used by:  ws/router.js, the ws handlers, hub.js
  * Depends:  server/config.js
  *
@@ -101,8 +101,8 @@ const markDirty = () => {
 export const limiters = {
   createByIp: createAttemptLimiter(config.CREATE_LIMIT, markDirty),
   joinByIp: createAttemptLimiter(config.JOIN_LIMIT, markDirty),
-  recoverByIp: createAttemptLimiter(config.RECOVER_IP_LIMIT, markDirty),
-  recoverByCode: createAttemptLimiter(config.RECOVER_CODE_LIMIT, markDirty),
+  loginByIp: createAttemptLimiter(config.LOGIN_IP_LIMIT, markDirty),
+  loginByEmail: createAttemptLimiter(config.LOGIN_EMAIL_LIMIT, markDirty),
   authByIp: createAttemptLimiter(config.AUTH_LIMIT, markDirty),
 };
 

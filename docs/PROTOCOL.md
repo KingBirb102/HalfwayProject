@@ -18,9 +18,9 @@ Connect to `/ws`. Every message, both directions, is JSON in one envelope:
 
 | type | payload | Needs sign-in | Reply |
 | --- | --- | --- | --- |
-| `create_couple` | `{ name, timezone, pin, anniversaryDate? }` (the date is optional; leaving it out means "unknown") | no | `auth_ok` with `token` + `state` |
-| `join_couple` | `{ code, name, timezone, pin }` (the app no longer sends a date here; see `set_anniversary`) | no | `auth_ok` with `token` + `state` |
-| `recover` | `{ code, name, pin }` | no | `auth_ok` with a NEW `token` (old phone is signed out) |
+| `create_couple` | `{ name, email, password, timezone, anniversaryDate? }` (the date is optional; leaving it out means "unknown") | no | `auth_ok` with `token` + `state` |
+| `join_couple` | `{ code, name, email, password, timezone }` (no date here; see `set_anniversary`) | no | `auth_ok` with `token` + `state` |
+| `login` | `{ email, password }` (the email is not case-sensitive) | no | `auth_ok` with a NEW `token` + `state` (the old phone is signed out) |
 | `auth` | `{ token }` | no | `auth_ok` with `state` |
 | `sync` | `{}` | yes | `state` |
 | `choose_question` | `{ dailyId, questionId }` | yes | `ack` (or `already_chosen`) |
@@ -42,7 +42,7 @@ SHA-256 hash.
 
 | type | payload | When |
 | --- | --- | --- |
-| `auth_ok` | `{ token?, state }` | After create/join/recover/auth |
+| `auth_ok` | `{ token?, state }` | After create/join/login/auth |
 | `state` | full state view | After `sync`, profile change |
 | `partner_joined` | full state view | Second person joined |
 | `daily_updated` | `{ today }` | Question chosen or someone answered |
@@ -81,8 +81,8 @@ messages are not in `messages`, and there is no count of them. The only hint is 
 
 `bad_request`, `rate_limited`, `server_starting`, `not_signed_in`, `auth_failed`,
 `code_not_found`, `code_locked` (couple already has two people), `name_taken`,
-`recover_failed`, `already_chosen`, `not_an_option`, `not_chosen_yet`, `already_answered`,
+`login_failed`, `email_taken`, `already_chosen`, `not_an_option`, `not_chosen_yet`, `already_answered`,
 `answer_first`, `day_changed`, `not_found`, `server_error`.
 
-`recover_failed` is intentionally vague (does not say whether the code, name, or PIN was
-wrong). `day_changed` means the day rolled while you were typing; the client re-syncs.
+`login_failed` is intentionally vague (it does not say whether the email or the password was
+wrong). `email_taken` is the one place the server admits an email is already in use, at sign-up. `day_changed` means the day rolled while you were typing; the client re-syncs.

@@ -77,9 +77,10 @@ In **Safari** (it must be Safari): open the address → tap **Share** → **Add 
 
 ## 6. First run
 
-Ayden: tap **Get started**, choose **Start our space**, and send Lynn the code. Lynn: tap
-**Get started**, then choose **I have a code**. Both of you set a name, time zone, and a
-4-digit recovery PIN.
+Ayden: tap **Sign up**, set a name, email, and password, choose **Start our space**, and send
+Lynn the code. Lynn: tap **Sign up**, set a name, email, and password, then choose **I have a
+code**. Later, on any new phone, tap **I already have an account** and log in with your email
+and password.
 
 ## 7. Optional: a private maintenance password (ADMIN_TOKEN)
 

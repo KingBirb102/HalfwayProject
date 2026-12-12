@@ -1,18 +1,15 @@
 /**
  * server/services/couples.js
- * Purpose:  Couples and people: creating a couple, joining with a code, recovering
- *           on a new phone, checking device tokens, and profile changes.
+ * Purpose:  Couples and people: creating a couple, joining with a code, logging in with
+ *           email + password, checking device tokens, and profile changes.
  * Used by:  ws handlers.
  * Depends:  db.js, lib/security.js, lib/errors.js, config.js
  *
  * Security reminders:
  *   - The device token is returned to the phone ONCE. We keep only its SHA-256 hash.
- *   - Recovery gives a NEW token and invalidates the old one.
- *   - Never log PINs, tokens or code guesses.
- *
- * Pattern used below: hashing a PIN is slow and async, so we do it FIRST, then do all the
- * database work in one synchronous step (transaction). Nothing else can run in the middle
- * of that step, which is what keeps "two people joining at once" safe.
+ *   - Logging in gives a NEW token and invalidates the old one (one phone at a time).
+ *   - Passwords are stored as typed, by decision (see lib/security.js). Never log them.
+ *   - The couple code is internal: it is only needed to pair the second person.
  */
 
 import {
@@ -20,11 +17,10 @@ import {
 } from '../db.js';
 import { config } from '../config.js';
 import { AppError } from '../lib/errors.js';
-import {
-  hashPin, verifyPin, newDeviceToken, hashToken, safeEqualHex, randomIntBelow, DUMMY_PIN_HASH,
-} from '../lib/security.js';
+import { newDeviceToken, hashToken, safeEqualHex, randomIntBelow } from '../lib/security.js';
 
 const NAME_TAKEN = () => new AppError('name_taken', 'Your partner is already using that name. Try a nickname?');
+const EMAIL_TAKEN = () => new AppError('email_taken', 'That email already has an account. Try logging in instead.');
 
 /** Makes a code like "K7M2QXD4" from the look-alike-free alphabet. */
 export function generateCoupleCode() {
@@ -39,8 +35,7 @@ export function generateCoupleCode() {
  * Creates a couple plus its first member.
  * @returns {Promise<{coupleId:string, userId:string, token:string, code:string}>}
  */
-export async function createCouple({ name, timezone, pin, anniversaryDate }) {
-  const pinHash = await hashPin(pin);
+export async function createCouple({ name, email, password, timezone, anniversaryDate }) {
   const token = newDeviceToken();
 
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -55,14 +50,15 @@ export async function createCouple({ name, timezone, pin, anniversaryDate }) {
           coupleId, code, anniversaryDate || null, now,
         );
         run(
-          `INSERT INTO users (id, couple_id, display_name, timezone, token_hash, recovery_pin_hash, created_at, last_seen_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-          userId, coupleId, name, timezone, hashToken(token), pinHash, now, now,
+          `INSERT INTO users (id, couple_id, display_name, email, password, timezone, token_hash, created_at, last_seen_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          userId, coupleId, name, email, password, timezone, hashToken(token), now, now,
         );
         return { coupleId, userId, token, code };
       });
     } catch (err) {
       if (isUniqueViolation(err, 'couples.code')) continue; // extremely rare code clash: try a new code
+      if (isUniqueViolation(err, 'users.email')) throw EMAIL_TAKEN();
       throw err;
     }
   }
@@ -72,10 +68,9 @@ export async function createCouple({ name, timezone, pin, anniversaryDate }) {
 /**
  * Adds the second member. Everything happens in one synchronous transaction, so two
  * people racing to join cannot both get in (the second one sees the first already there).
- * @throws AppError code_not_found | code_locked | name_taken
+ * @throws AppError code_not_found | code_locked | name_taken | email_taken
  */
-export async function joinCouple({ code, name, timezone, pin, anniversaryDate }) {
-  const pinHash = await hashPin(pin);
+export async function joinCouple({ code, name, email, password, timezone, anniversaryDate }) {
   const token = newDeviceToken();
 
   try {
@@ -92,9 +87,9 @@ export async function joinCouple({ code, name, timezone, pin, anniversaryDate })
       const now = nowIso();
       const userId = newId();
       run(
-        `INSERT INTO users (id, couple_id, display_name, timezone, token_hash, recovery_pin_hash, created_at, last_seen_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        userId, couple.id, name, timezone, hashToken(token), pinHash, now, now,
+        `INSERT INTO users (id, couple_id, display_name, email, password, timezone, token_hash, created_at, last_seen_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        userId, couple.id, name, email, password, timezone, hashToken(token), now, now,
       );
 
       // Only fill the anniversary if nobody set it yet (never overwrite).
@@ -105,27 +100,21 @@ export async function joinCouple({ code, name, timezone, pin, anniversaryDate })
     });
   } catch (err) {
     if (isUniqueViolation(err, 'users_couple_name_idx')) throw NAME_TAKEN();
+    if (isUniqueViolation(err, 'users.email')) throw EMAIL_TAKEN();
     throw err;
   }
 }
 
 /**
- * New-phone recovery: couple code + name + PIN. Issues a fresh device token.
- * Always runs a scrypt check (even if the name is unknown) so timing doesn't leak
- * which names exist. All failures look identical to the caller.
- * @throws AppError recover_failed
+ * Log in on any phone: email + password. Issues a fresh device token (the old phone is
+ * signed out). An unknown email and a wrong password fail in exactly the same way.
+ * @throws AppError login_failed
  */
-export async function recoverAccess({ code, name, pin }) {
-  const fail = () => new AppError('recover_failed', "That didn't match. Double-check the code, your name, and your PIN.");
-
-  const row = get(
-    `SELECT u.id, u.couple_id, u.recovery_pin_hash
-     FROM users u JOIN couples c ON c.id = u.couple_id
-     WHERE c.code = ? AND lower(u.display_name) = lower(?)`,
-    code, name,
-  );
-  const pinOk = await verifyPin(pin, row ? row.recovery_pin_hash : DUMMY_PIN_HASH);
-  if (!row || !pinOk) throw fail();
+export async function loginAccount({ email, password }) {
+  const row = get('SELECT id, couple_id, password FROM users WHERE email = ?', email);
+  if (!row || row.password !== password) {
+    throw new AppError('login_failed', "That email and password don't match. Check both and try again.");
+  }
 
   const token = newDeviceToken();
   run('UPDATE users SET token_hash = ?, last_seen_at = ? WHERE id = ?', hashToken(token), nowIso(), row.id);
@@ -151,8 +140,7 @@ export function authenticateToken(token, now = new Date()) {
 }
 
 /**
- * Changes name and/or time zone. NOTE: changing the name changes what you type
- * to recover on a new phone (documented in docs/DEBUGGING.md).
+ * Changes name and/or time zone. The name is what your partner sees.
  * @throws AppError name_taken
  */
 export function updateProfile(userId, { name, timezone }) {

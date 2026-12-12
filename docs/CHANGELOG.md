@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.0.0: Email and password instead of name, code and PIN
+
+- **Sign-in:** the welcome screen now offers **Sign up** and **I already have an account**.
+  Sign-up asks for your name, email and password (replacing the PIN step), then you start a
+  couple or join one with the code. Logging in needs only your email and password, on any phone.
+- **The couple code** is now only needed to pair the two of you once. It is no longer part of
+  signing in.
+- **Removed:** the 4-digit recovery PIN, the `recover` message, and the scrypt PIN hashing.
+  New message `login` (`{ email, password }`). Errors `login_failed` and `email_taken` replace
+  `recover_failed`. Rate limits are per IP and per email address.
+- **Passwords are stored as typed, not hashed**, by decision for this testing-scope app. They
+  travel only over the secure WebSocket. Device tokens are still stored hashed. Before this is
+  used beyond testing, passwords should be hashed (see `server/lib/security.js`).
+- **Migration `002_email_login`:** wipes every existing couple, person, day and message (test
+  data, as agreed). The question bank is kept. This runs once, automatically, when the Hub next
+  starts.
+- Tests: new email and password input checks, a migration test that starts from the old schema,
+  and the end-to-end suite now signs up, joins, logs in on a new phone, and checks lockouts.
+- Not included yet: "forgot my password" and changing a password or email.
+
 ## 2.2.0: New look, tab bar, Messages page
 
 - **Look:** a dark scrapbook theme (see `docs/DESIGN_SYSTEM.md`). Dark plum desk, aged-parchment

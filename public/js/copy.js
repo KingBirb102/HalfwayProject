@@ -16,8 +16,8 @@ export const copy = {
 
   welcome: {
     line: 'A tiny daily ritual for two people who are far apart.',
-    start: 'Get started',
-    recover: 'Back on a new phone?',
+    start: 'Sign up',
+    login: 'I already have an account',
   },
 
   name: {
@@ -58,13 +58,14 @@ export const copy = {
     back: 'Keep my current one',
   },
 
-  pin: {
-    title: 'Make a recovery PIN',
-    lede: "4 digits. On a new phone you'll need it, plus your name and the couple code. Don't reuse a PIN from anywhere important.",
-    label: 'PIN',
-    confirmLabel: 'Once more',
-    mismatch: "Those don't match yet. Try the second one again.",
-    next: 'Save my PIN',
+  account: {
+    title: 'Make your login',
+    lede: "You'll use this email and password to sign in on any phone. Pick a password you don't use anywhere else.",
+    emailLabel: 'Email',
+    passwordLabel: 'Password (8 or more characters)',
+    confirmLabel: 'Type the password again',
+    mismatch: "Those passwords don't match yet.",
+    next: 'Create my account',
   },
 
   together: {
@@ -105,12 +106,12 @@ export const copy = {
     go: "Show me today's question",
   },
 
-  recover: {
+  login: {
     title: 'Welcome back',
-    lede: 'Enter your couple code, your name, and your recovery PIN. Your old phone will be signed out.',
-    next: 'Sign me in',
-    nameLabel: 'Your name',
-    back: 'Back',
+    lede: 'Sign in with the email and password you made. Your old phone will be signed out.',
+    next: 'Log me in',
+    emailLabel: 'Email',
+    passwordLabel: 'Password',
   },
 
   today: {
@@ -238,7 +239,8 @@ export const copy = {
     code_not_found: "Hmm, that code isn't a match. Double-check it with your person.",
     code_locked: 'That couple already has two people, so the code is locked.',
     name_taken: 'Your person already uses that name. Try a nickname?',
-    recover_failed: "That didn't match. Check the code, your name, and your PIN.",
+    email_taken: 'That email already has an account. Try logging in instead.',
+    login_failed: "That email and password don't match. Check both and try again.",
     rate_limited: 'Too many tries. Take a breather, then try again.',
     already_chosen: 'Someone beat you to it.',
     day_changed: 'A new day just started.',

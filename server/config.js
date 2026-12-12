@@ -20,7 +20,9 @@ export const config = {
 
   // ---- Input limits (keep in sync with public/js/config.js) --------
   NAME_MAX: 24,
-  PIN_LENGTH: 4,
+  EMAIL_MAX: 254,
+  PASSWORD_MIN: 8,
+  PASSWORD_MAX: 200,
   ANSWER_MAX: 2000,
   CHAT_MAX: 1000,
 
@@ -32,8 +34,8 @@ export const config = {
   SOCKET_RATE: { max: 20, windowMs: 10 * 1000 }, // messages per socket
   CREATE_LIMIT: { maxFailures: 5, windowMs: 60 * 60 * 1000, lockoutMs: 60 * 60 * 1000 }, // couples created per IP
   JOIN_LIMIT: { maxFailures: 8, windowMs: 10 * 60 * 1000, lockoutMs: 15 * 60 * 1000 }, // bad join tries per IP
-  RECOVER_IP_LIMIT: { maxFailures: 8, windowMs: 10 * 60 * 1000, lockoutMs: 15 * 60 * 1000 },
-  RECOVER_CODE_LIMIT: { maxFailures: 10, windowMs: 60 * 60 * 1000, lockoutMs: 60 * 60 * 1000 }, // per couple code
+  LOGIN_IP_LIMIT: { maxFailures: 8, windowMs: 10 * 60 * 1000, lockoutMs: 15 * 60 * 1000 }, // bad logins per IP
+  LOGIN_EMAIL_LIMIT: { maxFailures: 10, windowMs: 60 * 60 * 1000, lockoutMs: 60 * 60 * 1000 }, // bad logins per email address
   AUTH_LIMIT: { maxFailures: 20, windowMs: 10 * 60 * 1000, lockoutMs: 10 * 60 * 1000 },
 
   // ---- WebSocket ----------------------------------------------------

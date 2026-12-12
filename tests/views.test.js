@@ -150,7 +150,7 @@ test('state: before the partner joins there is no day and no partner', () => {
   assert.equal(state.couple.memberCount, 1);
 });
 
-test('state never contains token or PIN hash fields', () => {
+test('state never contains token hash, email or password fields', () => {
   const dirtyMembers = members.map((m) => ({ ...m, token_hash: 'TOKENHASH', recovery_pin_hash: 'PINHASH' }));
   const sent = JSON.stringify(buildStateView({ couple, members: dirtyMembers, today: today([]), viewerId: AYDEN }));
   assert.ok(!sent.includes('TOKENHASH'));

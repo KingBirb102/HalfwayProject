@@ -7,7 +7,9 @@
  */
 
 import { createCouple } from '../../services/couples.js';
-import { cleanName, cleanPin, cleanTimeZone, cleanDateOrNull, requireObject } from '../../lib/validate.js';
+import {
+  cleanName, cleanEmail, cleanPassword, cleanTimeZone, cleanDateOrNull, requireObject,
+} from '../../lib/validate.js';
 import { limiters } from '../../lib/limiters.js';
 import { rateLimitedError } from '../../lib/errors.js';
 import { loadSnapshot } from '../../services/state.js';
@@ -23,7 +25,8 @@ export async function handle(ctx, rawPayload) {
   const input = {
     name: cleanName(payload.name),
     timezone: cleanTimeZone(payload.timezone),
-    pin: cleanPin(payload.pin),
+    email: cleanEmail(payload.email),
+    password: cleanPassword(payload.password),
     anniversaryDate: payload.anniversaryDate === undefined ? null : cleanDateOrNull(payload.anniversaryDate),
   };
 
