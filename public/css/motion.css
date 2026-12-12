@@ -58,6 +58,10 @@
   0%, 100% { transform: translateY(0) rotate(-1.5deg); }
   50% { transform: translateY(-4px) rotate(1.5deg); }
 }
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
 @keyframes pulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.12); }
@@ -113,6 +117,7 @@
 .pip--idle .pip__body { animation: bob 3.4s ease-in-out infinite alternate; }
 .pip--celebrating.pip--idle .pip__body { animation: hop 0.9s ease-in-out infinite; }
 .pip--idle .pip__face--blink { animation: blink 5.6s ease-in-out infinite; }
+.pip--idle .pip__feet { transform-box: view-box; transform-origin: 60px 96px; animation: wiggle 2.6s ease-in-out infinite; }
 
 /* ---- The waiting loop: the sealed envelope sways gently ------------------------------------------ */
 .sealed:not(.is-open) .envelope { animation: sway 3.6s ease-in-out infinite; }
@@ -151,6 +156,7 @@
 
   .pip--idle .pip__body,
   .pip--idle .pip__face--blink,
+  .pip--idle .pip__feet,
   .sealed:not(.is-open) .envelope,
   .sealed:not(.is-open) .envelope__seal,
   .wake__z,

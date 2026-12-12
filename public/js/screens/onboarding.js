@@ -566,7 +566,7 @@ export function createOnboarding({ onDone }) {
           mascot: pipHolder,
           title: copy.share.title,
           lede: copy.share.lede,
-          body: [h('div', { class: 'share' }, h('span', { class: 'label' }, copy.share.codeLabel), h('div', { class: 'ticket page page--taped' }, codeEl), actionsRow, status)],
+          body: [h('div', { class: 'share' }, h('span', { class: 'label' }, copy.share.codeLabel), h('div', { class: 'ticket' }, codeEl), actionsRow, status)],
           actions: [quiet(copy.share.insideInstead, () => next())],
         }),
         destroy: () => {

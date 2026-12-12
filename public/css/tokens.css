@@ -60,8 +60,13 @@
   --ember: #f4a69b;             /* error text */
   --ember-bg: #9a2a22;          /* error fills (white text on it) */
   --accent: var(--gold);        /* ornaments and the current tab */
-  --pip-body: var(--parchment); /* the mascot's body */
-  --pip-line: var(--page-ink);  /* the mascot's face lines */
+  /* The mascot, Pip (see lib/mascot.js and docs/design-guidelines.md). Its body is two halves. */
+  --pip-a: var(--plum);         /* left half */
+  --pip-b: var(--fern);         /* right half and sprout */
+  --pip-feet-mid: #a88a5a;      /* the middle foot */
+  --pip-face: #140e17;          /* eyes and mouth */
+  --pip-body: var(--cream);     /* the highlight */
+  --pip-cheek: #f2b5c9;         /* blush, used at low opacity */
 
   /* ---- Type ------------------------------------------------------------------------ */
   --font-display: 'IM Fell English', 'Iowan Old Style', Georgia, serif; /* old-book headings */

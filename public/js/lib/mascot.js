@@ -1,16 +1,23 @@
 /**
  * public/js/lib/mascot.js
- * Purpose:  Draws "Pip", the app's original mascot: a small hand-cut paper sticker (a round pebble-bean) with two
- *           leaf-shaped ears (plum on the left, fern on the right, the two partners' colours).
+ * Purpose:  Draws "Pip", Halfway's mascot. Pip is an original little companion: a round,
+ *           soft body split down the middle into two halves (plum for you, green for your
+ *           partner, because Halfway is about the halfway point between two people), three
+ *           small feet, and a sprout on top. The face is simple and does all the talking.
  *           renderMascot(expression) returns a ready element.
  * Used by:  onboarding, wake screen, today screen, depth meter.
  * Depends:  dom.js, config.js (MASCOT_IMAGES for artwork swaps).
+ *
+ * COLOURS come from CSS variables, so Pip follows the palette of wherever it sits:
+ *   --pip-a     left half   (default: --plum)      --pip-b  right half and sprout (default: --fern)
+ *   --pip-face  eyes and mouth (default: --page-ink on parchment, set per surface in CSS)
+ * See docs/design-guidelines.md, section "Mascot".
  *
  * SWAPPING IN YOUR OWN ART: set a path in MASCOT_IMAGES (config.js). If a path is set for an
  * expression, that image is shown instead of the SVG. No other code changes needed.
  *
  * Expressions: happy, sleepy, waiting, curious, celebrating, shy.
- * The idle motion (a gentle bob and a blink) is CSS only, see motion.css.
+ * Motion (idle bob, feet wiggle, blink) is CSS only, see motion.css. It all stops under reduced motion.
  */
 
 import { h, s } from './dom.js';
@@ -18,47 +25,55 @@ import { MASCOT_IMAGES } from '../config.js';
 
 export const EXPRESSIONS = ['happy', 'sleepy', 'waiting', 'curious', 'celebrating', 'shy'];
 
-// Slightly uneven on purpose: Pip is a hand-cut paper sticker, not a perfect shape.
-const BODY_PATH = 'M60 20 C86 19 107 40 104 70 C101 97 85 111 60 109 C35 111 17 96 15 69 C13 42 33 21 60 20 Z';
-const EAR_LEFT = 'M42 28 C34 12 18 12 14 22 C24 34 34 36 42 28 Z';
-const EAR_RIGHT = 'M78 28 C86 12 102 12 106 22 C96 34 86 36 78 28 Z';
+// Two halves of one round body, meeting on a vertical line at x = 60.
+const BODY_LEFT = 'M60 20 C30 20 15 43 17 69 C19 95 36 105 60 105 Z';
+const BODY_RIGHT = 'M60 20 C90 20 105 43 103 69 C101 95 84 105 60 105 Z';
+const SPROUT = 'M60 21 C56 10 63 2 75 3 C77 14 69 21 60 21 Z';
 
 const stroke = (d, extra = {}) =>
-  s('path', { d, fill: 'none', stroke: 'var(--pip-line)', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...extra });
+  s('path', { d, fill: 'none', stroke: 'var(--pip-face)', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...extra });
 
-const dot = (cx, cy, r = 4.4) => s('circle', { cx, cy, r, fill: 'var(--pip-line)' });
+// A dot eye with a tiny highlight, so it looks alive.
+const eye = (cx, cy, r = 4.4) => [
+  s('circle', { cx, cy, r, fill: 'var(--pip-face)' }),
+  s('circle', { cx: cx + r * 0.35, cy: cy - r * 0.35, r: r * 0.3, fill: 'var(--pip-body)' }),
+];
 
-/** One entry per expression: ear tilts, head tilt, cheek strength, and the face pieces. */
+/** One entry per expression: sprout and head tilt, cheek strength, blink, and the face pieces. */
 const FACES = {
   happy: {
-    earL: 0, earR: 0, tilt: 0, cheek: 0.22, blink: true,
-    face: () => [dot(44, 64), dot(76, 64), stroke('M52 76 Q60 85 68 76')],
+    tilt: 0, sprout: 0, cheek: 0.35, blink: true,
+    face: () => [...eye(44, 62), ...eye(76, 62), stroke('M50 76 Q60 85 70 76')],
   },
   sleepy: {
-    earL: -22, earR: 22, tilt: 3, cheek: 0.2, blink: false,
-    face: () => [stroke('M39 65 Q44 70 49 65'), stroke('M71 65 Q76 70 81 65'), stroke('M56 79 Q60 82 64 79')],
+    tilt: 3, sprout: -14, cheek: 0.3, blink: false,
+    face: () => [stroke('M38 64 Q44 69 50 64'), stroke('M70 64 Q76 69 82 64'), stroke('M56 80 Q60 82 64 80', { 'stroke-width': 2.4 })],
   },
   waiting: {
-    earL: -4, earR: 8, tilt: 0, cheek: 0.2, blink: true,
-    face: () => [dot(46, 61), dot(78, 61), stroke('M54 78 H66')],
+    tilt: 0, sprout: 8, cheek: 0.3, blink: true,
+    face: () => [...eye(44, 60), ...eye(76, 60), stroke('M54 80 H66', { 'stroke-width': 2.6 })],
   },
   curious: {
-    earL: 6, earR: -12, tilt: -5, cheek: 0.2, blink: true,
-    face: () => [dot(44, 64, 4.2), dot(76, 63, 5.6), stroke('M69 53 Q77 48 84 53', { 'stroke-width': 2.4 }), s('circle', { cx: 60, cy: 79, r: 2.8, fill: 'none', stroke: 'var(--pip-line)', 'stroke-width': 2.6 })],
+    tilt: -5, sprout: -10, cheek: 0.3, blink: true,
+    face: () => [...eye(44, 62, 4), ...eye(76, 61, 5.6), s('circle', { cx: 60, cy: 80, r: 2.8, fill: 'none', stroke: 'var(--pip-face)', 'stroke-width': 2.6 })],
   },
   celebrating: {
-    earL: -14, earR: 14, tilt: 0, cheek: 0.3, blink: false,
+    tilt: 0, sprout: 16, cheek: 0.5, blink: false,
     face: () => [
-      stroke('M39 67 Q44 58 49 67'),
-      stroke('M71 67 Q76 58 81 67'),
-      s('path', { d: 'M50 74 Q60 92 70 74 Z', fill: 'var(--pip-line)' }),
-      s('path', { d: 'M55 82 Q60 78 65 82 Q60 88 55 82 Z', fill: 'var(--plum)', opacity: 0.85 }),
+      stroke('M38 67 Q44 57 50 67'),
+      stroke('M70 67 Q76 57 82 67'),
+      s('path', { d: 'M50 75 Q60 94 70 75 Z', fill: 'var(--pip-face)' }),
+      s('path', { d: 'M55 84 Q60 80 65 84 Q60 89 55 84 Z', fill: 'var(--pip-a)' }),
     ],
-    extras: () => [stroke('M12 52 L5 48', { stroke: 'var(--gold)', 'stroke-width': 2.4 }), stroke('M108 52 L115 48', { stroke: 'var(--gold)', 'stroke-width': 2.4 }), stroke('M60 14 L60 6', { stroke: 'var(--gold)', 'stroke-width': 2.4 })],
+    extras: () => [
+      stroke('M10 46 L4 42', { stroke: 'var(--pip-body)', 'stroke-width': 2.4 }),
+      stroke('M110 46 L116 42', { stroke: 'var(--pip-body)', 'stroke-width': 2.4 }),
+      stroke('M60 8 L60 0', { stroke: 'var(--pip-body)', 'stroke-width': 2.4 }),
+    ],
   },
   shy: {
-    earL: 4, earR: -2, tilt: 4, cheek: 0.48, blink: true,
-    face: () => [dot(42, 68, 4), dot(74, 68, 4), stroke('M55 80 Q60 83 65 78', { 'stroke-width': 2.6 })],
+    tilt: 4, sprout: -4, cheek: 0.7, blink: true,
+    face: () => [...eye(42, 67, 4), ...eye(76, 67, 4), stroke('M55 81 Q60 84 65 79', { 'stroke-width': 2.6 })],
   },
 };
 
@@ -79,19 +94,27 @@ function buildSvg(expression, { size, idle, label }) {
   const tilt = s('g', { transform: `rotate(${spec.tilt} 60 70)` });
 
   tilt.append(
-    s('g', { transform: `rotate(${spec.earL} 42 28)` }, s('path', { d: EAR_LEFT, fill: 'var(--plum)' }), stroke('M38 27 C31 23 25 21 20 22', { stroke: 'var(--pip-body)', 'stroke-width': 2, opacity: 0.5 })),
-    s('g', { transform: `rotate(${spec.earR} 78 28)` }, s('path', { d: EAR_RIGHT, fill: 'var(--fern)' }), stroke('M82 27 C89 23 95 21 100 22', { stroke: 'var(--pip-body)', 'stroke-width': 2, opacity: 0.5 })),
-    // The paper-sticker look: a darker copy offset behind the body, then a thin cut edge.
-    s('path', { d: BODY_PATH, fill: 'var(--parchment-deep)', transform: 'translate(2.5 3.2)' }),
-    s('path', { d: BODY_PATH, fill: 'var(--pip-body)', stroke: 'var(--page-line-strong)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }),
-    s('ellipse', { cx: 36, cy: 79, rx: 7.5, ry: 4.8, fill: 'var(--plum)', opacity: spec.cheek }),
-    s('ellipse', { cx: 84, cy: 79, rx: 7.5, ry: 4.8, fill: 'var(--plum)', opacity: spec.cheek }),
+    // Three little feet behind the body. They wiggle when Pip is idle (motion.css).
+    s(
+      'g', { class: 'pip__feet' },
+      s('ellipse', { cx: 40, cy: 104, rx: 6, ry: 8, fill: 'var(--pip-a)' }),
+      s('ellipse', { cx: 60, cy: 107, rx: 5.2, ry: 7, fill: 'var(--pip-feet-mid)' }),
+      s('ellipse', { cx: 80, cy: 104, rx: 6, ry: 8, fill: 'var(--pip-b)' }),
+    ),
+    s('path', { d: BODY_LEFT, fill: 'var(--pip-a)' }),
+    s('path', { d: BODY_RIGHT, fill: 'var(--pip-b)' }),
+    // Sprout on top, leaning a little differently in each expression.
+    s('path', { d: SPROUT, fill: 'var(--pip-b)', transform: `rotate(${spec.sprout} 60 21)` }),
+    // A soft highlight on the upper left, so the body reads as round.
+    s('path', { d: 'M32 40 Q36 30 48 27', fill: 'none', stroke: 'var(--pip-body)', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0.25 }),
+    s('ellipse', { cx: 34, cy: 76, rx: 7, ry: 4.6, fill: 'var(--pip-cheek)', opacity: spec.cheek }),
+    s('ellipse', { cx: 86, cy: 76, rx: 7, ry: 4.6, fill: 'var(--pip-cheek)', opacity: spec.cheek }),
     s('g', { class: spec.blink ? 'pip__face pip__face--blink' : 'pip__face' }, spec.face()),
   );
   if (spec.extras) tilt.append(...spec.extras());
   bodyGroup.append(tilt);
 
-  svg.append(s('ellipse', { cx: 60, cy: 114, rx: 26, ry: 3.4, fill: '#000', opacity: 0.35 }), bodyGroup);
+  svg.append(s('ellipse', { cx: 60, cy: 116, rx: 24, ry: 3.2, fill: '#000', opacity: 0.3 }), bodyGroup);
   return svg;
 }
 

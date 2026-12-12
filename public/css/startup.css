@@ -1,0 +1,259 @@
+/*
+  public/css/startup.css
+  Purpose: The startup look (sign-up, log in, the first steps). A calmer, more intimate
+           version of the desk: deep purple, dark green, soft cream text, generous space.
+  Used by: index.html (after screens.css, before motion.css).
+  Scope:   EVERY rule here sits under `.ob` (the onboarding root, <main class="ob">), so the rest of
+           the app keeps its look. To bring this style to the main app later, move the
+           palette block into :root in tokens.css, then delete the `.ob` scoping.
+  See:     docs/design-guidelines.md for the reasoning and the contrast checks.
+*/
+
+/* The page behind the onboarding (so the bottom and the edges match the palette). */
+body:has(.ob) {
+  background: #17131b;
+}
+
+/* ---- Palette and semantic tokens for the startup -----------------------------------------
+   These override the shared tokens for everything inside .ob. Shared components (buttons,
+   inputs, choices, the code boxes) read these names, so they pick up the new look for free. */
+.ob {
+  /* surfaces */
+  --surface: #17131b;          /* background: deep purple-black */
+  --surface-raised: #211a26;   /* a lifted area, like the code ticket */
+  --surface-elevated: #2b2231; /* pressed rows, disabled buttons, tracks */
+  --field: #211a26;            /* text fields */
+
+  /* text */
+  --ink: #eee5dc;              /* primary text: warm cream, never pure white */
+  --ink-soft: #bdb0be;         /* secondary text */
+  --ink-muted: #897f8d;        /* hints and disabled text (not for anything essential) */
+
+  /* lines */
+  --line: #2b2231;             /* hairlines (decoration only) */
+  --line-strong: #918299;      /* field borders: 4.7:1 against the field */
+  --stone-fill: #2b2231;
+
+  /* purple: the main colour, for primary actions and "you" */
+  --plum: #805080;
+  --plum-deep: #624267;        /* pressed */
+  --on-plum: #eee5dc;          /* 5.0:1 on plum */
+  --plum-ink: #d6a8d0;         /* small plum text on the surface: 9.0:1 */
+  --plum-wash: #2b2231;
+
+  /* green: the secondary colour, for "your partner", the rule and the code */
+  --fern: #344c3c;             /* dark green fills (partner's bubbles, badges) */
+  --fern-deep: #283c2f;
+  --on-fern: #eee5dc;          /* 7.5:1 on dark green */
+  --fern-ink: #a9c4a2;         /* small green text: 9.7:1 */
+  --fern-wash: #1f2c23;
+  --green-accent: #536d54;     /* secondary green: rules and illustration accents */
+
+  /* focus and errors */
+  --accent: #a9c4a2;           /* focus ring: 9.7:1 against the surface */
+  --ember: #f0a39a;            /* error text: 9.1:1 */
+  --ember-bg: #7a2a24;
+
+  /* Pip, the mascot (its halves, face and blush) */
+  --pip-a: #805080;
+  --pip-b: #536d54;
+  --pip-face: #17131b;
+  --pip-cheek: #d6a8d0;
+  --pip-body: #eee5dc;
+  --pip-feet-mid: #bdb0be;
+
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* ---- Type: serif for titles, sans for everything that is read or pressed ---------------- */
+.ob h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 8vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.ob h1.display {
+  font-size: clamp(2.6rem, 12vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+.ob .lede {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 30ch;
+  margin-top: calc(var(--sp-1) * -1);
+}
+.ob .label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+}
+.ob .field-error {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* ---- Layout: content high and centred, a quiet gap, actions low and comfortably inset -- */
+.ob-top {
+  padding: calc(env(safe-area-inset-top) + var(--sp-3)) var(--sp-5) 0;
+}
+.ob .progress__seg {
+  height: 4px;
+  background: var(--surface-elevated);
+}
+.ob .ob-step {
+  padding: 0 var(--sp-5) var(--sp-2); /* room for focus rings at the bottom of a step */
+}
+.ob .ob-main {
+  gap: var(--sp-5);
+  padding-top: clamp(var(--sp-5), 9vh, var(--sp-7));
+}
+@supports (height: 1svh) {
+  .ob .ob-main {
+    padding-top: clamp(var(--sp-5), 9svh, var(--sp-7));
+  }
+}
+.ob .ob-actions {
+  gap: var(--sp-3);
+  padding: var(--sp-5) 0 calc(env(safe-area-inset-bottom) + var(--sp-5));
+  background: var(--surface);
+}
+.ob .ob-pip {
+  align-self: flex-start;
+  margin-left: -4px;
+}
+.ob .ob-pip--big {
+  margin-top: 0;
+  transform: none;
+}
+.ob .ob-form {
+  gap: var(--sp-2);
+}
+.ob .ob-form .label {
+  margin-top: var(--sp-4);
+}
+.ob .ob-form .label:first-child {
+  margin-top: 0;
+}
+
+/* ---- Buttons: roomy, softly rounded, flat (no shadow). Primary is purple; secondary is quiet. */
+.ob .btn {
+  min-height: 56px;
+  border-radius: 16px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: none;
+}
+.ob .btn--quiet {
+  min-height: 48px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.ob .btn--quiet:active {
+  background: var(--surface-elevated);
+}
+.ob .btn[disabled] {
+  background: var(--surface-elevated);
+  color: var(--ink-muted);
+}
+
+/* ---- Inputs: taller and rounder than the app's, with a clear focus ring ------------------- */
+.ob .input {
+  min-height: 56px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--field);
+  color: var(--ink);
+}
+.ob .input:focus {
+  border-color: var(--ink);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ob .seg__box {
+  height: 60px;
+  border-radius: 14px;
+  border-color: var(--line-strong);
+  background: var(--field);
+  color: var(--ink);
+}
+.ob .seg__box.is-filled {
+  border-color: var(--ink);
+}
+.ob .seg__box.is-active {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ---- Choices: hairline rows, no boxes. Pressing one shows a soft lift. ------------------- */
+.ob .choices {
+  border-top: 1px solid var(--line);
+  margin-top: var(--sp-2);
+}
+.ob .choice {
+  padding: var(--sp-5) var(--sp-2) var(--sp-5) 0;
+  border-bottom: 1px solid var(--line);
+}
+.ob .choice:active {
+  background: var(--surface-elevated);
+}
+.ob .choice__title {
+  font-size: var(--step-2);
+  color: var(--ink);
+}
+.ob .choice__line {
+  color: var(--ink-soft);
+}
+.ob .choice .icon {
+  color: var(--fern-ink);
+}
+
+/* ---- Time zone and the day rule ------------------------------------------------------------ */
+.ob .tz-card {
+  border-color: var(--line);
+}
+.ob .tz-card__city {
+  font-size: var(--step-2);
+  color: var(--ink);
+}
+.ob .rule {
+  border-left: 2px solid var(--green-accent);
+  padding-left: var(--sp-4);
+}
+.ob .rule__title {
+  color: var(--ink);
+}
+
+/* ---- Share: the couple code sits on a quiet raised panel, not a paper slip --------------- */
+.ob .share {
+  align-items: stretch;
+}
+.ob .ticket {
+  width: 100%;
+  padding: var(--sp-6) var(--sp-5);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  text-align: center;
+}
+.ob .code-display {
+  font-size: var(--step-4);
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+.ob .share__actions {
+  justify-content: center;
+}
+
+/* ---- Add-to-home-screen steps keep their drawing; only the colours follow the palette. --- */
+.ob .a2hs__steps li {
+  color: var(--ink-soft);
+}
