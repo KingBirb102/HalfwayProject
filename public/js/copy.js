@@ -164,8 +164,34 @@ export const copy = {
     "She's going to love reading this.",
   ],
 
+  tabs: {
+    label: 'Main',
+    today: 'Today',
+    messages: 'Messages',
+    settings: 'Settings',
+  },
+
+  history: {
+    title: 'Messages',
+    lede: 'Every question you have talked through, newest first.',
+    emptyTitle: 'Nothing here yet',
+    emptyLine: 'Once a day has passed, its question and your answers are kept on this page.',
+    you: 'You',
+    skippedMine: 'You skipped this one.',
+    sealedTheirs: (name) => `${name} answered, but you didn't, so it stays sealed.`,
+    waitedTheirs: (name) => `${name} didn't answer this one.`,
+    noneAnswered: 'Nobody answered this one.',
+    showChat: (n) => (n === 1 ? 'Read 1 more message' : `Read ${n} more messages`),
+    hideChat: 'Hide messages',
+    older: 'Older pages',
+    loading: 'Turning pages...',
+    failed: "Couldn't load these. Check your connection and try again.",
+    retry: 'Try again',
+  },
+
   settings: {
     title: 'Settings',
+    lede: 'Just the essentials, for now.',
     open: 'Open settings',
     name: 'Your name',
     saveName: 'Save name',

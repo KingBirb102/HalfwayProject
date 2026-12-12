@@ -5,7 +5,7 @@
  *             - still connecting for the first time  -> splash
  *             - server asleep / starting             -> "waking the server up" screen
  *             - not signed in                        -> onboarding ("/welcome")
- *             - signed in                            -> Today ("/")
+ *             - signed in                            -> the tabs: Today ("/"), Messages ("/history"), Settings ("/settings")
  *           Also shows the small "reconnecting" banner and handles "signed out elsewhere".
  * Used by:  index.html (as a module)
  * Depends:  everything else in public/js.
@@ -19,16 +19,18 @@ import { STORAGE_KEYS } from './config.js';
 import { copy, errorText } from './copy.js';
 import * as store from './state.js';
 import * as socket from './socket.js';
-import { defineRoute, mountRouter, navigate, resolve, registerTab } from './router.js';
+import { defineRoute, mountRouter, navigate, resolve, registerTab, currentRoute } from './router.js';
 import { mountToastRoot, showToast } from './components/toast.js';
 import { createSplash, createWakeScreen } from './screens/wake.js';
 import { createOnboarding } from './screens/onboarding.js';
 import { createToday } from './screens/today.js';
+import { createHistory } from './screens/history.js';
+import { createSettings } from './screens/settings.js';
 
 // ---- the page shell --------------------------------------------------
 const app = document.getElementById('app');
 const outlet = h('div', { class: 'outlet' });
-const tabbar = h('nav', { class: 'tabbar', hidden: true, 'aria-label': 'Main' });
+const tabbar = h('nav', { class: 'tabbar', hidden: true, 'aria-label': copy.tabs.label });
 const connPill = h('div', { class: 'conn-pill', role: 'status', 'aria-live': 'polite', hidden: true });
 const overlay = h('div', { class: 'overlay', hidden: true });
 app.append(outlet, tabbar, connPill, overlay);
@@ -37,8 +39,13 @@ trackViewport();
 
 // ---- routes ----------------------------------------------------------
 defineRoute('/', () => createToday());
+defineRoute('/history', () => createHistory());
+defineRoute('/settings', () => createSettings());
 defineRoute('/welcome', () => createOnboarding({ onDone: () => goToToday() }));
-registerTab({ path: '/', label: 'Today' }); // the only tab for now, so the tab bar stays hidden
+// The bottom tab bar, in order. The bar hides itself on /welcome (see router.js).
+registerTab({ path: '/', label: copy.tabs.today, icon: 'candle' });
+registerTab({ path: '/history', label: copy.tabs.messages, icon: 'letter' });
+registerTab({ path: '/settings', label: copy.tabs.settings, icon: 'key' });
 mountRouter({ outletEl: outlet, tabbarEl: tabbar });
 
 /** Leaves onboarding and slides into the first question. */
@@ -83,7 +90,8 @@ function onState(state) {
     const resume = readJson(STORAGE_KEYS.ONBOARDING, null);
     const unfinished = resume && resume.accountCreated;
     if (!state.onboardingActive && unfinished) navigate('/welcome', { replace: true });
-    else if (!state.onboardingActive) navigate('/', { replace: true });
+    // Only leave /welcome (or an unknown address). Never yank someone off the tab they chose.
+    else if (!state.onboardingActive && currentRoute() === '/welcome') navigate('/', { replace: true });
   }
 
   // 4. One-off notices.

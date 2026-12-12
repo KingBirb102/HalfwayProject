@@ -1,12 +1,12 @@
 /**
  * public/js/screens/settings.js
- * Purpose:  The settings bottom sheet. Phase 1 has only: change name, change time zone,
- *           view the couple code. Nothing else, on purpose.
- * Used by:  screens/today.js (the sliders button in the header).
- * Depends:  dom.js, sheet.js, tzPicker.js, toast.js, actions.js, state.js, copy.js
+ * Purpose:  The Settings tab: a full page (it used to be a bottom sheet). For now it has:
+ *           change name, change time zone, view the couple code. Nothing else, on purpose.
+ * Used by:  main.js (route "/settings")
+ * Depends:  dom.js, tzPicker.js, toast.js, actions.js, state.js, copy.js
  *
  * EXTENSION POINT (phase 3/4/5): new settings rows (notifications, mood, important days)
- * get added to the `content` list below.
+ * get added to the `blocks` list at the bottom of createSettings().
  */
 
 import { h } from '../lib/dom.js';
@@ -14,16 +14,15 @@ import { copyText } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { copy, errorText } from '../copy.js';
 import { LIMITS } from '../config.js';
-import { openSheet } from '../components/sheet.js';
 import { createTzPicker } from '../components/tzPicker.js';
 import { showToast } from '../components/toast.js';
 import * as actions from '../actions.js';
 import * as store from '../state.js';
 import { cityOf, offsetLabel, longName } from '../lib/tz.js';
 
-export function openSettings() {
+export function createSettings() {
   const snapshot = store.getState().server;
-  if (!snapshot) return null;
+  if (!snapshot) return h('main', { class: 'screen' }); // not signed in yet: main.js will redirect
 
   // ---- name ----------------------------------------------------------
   const nameInput = h('input', { class: 'input', id: 'settings-name', type: 'text', maxlength: String(LIMITS.NAME_MAX), autocomplete: 'nickname' });
@@ -95,7 +94,7 @@ export function openSettings() {
     h(
       'div',
       { class: 'settings__code-row' },
-      h('p', { class: 'settings__code', 'aria-label': code.split('').join(' ') }, code),
+      h('div', { class: 'ticket page page--taped' }, h('p', { class: 'settings__code', 'aria-label': code.split('').join(' ') }, code)),
       h(
         'button',
         {
@@ -109,7 +108,11 @@ export function openSettings() {
     ),
   );
 
-  const content = h('div', { class: 'settings' }, nameForm, zoneHolder, codeBlock, h('button', { class: 'btn btn--wide', type: 'button', onClick: () => sheet.close() }, copy.settings.done));
-  const sheet = openSheet({ title: copy.settings.title, content, closeLabel: copy.settings.done });
-  return sheet;
+  const blocks = [nameForm, zoneHolder, codeBlock];
+  return h(
+    'main',
+    { class: 'screen' },
+    h('header', { class: 'screen-head' }, h('h1', { class: 'screen-title' }, copy.settings.title), h('p', { class: 'lede' }, copy.settings.lede)),
+    h('div', { class: 'screen-scroll' }, h('div', { class: 'settings settings--page' }, blocks)),
+  );
 }

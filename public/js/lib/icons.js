@@ -18,10 +18,15 @@ const PATHS = {
   send: ['M12 19.5 V5.8', 'M6.2 11.4 L12 5.6 L17.8 11.4'],
   check: ['M5 12.6 L9.8 17 L19 7.2'],
   sliders: ['M4 8 h8.5', 'M17.5 8 H20', 'M4 16 h2.5', 'M11.5 16 H20'],
+  // Tab bar icons: a candle (Today), a sealed letter (Messages), a key (Settings).
+  candle: ['M12 2.6 C14.3 5.2 14.9 6.9 12 9 C9.1 6.9 9.7 5.2 12 2.6 Z', 'M8.6 11.5 h6.8 v8.2 h-6.8 z', 'M6.5 20.6 h11'],
+  letter: ['M3.8 6 h16.4 v12 h-16.4 z', 'M4.2 6.6 L12 13 L19.8 6.6'],
+  key: ['M11.4 12 H20.2', 'M17.2 12 v3.2', 'M20.2 12 v2.4'],
   retry: ['M19 12 a7 7 0 1 1 -2.1 -5', 'M19 4.8 v4.6 h-4.6'],
 };
 
 const EXTRAS = {
+  key: () => [s('circle', { cx: 7.8, cy: 12, r: 3.6 })],
   sliders: () => [s('circle', { cx: 15, cy: 8, r: 2.3 }), s('circle', { cx: 9, cy: 16, r: 2.3 })],
 };
 

@@ -28,6 +28,7 @@ Connect to `/ws`. Every message, both directions, is JSON in one envelope:
 | `send_message` | `{ id, dailyId, body }` (max 1000) | yes | `ack { id, createdAt }` |
 | `edit_message` | `{ id, body }` | yes | `ack { id }` |
 | `set_anniversary` | `{ date }` (`YYYY-MM-DD`) | yes | `ack { ok, saved }`. `saved` is false if the couple already has a date (it is never overwritten). Both phones then get a fresh `state`. |
+| `list_history` | `{ before? }` (a day key `YYYY-MM-DD`; only days earlier than it) | yes | `history { days, hasMore, next }`. Up to 20 past days, newest first, never today, only days with a chosen question. Each day looks like today's view without `options`, and the hidden-answer rule applies to it. Ask again with `before: next` for older pages. |
 | `update_profile` | `{ name?, timezone? }` | yes | `ack` (then a fresh `state` to both) |
 | `ping` (JSON form) | `{}` | no | `pong { t }` |
 

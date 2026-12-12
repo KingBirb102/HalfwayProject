@@ -8,7 +8,7 @@
  *             revealed         both answers as bubbles, then live chat with inline editing
  *           (offline and "waking the server" are handled one level up, in main.js.)
  * Used by:  main.js (route "/")
- * Depends:  dom.js, copy.js, state.js, actions.js, components/*, lib/*, settings.js
+ * Depends:  dom.js, copy.js, state.js, actions.js, components/*, lib/*
  *
  * HOW REDRAWING WORKS
  *   The phase comes from the store (state.js currentPhase). When the "group" of screens
@@ -21,7 +21,6 @@
  */
 
 import { h, stagger } from '../lib/dom.js';
-import { icon } from '../lib/icons.js';
 import { copy, errorText } from '../copy.js';
 import { renderMascot } from '../lib/mascot.js';
 import { prefersReducedMotion, sleep, supportsViewTransitions, withViewTransition } from '../lib/motion.js';
@@ -31,7 +30,6 @@ import { createComposer } from '../components/composer.js';
 import { createEnvelope } from '../components/envelope.js';
 import { createCodeShare } from '../components/codeShare.js';
 import { showToast } from '../components/toast.js';
-import { openSettings } from './settings.js';
 import * as actions from '../actions.js';
 import * as store from '../state.js';
 
@@ -41,8 +39,7 @@ export function createToday() {
   // ---- fixed chrome ----------------------------------------------------
   const chipText = h('span', { class: 'chip__text' });
   const chip = h('span', { class: 'chip', role: 'status' }, h('span', { class: 'chip__dot', 'aria-hidden': 'true' }), chipText);
-  const settingsButton = h('button', { class: 'icon-btn', type: 'button', 'aria-label': copy.settings.open, onClick: () => openSettings() }, icon('sliders'));
-  const header = h('header', { class: 'today-head' }, h('span', { class: 'today-brand' }, copy.appName), h('div', { class: 'today-head__right' }, chip, settingsButton));
+  const header = h('header', { class: 'today-head' }, h('span', { class: 'today-brand' }, copy.appName), h('div', { class: 'today-head__right' }, chip));
 
   const content = h('div', { class: 'today-content' });
   const scroller = h('div', { class: 'today-scroll' }, content);
@@ -100,7 +97,8 @@ export function createToday() {
     const picked = chosen.byMe ? copy.today.pickedByMe : copy.today.pickedBy(chosen.byName || partnerName(server));
     const title = h('h1', { class: 'qhead__text' }, chosen.text);
     title.dataset.vtName = 'question'; // the View Transition name is applied only while animating
-    return h('div', { class: 'qhead' }, h('p', { class: 'qhead__meta' }, chosen.categoryName), title, h('p', { class: 'qhead__meta qhead__meta--soft' }, picked));
+    // The question lives on a parchment page with an arched top, held down with tape.
+    return h('div', { class: 'qhead page page--arch page--framed page--taped' }, h('p', { class: 'qhead__meta' }, chosen.categoryName), title, h('p', { class: 'qhead__meta qhead__meta--soft' }, picked));
   }
 
   // ---- group builders --------------------------------------------------
@@ -130,7 +128,7 @@ export function createToday() {
     today.options.forEach((option) => {
       const row = h(
         'button',
-        { class: 'option', type: 'button', dataset: { id: option.id } },
+        { class: 'option page', type: 'button', dataset: { id: option.id } },
         h('span', { class: 'option__category' }, option.categoryName),
         h('span', { class: 'option__text' }, option.text),
       );

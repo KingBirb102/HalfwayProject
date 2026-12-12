@@ -29,6 +29,7 @@ import * as sendMessage from './handlers/send_message.js';
 import * as editMessage from './handlers/edit_message.js';
 import * as updateProfile from './handlers/update_profile.js';
 import * as setAnniversary from './handlers/set_anniversary.js';
+import * as listHistory from './handlers/list_history.js';
 import * as ping from './handlers/ping.js';
 
 // A Map (not a plain object) so odd type names like "__proto__" can never match.
@@ -46,6 +47,7 @@ const handlers = new Map([
   ['edit_message', editMessage],
   ['update_profile', updateProfile],
   ['set_anniversary', setAnniversary],
+  ['list_history', listHistory],
   ['ping', ping],
 ]);
 

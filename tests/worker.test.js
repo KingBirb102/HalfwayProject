@@ -404,6 +404,22 @@ test('anniversary: creator skips, joiner fills it in once; a later attempt canno
   l.ws.close();
 });
 
+test('history: signed-in phones get a page (empty on day one); a bad cursor is refused; strangers are refused', opts, async () => {
+  const a = await openPhone();
+  const created = await a.send('create_couple', { name: 'Hal', timezone: 'America/New_York', pin: '1234' });
+  const empty = await a.send('list_history', {});
+  assert.equal(empty.type, 'history');
+  assert.deepEqual(empty.payload.days, []);
+  assert.equal(empty.payload.hasMore, false);
+  assert.equal((await a.send('list_history', { before: 'yesterday' })).payload.code, 'bad_request');
+  a.ws.close();
+
+  const stranger = await openPhone(); // not signed in
+  assert.equal((await stranger.send('list_history', {})).type, 'error');
+  stranger.ws.close();
+  assert.ok(created.payload.state);
+});
+
 test('the server log never contains message text, tokens or PINs', opts, async () => {
   assert.ok(!output.includes(SECRET));
   assert.ok(!output.includes(couple.tokens.a));

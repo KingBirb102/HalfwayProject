@@ -32,7 +32,7 @@
   flex: 1;
   height: 6px;
   border-radius: var(--r-pill);
-  background: var(--mist);
+  background: var(--stone-fill);
   overflow: hidden;
 }
 .progress__seg::after {
@@ -77,7 +77,7 @@
   flex-direction: column;
   gap: var(--sp-2);
   padding: var(--sp-4) 0 calc(env(safe-area-inset-bottom) + var(--sp-4));
-  background: var(--paper);
+  background: var(--surface);
 }
 .keyboard-open .ob-actions {
   padding-bottom: var(--sp-3);
@@ -176,7 +176,7 @@
   font-size: var(--step-4);
   line-height: 1.1;
   letter-spacing: 0.12em;
-  color: var(--plum-deep);
+  color: var(--plum-ink);
   user-select: all;
   -webkit-user-select: all;
 }
@@ -190,7 +190,7 @@
   color: var(--ink-soft);
 }
 .share__status.is-joined {
-  color: var(--fern-deep);
+  color: var(--fern-ink);
   font-weight: 600;
 }
 
@@ -208,7 +208,7 @@
   height: 10rem;
   border: 3px solid var(--ink);
   border-radius: 22px;
-  background: var(--mist);
+  background: var(--stone-fill);
   overflow: hidden;
 }
 .a2hs__page {
@@ -218,7 +218,7 @@
   top: 18px;
   height: 46px;
   border-radius: var(--r-tag);
-  background: var(--paper);
+  background: var(--surface);
 }
 .a2hs__bar {
   position: absolute;
@@ -228,7 +228,7 @@
   height: 38px;
   display: grid;
   place-items: center;
-  background: var(--paper);
+  background: var(--surface);
   border-top: 1.5px solid var(--line);
   color: var(--plum);
 }
@@ -242,7 +242,7 @@
   flex: 1;
   border: 1.5px solid var(--line-strong);
   border-radius: var(--r-field);
-  background: #fff;
+  background: var(--field);
   overflow: hidden;
 }
 .a2hs__row {
@@ -276,12 +276,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
-  padding: calc(env(safe-area-inset-top) + var(--sp-2)) var(--sp-3) var(--sp-2) var(--sp-5);
-}
-.today-brand {
-  font-family: var(--font-display);
-  font-size: var(--step-1);
-  color: var(--plum-deep);
+  padding: calc(env(safe-area-inset-top) + var(--sp-3)) var(--sp-5) var(--sp-2);
 }
 .today-head__right {
   display: flex;
@@ -300,11 +295,6 @@
   min-height: 100%;
   display: flex;
   flex-direction: column;
-}
-.dock {
-  padding: var(--sp-3) var(--sp-4) calc(env(safe-area-inset-bottom) + var(--sp-3));
-  border-top: 1px solid var(--line);
-  background: var(--paper);
 }
 .keyboard-open .dock {
   padding-bottom: var(--sp-3);
@@ -328,41 +318,6 @@
   margin-left: -4px;
 }
 
-.options {
-  list-style: none;
-  width: 100%;
-  margin: var(--sp-2) 0 0;
-  padding: 0;
-  border-top: 1px solid var(--line);
-}
-.options li {
-  border-bottom: 1px solid var(--line);
-}
-.option {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  padding: var(--sp-5) var(--sp-2) var(--sp-5) 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  text-align: left;
-  transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
-}
-.option:active {
-  background: var(--plum-wash);
-}
-.option__category {
-  font-size: var(--step--1);
-  font-weight: 700;
-  color: var(--plum-deep);
-}
-.option__text {
-  font-family: var(--font-display);
-  font-size: var(--step-1);
-  line-height: 1.3;
-}
 .options.is-picking .option:not(.is-picked) {
   opacity: 0.35;
 }
@@ -371,27 +326,6 @@
   transform: translateY(8px);
 }
 
-.qhead {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-}
-.qhead__text {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--step-3);
-  line-height: 1.18;
-  text-wrap: balance;
-}
-.qhead__meta {
-  font-size: var(--step--1);
-  font-weight: 700;
-  color: var(--plum-deep);
-}
-.qhead__meta--soft {
-  font-weight: 400;
-  color: var(--ink-soft);
-}
 
 .hint {
   display: flex;
@@ -424,7 +358,7 @@
   background: var(--line);
 }
 
-/* ---- Settings sheet content --------------------------------------------------------------- */
+/* ---- Settings content --------------------------------------------------------------- */
 .settings {
   display: flex;
   flex-direction: column;
@@ -461,7 +395,7 @@
   font-family: var(--font-display);
   font-size: var(--step-2);
   letter-spacing: 0.12em;
-  color: var(--plum-deep);
+  color: var(--plum-ink);
 }
 
 /* ---- Splash and waking screens -------------------------------------------------------------- */
@@ -469,7 +403,7 @@
   position: absolute;
   inset: 0;
   z-index: 30;
-  background: var(--paper);
+  background: var(--surface);
   animation: fade var(--dur-3) var(--ease-out) both;
 }
 .wake {
@@ -522,28 +456,334 @@
   overflow-wrap: anywhere;
 }
 
-/* ---- Tab bar: hidden until a second tab exists (see router.js registerTab) ------------------------ */
+
+/* A user-supplied mascot image (see MASCOT_IMAGES in config.js) */
+.pip--img {
+  object-fit: contain;
+}
+
+/* ======================================================================================
+   THE SCRAPBOOK PIECES (v2.2). Each one is used in a few specific places, not everywhere:
+     .page          parchment laid on the desk (tokens.css flips the colours inside it)
+     .page--arch    the gothic window top: only the question and the empty-state frame
+     .page--taped   a strip of washi tape: only the question and a few history entries
+   ====================================================================================== */
+.page {
+  position: relative;
+}
+.page--arch {
+  border-radius: var(--arch);
+}
+/* A second, thinner rule inside the page, like a printed border. */
+.page--framed::after {
+  content: '';
+  position: absolute;
+  inset: 0.5rem;
+  border: 1px solid var(--page-line);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.page--arch.page--framed::after {
+  border-radius: 50% 50% 2px 2px / 2.9rem 2.9rem 2px 2px;
+}
+.page--taped::before {
+  content: '';
+  position: absolute;
+  top: -0.6rem;
+  left: 50%;
+  width: 5.5rem;
+  height: 1.5rem;
+  margin-left: -2.75rem;
+  background: var(--tape);
+  opacity: 0.92;
+  transform: rotate(-3deg);
+  /* Zig-zag ends, like tape torn off the roll. */
+  clip-path: polygon(0 0, 100% 0, 97% 25%, 100% 50%, 97% 75%, 100% 100%, 0 100%, 3% 75%, 0 50%, 3% 25%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ---- Today: the question page ----------------------------------------------------------- */
+.today-brand {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  color: var(--gold);
+}
+.dock {
+  padding: var(--sp-3) var(--sp-4) var(--sp-3);
+  border-top: 1px solid var(--gold-dim);
+  background: var(--surface-raised);
+}
+.qhead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: var(--sp-4) 0 var(--sp-2);
+  padding: 3.4rem var(--sp-5) var(--sp-5);
+}
+.qhead__text {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-3);
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.qhead__meta {
+  /* the category, written in pencil above the question */
+  font-family: var(--font-hand);
+  font-size: var(--hand-0);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--plum-ink);
+}
+.qhead__meta--soft {
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+/* ---- Choosing: three paper slips ------------------------------------------------------------ */
+.options {
+  list-style: none;
+  width: 100%;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+.options li:nth-child(odd) {
+  transform: rotate(-0.7deg);
+}
+.options li:nth-child(even) {
+  transform: rotate(0.6deg);
+}
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: var(--sp-5);
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  /* Each slip has a slightly different torn bottom edge. */
+  clip-path: polygon(0 0, 100% 0, 100% 96%, 92% 99%, 78% 96%, 61% 100%, 44% 97%, 27% 100%, 12% 97%, 0 99%);
+  transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+}
+.options li:nth-child(2) .option {
+  clip-path: polygon(0 0, 100% 0, 100% 98%, 88% 100%, 70% 97%, 52% 100%, 33% 96%, 15% 100%, 0 97%);
+}
+.options li:nth-child(3) .option {
+  clip-path: polygon(0 0, 100% 0, 100% 99%, 95% 96%, 80% 100%, 58% 97%, 38% 100%, 20% 96%, 0 100%);
+}
+.option:active {
+  background-color: var(--parchment-deep);
+}
+.option__category {
+  font-family: var(--font-hand);
+  font-size: var(--hand-0);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--plum-ink);
+}
+.option__text {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.3;
+}
+
+/* ---- Tab bar: stone, with a gold rule and a small tab hanging from it ----------------------- */
 .tabbar {
   display: flex;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--gold-dim);
   padding-bottom: env(safe-area-inset-bottom);
-  background: var(--paper);
+  background-color: var(--surface-raised);
+}
+.keyboard-open .tabbar {
+  display: none;
 }
 .tabbar__tab {
+  position: relative;
   flex: 1;
-  display: grid;
-  place-items: center;
-  min-height: var(--tap);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 58px;
   color: var(--ink-soft);
   font-size: var(--step--1);
   font-weight: 600;
   text-decoration: none;
 }
 .tabbar__tab.is-current {
-  color: var(--plum-deep);
+  color: var(--gold);
+}
+.tabbar__tab.is-current::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 2.5rem;
+  height: 4px;
+  margin-left: -1.25rem;
+  background: var(--gold);
+  border-radius: 0 0 var(--r-pill) var(--r-pill);
+}
+.tabbar__tab:active {
+  background: var(--plum-wash);
 }
 
-/* A user-supplied mascot image (see MASCOT_IMAGES in config.js) */
-.pip--img {
-  object-fit: contain;
+/* ---- Pages that are not Today: Messages and Settings -------------------------------------------- */
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.screen-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: calc(env(safe-area-inset-top) + var(--sp-4)) var(--sp-5) var(--sp-3);
+}
+.screen-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-4);
+  line-height: 1.1;
+  color: var(--gold);
+}
+.screen-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-3) var(--sp-5) var(--sp-6);
+}
+
+/* ---- Messages (history) -------------------------------------------------------------------------- */
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: var(--sp-2) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  border-radius: var(--r-tag);
+}
+.entries li:nth-child(odd) .entry {
+  transform: rotate(-0.4deg);
+}
+.entries li:nth-child(even) .entry {
+  transform: rotate(0.35deg);
+}
+.entries li:nth-child(3n + 1) .entry {
+  margin-top: var(--sp-2);
+}
+.entry__date {
+  font-family: var(--font-hand);
+  font-size: var(--hand-0);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--plum-ink);
+}
+.entry__question {
+  font-weight: 400;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.28;
+}
+.quotes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-top: var(--sp-1);
+}
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: var(--sp-3);
+  border-left: 3px solid var(--plum);
+}
+.quote--theirs {
+  border-left-color: var(--fern);
+}
+.quote__who {
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--plum-ink);
+}
+.quote--theirs .quote__who {
+  color: var(--fern-ink);
+}
+.quote__body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.entry__note {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+.entry__toggle {
+  align-self: flex-start;
+}
+.entry__chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-top: var(--sp-2);
+}
+.entry__chat .bubble {
+  max-width: 88%;
+}
+.more {
+  display: flex;
+  justify-content: center;
+  padding: var(--sp-5) 0 var(--sp-2);
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: var(--sp-6) 0;
+}
+
+/* ---- Settings page --------------------------------------------------------------------------------- */
+.settings--page {
+  gap: 0;
+}
+.settings--page .settings__block {
+  padding: var(--sp-5) 0;
+  border-bottom: 1px solid var(--line);
+}
+.settings--page .settings__block:last-child {
+  border-bottom: 0;
+}
+.settings--page .label {
+  font-family: var(--font-hand);
+  font-size: var(--hand-0);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--gold);
+}
+/* The couple code sits on its own little ticket of parchment. */
+.ticket {
+  align-self: flex-start;
+  margin-top: var(--sp-3);
+  min-width: 14rem;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-tag);
+}
+.settings__code-row {
+  gap: var(--sp-4);
+  justify-content: flex-start;
 }

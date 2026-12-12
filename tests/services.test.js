@@ -18,7 +18,8 @@ import {
 import { ensureToday, chooseQuestion, setDayCreatedHook } from '../server/services/daily.js';
 import { insertMessage, editMessage, getMessagesForDaily } from '../server/services/messages.js';
 import { loadSnapshot } from '../server/services/state.js';
-import { buildStateView } from '../server/views.js';
+import { buildStateView, buildHistoryView } from '../server/views.js';
+import { loadHistory } from '../server/services/history.js';
 
 const NOON = new Date('2026-11-19T17:00:00Z'); // noon in New York, 9am in Los Angeles
 const NEXT_DAY = new Date('2026-11-20T17:00:00Z');
@@ -278,4 +279,69 @@ test('anniversary: the creator\'s date is kept even if the joiner sends a differ
   await joinCouple({ code: a.code, name: 'Lynn', timezone: 'America/Los_Angeles', pin: '5678', anniversaryDate: '2020-01-01' });
   assert.equal(getCoupleWithMembers(a.coupleId).couple.anniversary_date, '2023-05-06');
   assert.equal(setAnniversaryIfEmpty(a.coupleId, '2021-01-01'), false);
+});
+
+/** Plays one full day: Ayden picks, then each person in `answerers` answers. Returns the day. */
+function playDay(coupleId, a, l, now, { answerers = ['a', 'l'] } = {}) {
+  const { daily } = ensureToday(coupleId, now);
+  chooseQuestion({ coupleId, userId: a.userId, dailyId: daily.id, questionId: daily.option_ids[0], now });
+  if (answerers.includes('a')) insertMessage({ id: crypto.randomUUID(), dailyId: daily.id, userId: a.userId, kind: 'answer', body: `A answer ${daily.day_key}`, now });
+  if (answerers.includes('l')) insertMessage({ id: crypto.randomUUID(), dailyId: daily.id, userId: l.userId, kind: 'answer', body: `L answer ${daily.day_key}`, now });
+  return daily;
+}
+
+test('history: past days only, newest first, never today, paged with a cursor', async () => {
+  const { a, l, coupleId } = await makeCouple();
+  const days = [];
+  for (let i = 0; i < 5; i += 1) days.push(playDay(coupleId, a, l, new Date(Date.UTC(2026, 10, 10 + i, 17))));
+  const today = new Date(Date.UTC(2026, 10, 15, 17));
+  ensureToday(coupleId, today); // today exists but nothing is picked yet
+
+  const page1 = buildHistoryView({ ...loadHistory(coupleId, { now: today, limit: 3 }), viewerId: a.userId });
+  assert.equal(page1.days.length, 3);
+  assert.equal(page1.hasMore, true);
+  assert.deepEqual(page1.days.map((d) => d.dayKey), ['2026-11-14', '2026-11-13', '2026-11-12']);
+  assert.equal(page1.next, '2026-11-12');
+  assert.ok(!('options' in page1.days[0]));
+
+  const page2 = buildHistoryView({ ...loadHistory(coupleId, { now: today, before: page1.next, limit: 3 }), viewerId: a.userId });
+  assert.deepEqual(page2.days.map((d) => d.dayKey), ['2026-11-11', '2026-11-10']);
+  assert.equal(page2.hasMore, false);
+});
+
+test('history: a day with no chosen question is left out', async () => {
+  const { a, l, coupleId } = await makeCouple();
+  ensureToday(coupleId, new Date('2026-11-10T17:00:00Z')); // nobody picked
+  playDay(coupleId, a, l, new Date('2026-11-11T17:00:00Z'));
+  const view = buildHistoryView({ ...loadHistory(coupleId, { now: new Date('2026-11-12T17:00:00Z') }), viewerId: a.userId });
+  assert.deepEqual(view.days.map((d) => d.dayKey), ['2026-11-11']);
+});
+
+test('HIDDEN ANSWERS stay hidden in history: no answer from you means nothing from your partner, forever', async () => {
+  const { a, l, coupleId } = await makeCouple();
+  playDay(coupleId, a, l, new Date('2026-11-10T17:00:00Z'), { answerers: ['l'] }); // only Lynn answered
+  playDay(coupleId, a, l, new Date('2026-11-11T17:00:00Z')); // both answered
+  const later = new Date('2026-11-13T17:00:00Z');
+  const forAyden = buildHistoryView({ ...loadHistory(coupleId, { now: later }), viewerId: a.userId });
+  const forLynn = buildHistoryView({ ...loadHistory(coupleId, { now: later }), viewerId: l.userId });
+
+  const oldAyden = forAyden.days.find((d) => d.dayKey === '2026-11-10');
+  assert.equal(oldAyden.iHaveAnswered, false);
+  assert.equal(oldAyden.partnerHasAnswered, true);
+  assert.equal(oldAyden.messages.length, 0);
+  assert.ok(!JSON.stringify(forAyden).includes('L answer 2026-11-10'));
+
+  const oldLynn = forLynn.days.find((d) => d.dayKey === '2026-11-10');
+  assert.equal(oldLynn.messages.length, 1); // Lynn sees her own
+  const both = forAyden.days.find((d) => d.dayKey === '2026-11-11');
+  assert.equal(both.revealed, true);
+  assert.equal(both.messages.length, 2);
+});
+
+test('history: before the second person joins there is nothing to show', async () => {
+  freshDatabase();
+  const a = await createCouple({ name: 'Ayden', timezone: 'America/New_York', pin: '1234' });
+  const history = loadHistory(a.coupleId);
+  assert.deepEqual(history.days, []);
+  assert.equal(history.hasMore, false);
 });

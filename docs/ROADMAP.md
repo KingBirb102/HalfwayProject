@@ -13,9 +13,7 @@ Search the code for `EXTENSION POINT (phase N)` to find each hook.
   The picker already accepts weights; today the hook returns 1.
 - **Bump.** A new message type `bump` (add a handler file and a row in the router map);
   broadcast to the partner only.
-- **History.** A new tab (`registerTab` in `public/js/router.js` and `main.js`; the tab bar
-  CSS is ready). A handler `list_history` returning past `daily_questions` with messages,
-  passed through `views.js` so hidden-answer rules still hold.
+- **History (basic version done in 2.2.0).** The Messages tab lists past days. Still to do: search, filter by category, favourites.
 - **Reroll.** A handler that replaces `option_ids` while `chosen_question_id IS NULL`, with
   a per-day limit stored on `daily_questions`.
 

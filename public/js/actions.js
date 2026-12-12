@@ -34,6 +34,15 @@ export async function setAnniversary(date) {
   await socket.request('set_anniversary', { date });
 }
 
+/**
+ * Asks for one page of past days (the Messages tab). `before` is a day key like
+ * "2026-11-19": only days earlier than it come back. Resolves with { days, hasMore, next }.
+ */
+export async function loadHistory(before = null) {
+  const reply = await socket.request('list_history', before ? { before } : {});
+  return reply.payload;
+}
+
 export function signOutLocally() {
   socket.clearToken();
   store.setState({ auth: 'signed_out', server: null, pending: [] });

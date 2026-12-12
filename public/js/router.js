@@ -2,16 +2,17 @@
  * public/js/router.js
  * Purpose:  A tiny client-side router using the URL hash (#/ and #/welcome). Hash routes
  *           need no server setup and survive refreshes on a static host.
- *           Also owns the (future) tab bar: it stays hidden until there are 2+ tabs.
+ *           Also owns the bottom tab bar. It shows only while you are on a tab's page,
+ *           so onboarding (/welcome) never has it.
  * Used by:  main.js
  * Depends:  dom.js
  *
  * EXTENSION POINT (phase 2+): register more routes with defineRoute(), and more tabs
- * with registerTab() (e.g. Questions, History, Days). With only Today registered the tab
- * bar is not shown, so there are no dead tabs.
+ * with registerTab({ path, label, icon }) (e.g. Questions, Days).
  */
 
 import { h } from './lib/dom.js';
+import { icon } from './lib/icons.js';
 
 const routes = new Map(); // path -> () => element (may have .destroy())
 const tabs = []; // { path, label, icon }
@@ -25,7 +26,7 @@ export function defineRoute(path, factory) {
   routes.set(path, factory);
 }
 
-/** Adds a tab. The tab bar only appears once two or more exist. */
+/** Adds a tab: { path, label, icon }. Tabs appear in the order they are added. */
 export function registerTab(tab) {
   tabs.push(tab);
   renderTabs();
@@ -73,11 +74,19 @@ export function resolve() {
 function renderTabs() {
   if (!tabbar) return;
   tabbar.replaceChildren();
-  tabbar.hidden = tabs.length < 2;
-  if (tabs.length < 2) return;
+  // Only show the bar on a tab's own page (never on onboarding).
+  const onTab = tabs.some((tab) => tab.path === currentPath);
+  tabbar.hidden = !onTab;
+  if (!onTab) return;
   for (const tab of tabs) {
+    const current = currentPath === tab.path;
     tabbar.append(
-      h('a', { class: `tabbar__tab ${currentPath === tab.path ? 'is-current' : ''}`, href: `#${tab.path}`, 'aria-current': currentPath === tab.path ? 'page' : null }, tab.label),
+      h(
+        'a',
+        { class: `tabbar__tab ${current ? 'is-current' : ''}`, href: `#${tab.path}`, 'aria-current': current ? 'page' : null },
+        tab.icon ? icon(tab.icon, { size: 24 }) : null,
+        h('span', {}, tab.label),
+      ),
     );
   }
 }

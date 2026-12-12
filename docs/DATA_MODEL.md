@@ -1,5 +1,5 @@
 # Data model
-a
+
 The database is **SQLite stored inside the Hub** (a Cloudflare Durable Object). Tables are
 created by numbered migrations in `server/migrations/` (written as small JavaScript files
 holding SQL). `server/migrate.js` runs any it hasn't run yet each time the Hub starts and

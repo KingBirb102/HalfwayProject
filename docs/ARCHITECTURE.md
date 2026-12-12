@@ -86,7 +86,9 @@ the app after midnight always gets the new day.
 `main.js` builds the shell and picks a screen from the store. `state.js` is the single
 source of truth. `socket.js` owns the connection (backoff, heartbeat, re-auth). Screens
 live in `screens/`, reusable pieces in `components/`, helpers in `lib/`. The router is a
-tiny hash router with a registered place for a future tab bar.
+tiny hash router that also owns the bottom tab bar: Today (`/`), Messages (`/history`) and
+Settings (`/settings`). The tab bar hides itself on `/welcome`. Past days come from the
+`list_history` message (`server/services/history.js`, answered through `views.js`).
 
 ## Tests
 

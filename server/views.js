@@ -115,6 +115,27 @@ export function buildTodayView({ today, members, viewerId }) {
 }
 
 /**
+ * One page of past days for the Messages tab, as one viewer should see it.
+ * Each day goes through buildTodayView, so the hidden-answer rule is applied exactly
+ * the same way as for today: no answer from you, nothing from your partner.
+ * @param {{members: object[], days: object[], hasMore: boolean, viewerId: string, before?: string|null}} args
+ */
+export function buildHistoryView({ members, days, hasMore, viewerId, before = null }) {
+  const views = days.map(({ daily, chosenQuestion, messages }) => {
+    const view = buildTodayView({ today: { daily, options: [], chosenQuestion, messages }, members, viewerId });
+    const { options, ...day } = view; // options are only for choosing, not for the past
+    return day;
+  });
+  return {
+    before,
+    days: views,
+    hasMore,
+    // The cursor for the next page: the oldest day returned.
+    next: views.length > 0 ? views[views.length - 1].dayKey : null,
+  };
+}
+
+/**
  * The full snapshot for one viewer (sent as `state`, and inside `auth_ok`).
  * @param {object} args
  * @param {{code:string, anniversary_date:string|null}} args.couple

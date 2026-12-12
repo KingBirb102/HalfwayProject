@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.2.0: New look, tab bar, Messages page
+
+- **Look:** a dark scrapbook theme (see `docs/DESIGN_SYSTEM.md`). Dark plum desk, aged-parchment
+  pages, gold accents, a wax seal on the sealed envelope, washi tape, torn paper slips, an arched
+  question page. Fonts: IM Fell English, Caveat (pencil notes) and Hanken Grotesk. Pip is restyled
+  as a paper sticker. The theme is swapped by editing the palette in `public/css/tokens.css`.
+- **Tab bar:** Today, Messages, Settings. Settings is now a page, not a bottom sheet.
+- **Messages page:** every past day, newest first, with both answers (when you are allowed to
+  see them) and the chat tucked behind "Read more messages". New message `list_history`.
+  The hidden-answer rule holds for old days: if you skipped a day, your partner's words from
+  it stay sealed.
+- Tests: 5 new unit tests (paging, the rule on old days, empty cases) and 1 end-to-end test.
+  The browser test now also covers the tabs, the Messages page, and that a live update does
+  not bounce you off a tab.
+- Deploy note: no database change. Just push the files.
+
 ## 2.1.0: Anniversary question simplified
 
 - Only the person who creates the couple is asked for the anniversary during setup.

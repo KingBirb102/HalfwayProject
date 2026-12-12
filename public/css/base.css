@@ -20,7 +20,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   height: 100%;
-  background: var(--paper);
+  background: var(--surface);
   /* No rubber-band bounce on the whole page; scrollable areas opt back in below. */
   overscroll-behavior: none;
 }
@@ -33,7 +33,7 @@ body {
   font-size: var(--step-0); /* 16px: also stops iOS zooming into inputs */
   line-height: 1.5;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--surface);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
@@ -55,7 +55,17 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--paper);
+  background-color: var(--surface);
+}
+/* A faint grain over the whole app, like a worn desk. It is one overlay (not a background
+   on each piece) so bars and docks never show a visible edge. It ignores taps. */
+#app::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  background-image: var(--grain-desk);
+  pointer-events: none;
 }
 
 .outlet {
@@ -85,8 +95,7 @@ p {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--step-5);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  line-height: 1.08;
   text-wrap: balance;
 }
 
@@ -96,6 +105,16 @@ p {
   font-size: var(--step-3);
   line-height: 1.15;
   text-wrap: balance;
+}
+
+/* Pencil notes: categories, dates, "picked by". Handwriting is for annotations only,
+   never for anything you have to read carefully (answers, buttons, errors). */
+.hand {
+  font-family: var(--font-hand);
+  font-size: var(--hand-0);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--accent);
 }
 
 .lede {
@@ -144,12 +163,18 @@ textarea {
 /* ---- Focus: a visible ring that works on any background ------------------------
    The ring is ink with a paper gap, so it shows up on plum buttons and paper alike. */
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--plum-wash);
+  background: var(--plum);
+  color: var(--on-plum);
+}
+
+/* On a parchment page the ring is dark, so it never disappears into the paper. */
+.page :focus-visible {
+  outline-color: var(--page-ink);
 }
 
 .noscript {
