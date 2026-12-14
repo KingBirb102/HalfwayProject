@@ -64,6 +64,7 @@ function setOverlay(kind) {
   overlayKind = kind;
   overlayEl = null;
   overlay.hidden = !kind;
+  app.classList.toggle('has-overlay', Boolean(kind)); // startup.css hides the screen underneath
   if (!kind) return;
   overlayEl = kind === 'wake' ? createWakeScreen() : createSplash();
   overlay.append(overlayEl);
@@ -73,6 +74,11 @@ function setOverlay(kind) {
 let lastNotice = null;
 
 function onState(state) {
+  // 0. The look. The startup screens (signed out, the first steps, splash, waking) get their own
+  //    palette and fonts (see css/startup.css). The main tabs keep the main look.
+  const unfinishedSignUp = readJson(STORAGE_KEYS.ONBOARDING, null)?.accountCreated === true;
+  app.classList.toggle('is-startup', state.auth !== 'signed_in' || state.onboardingActive === true || unfinishedSignUp);
+
   // 1. Overlays. The waking screen wins; the splash only shows before we know anything.
   if (state.connection === 'waking' && !state.server) setOverlay('wake');
   else if (state.auth === 'unknown') setOverlay('splash');

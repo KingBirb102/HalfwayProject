@@ -12,6 +12,7 @@ import { APP_NAME } from './config.js';
 
 export const copy = {
   appName: APP_NAME,
+  logo: 'HalfWay', // the wordmark on the startup screens (set in Architects Daughter)
   partnerFallback: 'your person',
 
   welcome: {

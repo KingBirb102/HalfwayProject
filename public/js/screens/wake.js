@@ -19,7 +19,8 @@ export function createSplash() {
   return h(
     'div',
     { class: 'wake wake--splash', role: 'status' },
-    h('div', { class: 'wake__pip' }, renderMascot('happy', { size: 96 })),
+    h('div', { class: 'wake__pip' }, renderMascot('happy', { size: 200 })),
+    h('p', { class: 'wake__logo' }, copy.logo),
     h('p', { class: 'wake__line' }, copy.splash),
   );
 }
@@ -30,7 +31,7 @@ export function createWakeScreen() {
   const line = h('p', { class: 'wake__line', 'aria-live': 'polite' }, copy.wake.lines[0]);
   const tries = h('p', { class: 'wake__tries' }, copy.wake.tries(1));
   const hint = h('p', { class: 'wake__hint', hidden: true });
-  const pip = h('div', { class: 'wake__pip' }, renderMascot('sleepy', { size: 120 }), zs);
+  const pip = h('div', { class: 'wake__pip' }, renderMascot('sleepy', { size: 220 }), zs);
   const el = h('div', { class: 'wake', role: 'status' }, pip, title, line, tries, hint);
 
   let lineIndex = 0;
@@ -59,7 +60,7 @@ export function createWakeScreen() {
       line.textContent = copy.error.startup;
       hint.hidden = false;
       hint.textContent = `${copy.error.startupHint} (${state.startupError})`;
-      pip.replaceChildren(renderMascot('shy', { size: 120 }));
+      pip.replaceChildren(renderMascot('sorry', { size: 220 }));
       clearInterval(rotate);
     }
   });

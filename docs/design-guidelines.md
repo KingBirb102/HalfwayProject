@@ -55,9 +55,11 @@ Rules:
 ## The companion
 
 - One recurring companion appears on screens, with one expression per screen.
-- The current companion is a **temporary stand-in**, an original, Takodachi-inspired octopus (`public/js/lib/mascot.js`). It is named Pip in the app for now.
-- The doc asks for an original character, not a copy of Takodachi. Real artwork goes in through `MASCOT_IMAGES` (`config.js`) once it is cleared to use. No other code changes are needed.
-- Expressions: happy, sleepy, waiting, curious, celebrating, shy.
+- Pip is the app's companion, drawn from the supplied artwork (`Pip.svg`). The body, halo and cheek ticks are unchanged. Only the faces are new.
+- Ten faces: neutral (calm), happy, happier, sleepy, sad, excited, blushing, thinking, celebrating, sorry. The full set, with what each one is for and the SVG code, is in `docs/PIP_CHARACTER_SHEET.html`.
+- The art is data in `public/js/lib/pip.js`. Change it there, then run `node tools/build-pip.mjs` to refresh the SVG files in `public/assets/pip/` and the character sheet.
+- Pip's colours are fixed hex values (not theme tokens), so he looks the same on every screen.
+- Real artwork for one face can still be swapped in through `MASCOT_IMAGES` (`config.js`).
 
 ## Motion
 

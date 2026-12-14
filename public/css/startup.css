@@ -1,94 +1,188 @@
 /*
   public/css/startup.css
-  Purpose: The startup look (sign-up, log in, the first steps). A calmer, more intimate
-           version of the desk: deep purple, dark green, soft cream text, generous space.
+  Purpose: The startup look: sign-up, log in, the first steps, the splash and the waking screen.
+           Every step is laid out the same way, a picture, then the words, then the buttons, but
+           each step has its own composition (its `scr--<variant>` class below), so no two steps
+           look the same. White text, Fraunces throughout, the logo in Architects Daughter.
   Used by: index.html (after screens.css, before motion.css).
-  Scope:   EVERY rule here sits under `.ob` (the onboarding root, <main class="ob">), so the rest of
-           the app keeps its look. To bring this style to the main app later, move the
-           palette block into :root in tokens.css, then delete the `.ob` scoping.
-  See:     docs/design-guidelines.md for the reasoning and the contrast checks.
+  Scope:   Every rule sits under `#app.is-startup` (or `.ob`, which only exists on the startup
+           screens). main.js adds `is-startup` while the startup screens show, and removes it on
+           the main tabs, so the main app keeps its own look.
+  Palette: #2C2B3B background, #7E6E89 Pip, #74647F buttons, #F2B177 blush, #FFFFFF text.
+  See:     docs/DESIGN_SYSTEM.md, "Startup look".
 */
 
-/* The page behind the onboarding (so the bottom and the edges match the palette). */
-body:has(.ob) {
-  background: #17131b;
+/* ---- The page behind the startup ----------------------------------------------------------- */
+html:has(#app.is-startup),
+body:has(#app.is-startup) {
+  background: #2c2b3b;
 }
 
-/* ---- Palette and semantic tokens for the startup -----------------------------------------
-   These override the shared tokens for everything inside .ob. Shared components (buttons,
-   inputs, choices, the code boxes) read these names, so they pick up the new look for free. */
-.ob {
-  background: var(--surface);
+/* ---- Palette and semantic tokens (override the shared names inside the startup) ------------- */
+#app.is-startup {
+  --surface: #2c2b3b;
+  --surface-raised: #37364b;
+  --surface-elevated: #3d3c53;
+  --field: #37364b;
+
+  --ink: #ffffff;
+  --ink-soft: rgba(255, 255, 255, 0.8);
+  --ink-muted: rgba(255, 255, 255, 0.56);
+
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.42);
+  --accent: #ffffff;
+
+  --plum: #74647f;
+  --plum-deep: #5f5169;
+  --plum-ink: #ffffff;
+  --on-plum: #ffffff;
+  --green-accent: #7e6e89;
+  --fern-ink: #f2b177;
+  --ember: #f2b177;
+
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Fraunces', Georgia, 'Times New Roman', serif;
+
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* The page: a flat dusk purple with a faint matte grain (an SVG noise tile, no image file). */
+  background-color: #2c2b3b;
+  background-image: var(--grain);
   color: var(--ink);
 }
 
-/* ---- Type: serif for titles, sans for everything that is read or pressed ---------------- */
+#app.is-startup .overlay,
+#app.is-startup .ob,
+#app.is-startup .ob-actions {
+  background: transparent;
+}
+
+/* While the splash or waking screen covers the app, nothing underneath may show through. */
+#app.is-startup.has-overlay > :not(.overlay) {
+  visibility: hidden;
+}
+
+/* ---- Type --------------------------------------------------------------------------------------- */
 .ob h1 {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2rem, 8vw, 2.5rem);
-  line-height: 1.12;
-  letter-spacing: -0.005em;
+  font-weight: 600;
+  font-size: clamp(2rem, 8.4vw, 2.5rem);
+  line-height: 1.14;
+  letter-spacing: -0.012em;
   color: var(--ink);
   text-wrap: balance;
 }
 .ob h1.display {
-  font-size: clamp(2.6rem, 12vw, 3.4rem);
-  line-height: 1.02;
-  letter-spacing: -0.015em;
+  font-size: clamp(2.2rem, 9.5vw, 2.8rem);
+  line-height: 1.1;
 }
 .ob .lede {
+  font-family: var(--font-display);
   font-size: 1.0625rem;
+  font-weight: 400;
   line-height: 1.55;
   color: var(--ink-soft);
-  max-width: 30ch;
-  margin-top: calc(var(--sp-1) * -1);
+  max-width: 32ch;
+  margin-top: var(--sp-3);
 }
 .ob .label {
-  font-size: 0.8125rem;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
   color: var(--ink-soft);
 }
+.ob .label--centre {
+  display: block;
+  text-align: center;
+}
 .ob .field-error {
-  font-size: 0.875rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
   line-height: 1.4;
+  color: #f2b177;
+}
+.ob .logo {
+  font-family: 'Architects Daughter', 'Bradley Hand', cursive;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--ink);
+  margin: 0;
+}
+.ob .headline {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 8.6vw, 2.4rem);
+  line-height: 1.16;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  text-wrap: balance;
+  max-width: 17ch;
+  margin: 0 auto;
+}
+.ob .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-/* ---- Layout: content high and centred, a quiet gap, actions low and comfortably inset -- */
+/* ---- The common frame: picture, words, buttons (buttons pinned to the bottom) ----------------- */
 .ob-top {
   padding: calc(env(safe-area-inset-top) + var(--sp-3)) var(--sp-5) 0;
 }
 .ob .progress__seg {
   height: 4px;
-  background: var(--surface-elevated);
+  background: rgba(255, 255, 255, 0.16);
+}
+.ob .progress__seg::after {
+  background: #ffffff;
 }
 .ob .ob-step {
-  padding: 0 var(--sp-5) var(--sp-2); /* room for focus rings at the bottom of a step */
+  padding: 0 var(--sp-6);
 }
 .ob .ob-main {
-  gap: var(--sp-5);
-  padding-top: clamp(var(--sp-5), 9vh, var(--sp-7));
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  gap: 0;
+  padding-top: clamp(var(--sp-3), 3vh, var(--sp-5));
 }
 @supports (height: 1svh) {
   .ob .ob-main {
-    padding-top: clamp(var(--sp-5), 9svh, var(--sp-7));
+    padding-top: clamp(var(--sp-3), 3svh, var(--sp-5));
   }
 }
-.ob .ob-actions {
+.ob .scr__hero {
+  display: flex;
+  justify-content: center;
+  margin: var(--sp-4) 0 var(--sp-6);
+}
+.ob .scr__body {
+  margin-top: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.ob .scr__actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
   gap: var(--sp-3);
-  padding: var(--sp-5) 0 calc(env(safe-area-inset-bottom) + var(--sp-5));
-  background: var(--surface);
-}
-.ob .ob-pip {
-  align-self: flex-start;
-  margin-left: -4px;
-}
-.ob .ob-pip--big {
-  margin-top: 0;
-  transform: none;
+  padding: var(--sp-6) 0 calc(env(safe-area-inset-bottom) + var(--sp-6));
+  /* If a step is taller than the phone, the buttons stay on screen and the content scrolls
+     behind them. The bar has the same colour and grain as the page, so it is invisible
+     when nothing is scrolling under it. */
+  position: sticky;
+  bottom: 0;
+  background-color: #2c2b3b;
+  background-image: var(--grain);
 }
 .ob .ob-form {
+  display: flex;
+  flex-direction: column;
   gap: var(--sp-2);
 }
 .ob .ob-form .label {
@@ -98,118 +192,489 @@ body:has(.ob) {
   margin-top: 0;
 }
 
-/* ---- Buttons: roomy, softly rounded, flat (no shadow). Primary is purple; secondary is quiet. */
+/* ---- Pictures (the .scene boxes, see lib/scenes.js) ---------------------------------------------- */
+.scene {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  aspect-ratio: 1 / 1;
+}
+.scene--xl {
+  max-width: 360px;
+}
+.scene--lg {
+  max-width: 320px;
+}
+.scene--md {
+  max-width: 250px;
+}
+.scene--sm {
+  max-width: 120px;
+}
+.scene--hero {
+  max-width: 180px;
+  aspect-ratio: auto;
+}
+.scene:has(> .pip-scene) {
+  aspect-ratio: auto;
+  max-width: 340px;
+}
+.scene__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.scene__pip {
+  position: absolute;
+  line-height: 0;
+}
+.scene__pip--a {
+  left: 2%;
+  top: 6%;
+}
+.scene__pip--b {
+  right: 0;
+  bottom: 2%;
+}
+.scene__pip--d {
+  left: 0;
+  bottom: 2%;
+}
+.scene__pip--c {
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+
+/* The welcome picture is a card: a soft rounded panel with the two Pips in it. */
+.pip-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.92;
+  border-radius: 28px;
+  background: rgba(126, 110, 137, 0.2);
+  overflow: hidden;
+}
+.pip-scene__path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.82);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 8;
+}
+.pip-scene__pip {
+  position: absolute;
+  width: 40%;
+}
+.pip-scene__pip .pip {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pip-scene__pip--top {
+  left: 6%;
+  top: 8%;
+}
+.pip-scene__pip--bottom {
+  right: 6%;
+  bottom: 6%;
+}
+
+/* Smaller pictures on the date, share, clock and choice screens, so the buttons fit on the phone. */
+.ob .scr--date .scene,
+.ob .scr--clock .scene {
+  max-width: 230px;
+}
+.ob .scr--share .scene {
+  max-width: 160px;
+}
+.ob .share__hero {
+  width: 100%;
+}
+.ob .scr--choice .scene {
+  max-width: 210px;
+}
+.ob .scr--choice h1 {
+  text-align: center;
+}
+/* The choice cards sit low, where the buttons would be, so the screen reads picture, words, choices. */
+.ob .scr--choice .scr__body {
+  margin-top: auto;
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--sp-6));
+}
+
+/* Shorter phones (iPhone SE and mini sizes): smaller pictures and a slightly smaller heading. */
+@media (max-height: 780px) {
+  .ob .scene,
+  .ob .scene:has(> .pip-scene) {
+    max-width: 200px;
+  }
+  .ob .scr__hero {
+    margin: var(--sp-3) 0 var(--sp-4);
+  }
+  .ob h1 {
+    font-size: clamp(1.75rem, 7.6vw, 2.2rem);
+  }
+}
+
+/* ---- Log in: centred, a big Pip at the top, centred fields ---------------------------------- */
+.ob .scr--login {
+  text-align: center;
+}
+.ob .scr--login .scr__hero {
+  margin: var(--sp-4) 0 var(--sp-5);
+}
+.ob .scr--login h1,
+.ob .scr--login .lede {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+.ob .scr--login .input {
+  text-align: center;
+}
+.ob .scr--login .ob-form .label {
+  text-align: center;
+}
+
+/* ---- Buttons: pill-shaped and flat. Primary = purple. Outline = a secondary choice. Quiet = a text link. */
 .ob .btn {
-  min-height: 56px;
-  border-radius: 16px;
-  font-size: 1.0625rem;
+  min-height: 60px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
   box-shadow: none;
+  color: #ffffff;
+}
+.ob .btn--outline {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+.ob .btn--outline:active {
+  background: rgba(255, 255, 255, 0.06);
 }
 .ob .btn--quiet {
   min-height: 48px;
-  font-weight: 500;
-  color: var(--ink-soft);
+  font-weight: 400;
+  font-size: 1rem;
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 .ob .btn--quiet:active {
-  background: var(--surface-elevated);
+  background: rgba(255, 255, 255, 0.06);
 }
 .ob .btn[disabled] {
-  background: var(--surface-elevated);
-  color: var(--ink-muted);
+  background: rgba(116, 100, 127, 0.45);
+  color: rgba(255, 255, 255, 0.6);
 }
 
-/* ---- Inputs: taller and rounder than the app's, with a clear focus ring ------------------- */
+/* ---- Inputs --------------------------------------------------------------------------------------- */
 .ob .input {
-  min-height: 56px;
-  border-radius: 14px;
+  min-height: 60px;
+  border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: var(--field);
   color: var(--ink);
+  padding: 0 var(--sp-5);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+.ob .input::placeholder {
+  color: var(--ink-muted);
 }
 .ob .input:focus {
-  border-color: var(--ink);
-  outline: 2px solid var(--accent);
+  border-color: #f2b177;
+  outline: 2px solid #f2b177;
   outline-offset: 2px;
 }
+/* The big centred field (name, date): no box, one underline, large type. */
+.ob .input--centre {
+  text-align: center;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 0;
+  min-height: 68px;
+  font-size: 1.4rem;
+  padding: 0;
+}
+.ob .input--centre:focus {
+  border-color: #f2b177;
+  outline: none;
+  border-bottom: 2px solid #f2b177;
+}
 .ob .seg__box {
-  height: 60px;
-  border-radius: 14px;
+  height: 62px;
+  border-radius: 16px;
   border-color: var(--line-strong);
   background: var(--field);
   color: var(--ink);
+  font-family: var(--font-display);
 }
 .ob .seg__box.is-filled {
   border-color: var(--ink);
 }
 .ob .seg__box.is-active {
-  border-color: var(--accent);
-  outline: 2px solid var(--accent);
+  border-color: #f2b177;
+  outline: 2px solid #f2b177;
   outline-offset: 1px;
 }
 
-/* ---- Choices: hairline rows, no boxes. Pressing one shows a soft lift. ------------------- */
+/* ---- Choices (the "list" composition): big cards, each with its own Pip ----------------------- */
 .ob .choices {
-  border-top: 1px solid var(--line);
-  margin-top: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-top: 0;
+  border-top: 0;
 }
 .ob .choice {
-  padding: var(--sp-5) var(--sp-2) var(--sp-5) 0;
-  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-4);
+  border: 0;
+  border-radius: 26px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  text-align: left;
 }
 .ob .choice:active {
   background: var(--surface-elevated);
 }
+.ob .choice__art {
+  flex: 0 0 76px;
+  line-height: 0;
+}
+.ob .choice__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .ob .choice__title {
-  font-size: var(--step-2);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
   color: var(--ink);
 }
 .ob .choice__line {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
   color: var(--ink-soft);
 }
 .ob .choice .icon {
-  color: var(--fern-ink);
+  color: #f2b177;
+  flex: 0 0 auto;
 }
 
-/* ---- Time zone and the day rule ------------------------------------------------------------ */
+/* ---- Time zone: a clock, the city, then the day rule ---------------------------------------- */
+.ob .scr--clock .scr__hero {
+  margin-top: var(--sp-2);
+}
+.ob .scr--clock h1 {
+  text-align: center;
+}
 .ob .tz-card {
-  border-color: var(--line);
+  border: 0;
+  border-radius: 26px;
+  background: var(--surface-raised);
+  padding: var(--sp-5);
+  text-align: center;
 }
 .ob .tz-card__city {
-  font-size: var(--step-2);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
   color: var(--ink);
 }
+.ob .tz-card__meta {
+  font-family: var(--font-display);
+  color: var(--ink-soft);
+}
 .ob .rule {
-  border-left: 2px solid var(--green-accent);
+  border-left: 2px solid #7e6e89;
   padding-left: var(--sp-4);
 }
 .ob .rule__title {
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 600;
   color: var(--ink);
 }
 
-/* ---- Share: the couple code sits on a quiet raised panel, not a paper slip --------------- */
-.ob .share {
+/* ---- Forms with a small Pip at the top (account, log in): left-aligned, pill fields ----------- */
+.ob .scr--form .scr__hero {
+  justify-content: flex-start;
+  margin-top: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+.ob .scr--form .input {
+  background: rgba(255, 255, 255, 0.07);
+}
+.ob .scr--form h1 {
+  font-size: clamp(2.2rem, 9.6vw, 2.8rem);
+}
+
+/* ---- Ticket picture and the code screens ----------------------------------------------------- */
+.ob .scr--code h1,
+.ob .scr--date h1,
+.ob .scr--share h1,
+.ob .scr--focus h1,
+.ob .scr--celebrate h1,
+.ob .scr--welcome .lede {
+  text-align: center;
+}
+.ob .scr--focus .scr__body,
+.ob .scr--date .scr__body,
+.ob .scr--code .scr__body {
   align-items: stretch;
 }
-.ob .ticket {
-  width: 100%;
-  padding: var(--sp-6) var(--sp-5);
-  border-radius: 20px;
-  border: 1px solid var(--line);
+.ob .scr--focus .lede,
+.ob .scr--date .lede,
+.ob .scr--code .lede,
+.ob .scr--share .lede,
+.ob .scr--celebrate .lede {
+  text-align: center;
+  align-self: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+.ob .scr--focus .scr__body {
+  margin-top: var(--sp-5);
+}
+/* The share ticket: a big dashed card with the code in it. */
+.ob .ticket-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-5);
+  border-radius: 28px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.3);
   background: var(--surface-raised);
   text-align: center;
 }
 .ob .code-display {
-  font-size: var(--step-4);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 9vw, 2.4rem);
+  font-weight: 600;
   letter-spacing: 0.14em;
   color: var(--ink);
 }
 .ob .share__actions {
+  display: flex;
   justify-content: center;
+  gap: var(--sp-3);
+}
+.ob .share__status {
+  text-align: center;
+  font-family: var(--font-display);
+  color: var(--ink-soft);
+}
+.ob .share__status.is-joined {
+  color: #f2b177;
 }
 
-/* ---- Add-to-home-screen steps keep their drawing; only the colours follow the palette. --- */
+/* ---- Welcome: logo at the top-left, the picture, the line in large type, then the buttons -------- */
+.ob .scr--welcome {
+  text-align: center;
+}
+.ob .scr--welcome .logo {
+  align-self: flex-start;
+  text-align: left;
+}
+.ob .scr--welcome .scr__hero {
+  margin: var(--sp-4) 0 var(--sp-6);
+}
+
+/* ---- Add-to-home-screen steps: numbered cards ------------------------------------------------ */
+.ob .a2hs__steps {
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: 0;
+  margin: 0;
+}
 .ob .a2hs__steps li {
+  counter-increment: step;
+  position: relative;
+  padding: var(--sp-4) var(--sp-5) var(--sp-4) 62px;
+  border-radius: 22px;
+  background: var(--surface-raised);
+  font-family: var(--font-display);
+  color: var(--ink);
+}
+.ob .a2hs__steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--plum);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+/* ---- Splash and waking screens ------------------------------------------------------------------- */
+#app.is-startup .wake {
+  align-items: flex-start;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+}
+#app.is-startup .wake--splash {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--sp-5);
+}
+#app.is-startup .wake--splash .wake__pip {
+  margin-left: 0;
+}
+#app.is-startup .wake__zs {
+  color: #f2b177;
+  font-family: var(--font-display);
+}
+#app.is-startup .wake .title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 8vw, 2.3rem);
+  line-height: 1.15;
+  color: var(--ink);
+}
+#app.is-startup .wake__line,
+#app.is-startup .wake__tries,
+#app.is-startup .wake__hint {
+  font-family: var(--font-display);
   color: var(--ink-soft);
+}
+#app.is-startup .wake--splash .wake__line {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+#app.is-startup .wake__logo {
+  font-family: 'Architects Daughter', 'Bradley Hand', cursive;
+  font-size: clamp(2.6rem, 12vw, 3.2rem);
+  line-height: 1;
+  color: var(--ink);
+  margin: 0;
 }

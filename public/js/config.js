@@ -28,15 +28,20 @@ export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 // Level 2 begins at 40, level 3 at 120, level 4 at 300.
 export const DEPTH_LEVELS = [0, 40, 120, 300];
 
-// MASCOT: to use your own artwork, put an image in public/assets/ and set its path here,
-// e.g. happy: '/assets/lynn-happy.png'. Leave null to use the built-in SVG for that face.
+// MASCOT: to use your own artwork for one face, put an image in public/assets/ and set its path
+// here, e.g. happy: '/assets/pip/happy-custom.png'. Leave null to use the built-in SVG (lib/pip.js).
+// Keys are the expressions in lib/pip.js (see docs/PIP_CHARACTER_SHEET.html).
 export const MASCOT_IMAGES = {
+  neutral: null,
   happy: null,
+  happier: null,
   sleepy: null,
-  waiting: null,
-  curious: null,
+  sad: null,
+  excited: null,
+  blushing: null,
+  thinking: null,
   celebrating: null,
-  shy: null,
+  sorry: null,
 };
 
 export const SOCKET = {

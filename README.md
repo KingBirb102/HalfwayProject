@@ -58,6 +58,7 @@ You do not need this to deploy. With Node 22 or newer installed:
 | `public/` | Everything the phone loads: HTML, CSS, plain JavaScript modules, icons, `_headers` |
 | `data/questions.json` | The question bank (see `docs/QUESTION_BANK.md`) |
 | `tests/` | `node --test` tests |
+| `tools/` | `build-pip.mjs`: writes Pip's SVG files and the character sheet from `public/js/lib/pip.js` |
 | `docs/` | Architecture, protocol, data model, design system, roadmap, deploy, debugging |
 
 ## Honest status

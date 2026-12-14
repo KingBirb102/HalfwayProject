@@ -6,7 +6,11 @@
  *           Also holds the separate "log in" screen for an existing account.
  * Used by:  main.js (route "/welcome")
  * Depends:  dom.js, copy.js, config.js, actions.js, state.js, socket.js, segmentedInput.js,
- *           tzPicker.js, toast.js, lib/mascot.js, lib/motion.js, lib/tz.js, lib/storage.js
+ *           tzPicker.js, toast.js, lib/mascot.js, lib/scenes.js, lib/motion.js, lib/tz.js, lib/storage.js
+ *
+ * THE LAYOUT (every step): a picture, then the words, then the buttons. Each step has its own
+ * `variant` (a class on the step, see startup.css), so the pictures, sizes and alignment change
+ * from screen to screen instead of repeating one template.
  *
  * STEP ORDER
  *   sign up, creator: welcome > name > choice > timezone > account > together > share > [a2hs] > finish
@@ -29,7 +33,7 @@ import { h, stagger, copyText } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { copy, errorText } from '../copy.js';
 import { CODE_ALPHABET, LIMITS, STORAGE_KEYS, TIMING } from '../config.js';
-import { renderMascot } from '../lib/mascot.js';
+import { sceneWelcome, sceneThink, sceneClock, sceneHappyPip, sceneTicket, sceneCalendar, sceneEnvelope, sceneConfetti, sceneDuo, miniPip } from '../lib/scenes.js';
 import { burst, prefersReducedMotion } from '../lib/motion.js';
 import { readJson, writeJson, remove } from '../lib/storage.js';
 import { detectTimeZone, cityOf, longName, offsetLabel, localTime } from '../lib/tz.js';
@@ -177,16 +181,28 @@ export function createOnboarding({ onDone }) {
   }
 
   // ---- building blocks -------------------------------------------------
-  function layout({ mascot, title, titleClass = 'title', lede, body = [], actions: actionList = [] }) {
-    const main = h('div', { class: 'ob-main' }, mascot || null, h('h1', { class: titleClass }, title), lede ? h('p', { class: 'lede' }, lede) : null, ...body);
+  /**
+   * One step: a picture (`hero`), then the words (`title`, `lede`), then the body (inputs or
+   * choices), then the buttons pinned to the bottom. `variant` picks the composition (startup.css).
+   * `top` sits above everything (the small logo or a small Pip). Its `h1` is the step heading.
+   */
+  function layout({ variant = 'default', top = null, hero = null, title, titleClass = 'title', lede, body = [], actions: actionList = [] }) {
+    const main = h(
+      'div',
+      { class: `ob-main scr scr--${variant}` },
+      top,
+      hero ? h('div', { class: 'scr__hero' }, hero) : null,
+      title ? h('h1', { class: titleClass }, title) : null,
+      lede ? h('p', { class: 'lede' }, lede) : null,
+      body.length ? h('div', { class: 'scr__body' }, ...body) : null,
+      actionList.length ? h('div', { class: 'scr__actions' }, ...actionList) : null,
+    );
     stagger(main);
-    const actionBar = actionList.length ? h('div', { class: 'ob-actions' }, ...actionList) : null;
-    if (actionBar) actionBar.style.setProperty('--i', String(main.children.length));
-    if (actionBar) actionBar.classList.add('stagger');
-    return h('section', {}, main, actionBar);
+    return h('section', {}, main);
   }
 
   const primary = (label, onClick, extra = {}) => h('button', { class: 'btn btn--wide', type: 'button', onClick, ...extra }, label);
+  const outline = (label, onClick) => h('button', { class: 'btn btn--outline btn--wide', type: 'button', onClick }, label);
   const quiet = (label, onClick) => h('button', { class: 'btn btn--quiet btn--wide', type: 'button', onClick }, label);
   const errorLine = () => h('p', { class: 'field-error', role: 'alert' });
 
@@ -236,24 +252,27 @@ export function createOnboarding({ onDone }) {
 
   // ---- the steps -------------------------------------------------------
   const builders = {
+    // Picture: two Pips and the path between them. Words: the tagline, big. Buttons: sign up, then log in.
     welcome() {
       return {
         el: layout({
-          mascot: h('div', { class: 'ob-pip ob-pip--big' }, renderMascot('happy', { size: 148 })),
-          title: copy.appName,
-          titleClass: 'display',
-          lede: copy.welcome.line,
+          variant: 'welcome',
+          top: h('p', { class: 'logo' }, copy.logo),
+          hero: sceneWelcome(),
+          title: copy.welcome.line,
+          titleClass: 'headline',
           actions: [primary(copy.welcome.start, next), quiet(copy.welcome.login, () => show('login', 'forward'))],
         }),
       };
     },
 
+    // Picture: Pip thinking, with a question bubble. Words centred. One big input, centred.
     name() {
-      const input = h('input', { class: 'input', id: 'ob-name', type: 'text', maxlength: String(LIMITS.NAME_MAX), autocomplete: 'nickname', enterkeyhint: 'next', placeholder: copy.name.label });
+      const input = h('input', { class: 'input input--centre', id: 'ob-name', type: 'text', maxlength: String(LIMITS.NAME_MAX), autocomplete: 'nickname', enterkeyhint: 'next', placeholder: copy.name.label });
       input.value = ob.name;
       const error = errorLine();
       showError(error, ob.nameError);
-      const form = h('form', { class: 'ob-form', novalidate: true }, h('label', { class: 'label', for: 'ob-name' }, copy.name.label), input, error);
+      const form = h('form', { class: 'ob-form', novalidate: true }, h('label', { class: 'label sr-only', for: 'ob-name' }, copy.name.label), input, error);
       const submit = () => {
         const name = input.value.replace(/\s+/g, ' ').trim();
         if (!name) return showError(error, copy.name.errorEmpty);
@@ -268,7 +287,8 @@ export function createOnboarding({ onDone }) {
       });
       return {
         el: layout({
-          mascot: h('div', { class: 'ob-pip' }, renderMascot('curious', { size: 84 })),
+          variant: 'focus',
+          hero: sceneThink(),
           title: copy.name.title,
           lede: copy.name.lede,
           body: [form],
@@ -277,8 +297,9 @@ export function createOnboarding({ onDone }) {
       };
     },
 
+    // Picture: two Pips and a heart. Words: centred. Two big cards low on the screen, each with a small Pip.
     choice() {
-      const option = (title, line, path) => {
+      const option = (title, line, path, expression) => {
         // The "back" arrow, flipped by CSS (.icon--flip) so it points forward.
         const arrow = icon('back', { size: 22 });
         arrow.classList.add('icon--flip');
@@ -293,14 +314,16 @@ export function createOnboarding({ onDone }) {
               next();
             },
           },
+          miniPip(expression, 76),
           h('span', { class: 'choice__text' }, h('span', { class: 'choice__title' }, title), h('span', { class: 'choice__line' }, line)),
           arrow,
         );
       };
-      const list = h('div', { class: 'choices' }, option(copy.choice.createTitle, copy.choice.createLine, 'create'), option(copy.choice.joinTitle, copy.choice.joinLine, 'join'));
-      return { el: layout({ title: copy.choice.title, body: [list] }) };
+      const list = h('div', { class: 'choices' }, option(copy.choice.createTitle, copy.choice.createLine, 'create', 'happy'), option(copy.choice.joinTitle, copy.choice.joinLine, 'join', 'blushing'));
+      return { el: layout({ variant: 'choice', hero: sceneDuo(), title: copy.choice.title, body: [list] }) };
     },
 
+    // Picture: a ticket, Pip blushing. Words centred. Eight big code boxes.
     code() {
       const error = errorLine();
       showError(error, ob.codeError);
@@ -329,15 +352,17 @@ export function createOnboarding({ onDone }) {
       if (ob.codeError) input.setError(true);
       return {
         el: layout({
-          mascot: h('div', { class: 'ob-pip' }, renderMascot('shy', { size: 84 })),
+          variant: 'code',
+          hero: sceneTicket(),
           title: copy.code.title,
           lede: copy.code.lede,
-          body: [h('div', { class: 'ob-form' }, h('span', { class: 'label' }, copy.code.label), input.el, error)],
+          body: [h('div', { class: 'ob-form' }, h('span', { class: 'label label--centre' }, copy.code.label), input.el, error)],
           actions: [button],
         }),
       };
     },
 
+    // Picture: a clock with Pip. Words: the city, big and centred. A rule card below. Two buttons.
     timezone() {
       let picking = false;
       const root = h('section', {});
@@ -357,6 +382,8 @@ export function createOnboarding({ onDone }) {
           );
           const rule = h('div', { class: 'rule' }, h('h2', { class: 'rule__title' }, copy.timezone.ruleTitle), h('p', {}, copy.timezone.ruleBody));
           built = layout({
+            variant: 'clock',
+            hero: sceneClock(),
             title: copy.timezone.title(cityOf(zone)),
             body: [info, rule],
             actions: [
@@ -381,6 +408,7 @@ export function createOnboarding({ onDone }) {
             },
           });
           built = layout({
+            variant: 'list',
             title: copy.timezone.titleFallback,
             body: [picker.el],
             actions: [
@@ -397,6 +425,7 @@ export function createOnboarding({ onDone }) {
       return { el: root, destroy };
     },
 
+    // Picture: a small Pip at the top. Words: left, large. Three underlined-style fields.
     account() {
       const error = errorLine();
       const email = h('input', {
@@ -450,6 +479,8 @@ export function createOnboarding({ onDone }) {
       ob.emailError = '';
       return {
         el: layout({
+          variant: 'form',
+          top: miniPip('neutral', 84),
           title: copy.account.title,
           lede: copy.account.lede,
           body: [
@@ -470,8 +501,9 @@ export function createOnboarding({ onDone }) {
       };
     },
 
+    // Picture: a calendar with Pip excited. Words: centred. One date field.
     together() {
-      const input = h('input', { class: 'input', id: 'ob-date', type: 'date', max: new Date().toISOString().slice(0, 10) });
+      const input = h('input', { class: 'input input--centre', id: 'ob-date', type: 'date', max: new Date().toISOString().slice(0, 10) });
       if (ob.together) input.value = ob.together;
       const error = errorLine();
       showError(error, '');
@@ -510,19 +542,23 @@ export function createOnboarding({ onDone }) {
       buttons.push(go, skip);
       return {
         el: layout({
+          variant: 'date',
+          hero: sceneCalendar(),
           title: copy.together.title,
           lede: ob.path === 'join' ? copy.together.ledeJoiner : copy.together.lede,
-          body: [h('div', { class: 'ob-form' }, h('label', { class: 'label', for: 'ob-date' }, copy.together.label), input, error)],
+          body: [h('div', { class: 'ob-form' }, h('label', { class: 'label label--centre', for: 'ob-date' }, copy.together.label), input, error)],
           actions: [go, skip],
         }),
       };
     },
 
+    // Picture: an envelope with Pip waiting, which becomes confetti and Pip celebrating when the
+    // partner joins. Words: centred. A ticket card with the code. Copy and share buttons.
     share() {
       const snapshot = () => store.getState().server;
       const code = (snapshot() && snapshot().couple.code) || '';
       const status = h('p', { class: 'share__status', role: 'status', 'aria-live': 'polite' });
-      const pipHolder = h('div', { class: 'ob-pip' });
+      const heroSlot = h('div', { class: 'share__hero' }, sceneEnvelope());
       const codeEl = h('p', { class: 'code-display', 'aria-label': code.split('').join(' ') }, code);
       const copyButton = h('button', { class: 'btn btn--small', type: 'button' }, icon('copy', { size: 18 }), copy.share.copy);
       copyButton.addEventListener('click', async () => {
@@ -548,13 +584,12 @@ export function createOnboarding({ onDone }) {
         const partner = snapshot() && snapshot().partner;
         if (partner && !joined) {
           joined = true;
-          pipHolder.replaceChildren(renderMascot('celebrating', { size: 96 }));
+          heroSlot.replaceChildren(sceneConfetti());
           status.textContent = `${copy.share.joined(partner.name)} ${copy.share.joinedLine}`;
           status.classList.add('is-joined');
-          burst(pipHolder);
+          burst(heroSlot);
           timer = setTimeout(() => next(), prefersReducedMotion() ? 800 : TIMING.PARTNER_JOINED_PAUSE_MS);
         } else if (!partner && !joined) {
-          pipHolder.replaceChildren(renderMascot('waiting', { size: 96 }));
           status.textContent = copy.share.waiting;
         }
       }
@@ -563,10 +598,11 @@ export function createOnboarding({ onDone }) {
 
       return {
         el: layout({
-          mascot: pipHolder,
+          variant: 'share',
+          hero: heroSlot,
           title: copy.share.title,
           lede: copy.share.lede,
-          body: [h('div', { class: 'share' }, h('span', { class: 'label' }, copy.share.codeLabel), h('div', { class: 'ticket' }, codeEl), actionsRow, status)],
+          body: [h('div', { class: 'ticket-card' }, h('span', { class: 'label label--centre' }, copy.share.codeLabel), codeEl), actionsRow, status],
           actions: [quiet(copy.share.insideInstead, () => next())],
         }),
         destroy: () => {
@@ -576,6 +612,7 @@ export function createOnboarding({ onDone }) {
       };
     },
 
+    // Picture: a phone with the "Add to Home Screen" sheet. Words: left. Numbered steps.
     a2hs() {
       const phone = h(
         'div',
@@ -586,14 +623,17 @@ export function createOnboarding({ onDone }) {
       const steps = h('ol', { class: 'a2hs__steps' }, h('li', {}, copy.a2hs.step1), h('li', {}, copy.a2hs.step2));
       return {
         el: layout({
+          variant: 'phone',
+          hero: phone,
           title: copy.a2hs.title,
           lede: copy.a2hs.lede,
-          body: [phone, steps],
+          body: [steps],
           actions: [primary(copy.a2hs.done, next), quiet(copy.a2hs.next, next)],
         }),
       };
     },
 
+    // Picture: confetti with Pip celebrating, large. Words: centred and big.
     finish() {
       let timer = null;
       const go = () => {
@@ -603,7 +643,8 @@ export function createOnboarding({ onDone }) {
       timer = setTimeout(go, prefersReducedMotion() ? 1400 : TIMING.FINISH_AUTO_MS);
       return {
         el: layout({
-          mascot: h('div', { class: 'ob-pip ob-pip--big' }, renderMascot('celebrating', { size: 148 })),
+          variant: 'celebrate',
+          hero: sceneConfetti(200),
           title: copy.finish.title(ob.name || store.getState().server?.me?.name || ''),
           titleClass: 'display',
           lede: copy.finish.lede,
@@ -613,6 +654,7 @@ export function createOnboarding({ onDone }) {
       };
     },
 
+    // Picture: a small Pip, happy, at the top. Words: left. Two fields. Log in button.
     login() {
       const error = errorLine();
       const email = h('input', {
@@ -650,7 +692,8 @@ export function createOnboarding({ onDone }) {
       showError(error, '');
       return {
         el: layout({
-          mascot: h('div', { class: 'ob-pip' }, renderMascot('happy', { size: 84 })),
+          variant: 'login',
+          hero: sceneHappyPip(150),
           title: copy.login.title,
           lede: copy.login.lede,
           body: [
