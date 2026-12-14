@@ -132,7 +132,7 @@ export function sceneWelcome() {
 
 /** Name: Pip thinking, with a question bubble. */
 export function sceneThink() {
-  return scene({ size: 'focus', art: speechArt(), pips: [{ expression: 'thinking', place: 'c', px: 150, w: 70 }] });
+  return scene({ size: 'focus', art: speechArt(), pips: [{ expression: 'thinking', place: 'c', px: 150, w: 78 }] });
 }
 
 /** Time zone: a clock, with Pip leaning on it. */
@@ -177,8 +177,8 @@ export function sceneDuo() {
     size: 'md',
     art: [heart],
     pips: [
-      { expression: 'happy', place: 'd', px: 140, w: 52 },
-      { expression: 'blushing', place: 'b', px: 140, w: 52 },
+      { expression: 'happy', place: 'd', px: 140, w: 50 },
+      { expression: 'blushing', place: 'b', px: 140, w: 50 },
     ],
   });
 }

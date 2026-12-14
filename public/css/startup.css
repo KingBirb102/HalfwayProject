@@ -210,7 +210,7 @@ body:has(#app.is-startup) {
   max-width: min(250px, 30svh);
 }
 .scene--focus {
-  max-width: min(330px, 40svh);
+  max-width: min(360px, 44svh);
 }
 .scene--sm {
   max-width: 120px;
@@ -301,22 +301,31 @@ body:has(#app.is-startup) {
 
 /* Smaller pictures on the date, share, clock and choice screens, so the buttons fit on the phone. */
 .ob .scr--date .scene {
-  max-width: min(230px, 27svh);
+  max-width: min(290px, 34svh);
 }
 .ob .scr--clock .scene {
   max-width: min(190px, 23svh);
 }
 .ob .scr--share .scene {
-  max-width: min(160px, 20svh);
+  max-width: min(220px, 26svh);
 }
 .ob .scr--code .scene {
-  max-width: min(270px, 31svh);
+  max-width: min(310px, 36svh);
 }
 .ob .share__hero {
   width: 100%;
 }
 .ob .scr--choice .scene {
-  max-width: min(300px, 34svh);
+  max-width: min(340px, 40svh);
+}
+/* Choice: the picture takes the free height and sits right above its heading. */
+.ob .scr--choice .scr__hero {
+  flex: 1 1 auto;
+  align-items: flex-end;
+  margin-bottom: var(--sp-2);
+}
+.ob .scr--choice h1 {
+  margin-bottom: var(--sp-6);
 }
 .ob .scr--choice h1 {
   text-align: center;
@@ -334,6 +343,64 @@ body:has(#app.is-startup) {
   }
   .ob h1 {
     font-size: clamp(1.75rem, 7.6vw, 2.2rem);
+  }
+}
+
+/* iPhone 14/15 in Safari (about 390 x 664 visible, toolbars showing): the busiest steps tighten up so the
+   buttons stay on screen. Everything is relative, so other phones just get the nearest behaviour. */
+@media (max-height: 720px) {
+  .ob .btn {
+    min-height: 54px;
+  }
+  .ob .input {
+    min-height: 52px;
+  }
+  .ob .scr__actions {
+    padding-top: var(--sp-3);
+    padding-bottom: calc(env(safe-area-inset-bottom) + var(--sp-3));
+  }
+  .ob .ob-form .label {
+    margin-top: var(--sp-2);
+  }
+  .ob .scr--form .scr__hero .pip {
+    width: 56px;
+    height: 56px;
+  }
+  .ob .scr--form .input {
+    min-height: 52px;
+  }
+  .ob .scr--form .ob-form .label {
+    margin-top: var(--sp-2);
+  }
+  .ob .scr--choice .scene {
+    max-width: min(260px, 36svh);
+  }
+  .ob .scr--form h1 {
+    font-size: clamp(1.9rem, 8vw, 2.3rem);
+  }
+  .ob .lede {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .ob .scr--clock .scene {
+    max-width: 104px;
+  }
+  .ob .scr--clock h1 {
+    font-size: 1.7rem;
+  }
+  .ob .tz-card {
+    padding: var(--sp-3) var(--sp-4);
+  }
+  .ob .rule__title,
+  .ob .rule p {
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .ob .scr--share .scene {
+    max-width: 120px;
+  }
+  .ob .ticket-card {
+    padding: var(--sp-3);
   }
 }
 
@@ -575,6 +642,17 @@ body:has(#app.is-startup) {
 }
 .ob .scr--form .input {
   background: rgba(255, 255, 255, 0.07);
+  min-height: 64px;
+}
+.ob .scr--form .scr__hero .pip {
+  width: 104px;
+  height: 104px;
+}
+.ob .scr--form .ob-form .label {
+  margin-top: var(--sp-5);
+}
+.ob .scr--form .ob-form .label:first-child {
+  margin-top: 0;
 }
 .ob .scr--form h1 {
   font-size: clamp(2.2rem, 9.6vw, 2.8rem);
