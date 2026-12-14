@@ -1,6 +1,6 @@
 /**
  * public/js/components/segmentedInput.js
- * Purpose:  The boxed input used for the couple code (8 characters).
+ * Purpose:  The boxed input used for the couple code (4 characters).
  * Used by:  onboarding (the couple code step).
  * Depends:  dom.js
  *

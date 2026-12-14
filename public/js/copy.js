@@ -39,10 +39,10 @@ export const copy = {
 
   code: {
     title: 'Got the code?',
-    lede: 'Eight letters from your person. Pasting works too.',
+    lede: 'Four letters or numbers from your person. Pasting works too.',
     label: 'Couple code',
     next: 'Join them',
-    errorShort: 'That needs 8 letters or numbers.',
+    errorShort: 'That needs 4 letters or numbers.',
   },
 
   timezone: {
@@ -63,7 +63,7 @@ export const copy = {
     title: 'Make your login',
     lede: "You'll use this email and password to sign in on any phone. Pick a password you don't use anywhere else.",
     emailLabel: 'Email',
-    passwordLabel: 'Password (8 or more characters)',
+    passwordLabel: 'Password (4 or more characters)',
     confirmLabel: 'Type the password again',
     mismatch: "Those passwords don't match yet.",
     next: 'Create my account',
@@ -71,7 +71,7 @@ export const copy = {
 
   together: {
     title: 'When did you two get together?',
-    lede: "Totally optional. We'll use it for little anniversary things later.",
+    lede: "Totally optional. We'll use it for little anniversary events later.",
     ledeJoiner: "Your partner skipped this one, so you can add it if you know the date. Totally optional.",
     label: 'Our day',
     next: 'Continue',
@@ -108,7 +108,7 @@ export const copy = {
   },
 
   login: {
-    title: 'Welcome back',
+    title: 'Welcome Back~',
     lede: 'Sign in with the email and password you made. Your old phone will be signed out.',
     next: 'Log me in',
     emailLabel: 'Email',

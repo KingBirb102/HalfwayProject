@@ -144,6 +144,7 @@ export function createOnboarding({ onDone }) {
     ob.step = stepId;
     persist();
     updateChrome();
+    el.dataset.step = stepId; // lets the CSS treat the first screen differently (no top bar)
 
     const builder = builders[stepId];
     const built = builder();
@@ -323,7 +324,7 @@ export function createOnboarding({ onDone }) {
       return { el: layout({ variant: 'choice', hero: sceneDuo(), title: copy.choice.title, body: [list] }) };
     },
 
-    // Picture: a ticket, Pip blushing. Words centred. Eight big code boxes.
+    // Picture: a ticket, Pip blushing. Words centred. Four big code boxes.
     code() {
       const error = errorLine();
       showError(error, ob.codeError);
@@ -654,7 +655,7 @@ export function createOnboarding({ onDone }) {
       };
     },
 
-    // Picture: a small Pip, happy, at the top. Words: left. Two fields. Log in button.
+    // Picture: a big excited Pip at the top. Words: left. Two fields. Log in button.
     login() {
       const error = errorLine();
       const email = h('input', {
@@ -693,7 +694,7 @@ export function createOnboarding({ onDone }) {
       return {
         el: layout({
           variant: 'login',
-          hero: sceneHappyPip(150),
+          hero: sceneHappyPip(190, 'excited'),
           title: copy.login.title,
           lede: copy.login.lede,
           body: [

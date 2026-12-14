@@ -15,7 +15,7 @@ const members = [
   { id: AYDEN, display_name: 'Ayden', timezone: 'America/New_York' },
   { id: LYNN, display_name: 'Lynn', timezone: 'America/Los_Angeles' },
 ];
-const couple = { code: 'ABCD2345', anniversary_date: null };
+const couple = { code: 'ABCD', anniversary_date: null };
 const question = { id: 'con-001', category: 'connection', text: 'A question?' };
 
 let counter = 0;

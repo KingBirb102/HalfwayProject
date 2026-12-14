@@ -40,7 +40,7 @@ function viewFor(coupleId, viewerId, now = NOON) {
 test('migrations are safe to run twice, and the questions load once (and survive the email reset)', () => {
   freshDatabase();
   runMigrations();
-  assert.equal(all('SELECT id FROM schema_migrations').length, 2);
+  assert.equal(all('SELECT id FROM schema_migrations').length, 3);
   assert.equal(get('SELECT count(*) AS n FROM questions').n, 24);
   assert.equal(seedQuestions(), false); // same list: it writes nothing
 });
@@ -64,9 +64,9 @@ test('a bad question file is rejected with a readable message', () => {
 test('pairing: code works once, then the couple is locked; names must differ', async () => {
   freshDatabase();
   const a = await createCouple({ name: 'Ayden', email: 'ayden2@example.com', password: 'pw-ayden-123', timezone: 'America/New_York', password: 'pw-test-123' });
-  assert.match(a.code, /^[A-HJKMNP-Z2-9]{8}$/);
+  assert.match(a.code, /^[A-HJKMNP-Z2-9]{4}$/);
   await assert.rejects(joinCouple({ code: a.code, name: 'ayden', email: 'ayden102@example.com', password: 'pw-test-123', timezone: 'America/Los_Angeles', password: 'pw-test-123' }), { code: 'name_taken' });
-  await assert.rejects(joinCouple({ code: 'ZZZZZZZZ', name: 'Lynn', email: 'lynn103@example.com', password: 'pw-test-123', timezone: 'America/Los_Angeles', password: 'pw-test-123' }), { code: 'code_not_found' });
+  await assert.rejects(joinCouple({ code: 'ZZZZ', name: 'Lynn', email: 'lynn103@example.com', password: 'pw-test-123', timezone: 'America/Los_Angeles', password: 'pw-test-123' }), { code: 'code_not_found' });
   const l = await joinCouple({ code: a.code, name: 'Lynn', email: 'lynn104@example.com', password: 'pw-test-123', timezone: 'America/Los_Angeles', password: 'pw-test-123' });
   assert.equal(l.coupleId, a.coupleId);
   await assert.rejects(joinCouple({ code: a.code, name: 'Third', email: 'third105@example.com', password: 'pw-test-123', timezone: 'Asia/Tokyo', password: 'pw-test-123' }), { code: 'code_locked' });

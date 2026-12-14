@@ -46,7 +46,7 @@ export function cleanEmail(value) {
   return email;
 }
 
-/** Password: 8 to 200 characters. Spaces and symbols are allowed and kept exactly as typed. */
+/** Password: 4 to 200 characters. Spaces and symbols are allowed and kept exactly as typed. */
 export function cleanPassword(value) {
   if (typeof value !== 'string' || value.length < config.PASSWORD_MIN) {
     throw bad(`Passwords need at least ${config.PASSWORD_MIN} characters.`, 'password');

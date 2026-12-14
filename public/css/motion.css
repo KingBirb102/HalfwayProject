@@ -116,7 +116,7 @@
 .pip__face { transform-origin: center; }
 .pip--idle .pip__body { animation: bob 3.4s ease-in-out infinite alternate; }
 .pip--celebrating.pip--idle .pip__body { animation: hop 0.9s ease-in-out infinite; }
-.pip--idle .pip__face--blink { animation: blink 5.6s ease-in-out infinite; }
+.pip--idle .pip__face--blink { animation: blink 11.2s ease-in-out infinite; } /* half as often as before */
 .pip--idle .pip__feet { transform-box: view-box; transform-origin: 60px 96px; animation: wiggle 2.6s ease-in-out infinite; }
 
 /* ---- The waiting loop: the sealed envelope sways gently ------------------------------------------ */

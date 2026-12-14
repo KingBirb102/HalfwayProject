@@ -146,39 +146,40 @@ body:has(#app.is-startup) {
 .ob .ob-main {
   display: flex;
   flex-direction: column;
+  /* As tall as the screen, and TALLER when the content needs it (flex-shrink 0). The screen then
+     scrolls only when it has to, and the buttons are always the last thing in the column. */
+  flex: 1 0 auto;
   min-height: 100%;
   gap: 0;
-  padding-top: clamp(var(--sp-3), 3vh, var(--sp-5));
-}
-@supports (height: 1svh) {
-  .ob .ob-main {
-    padding-top: clamp(var(--sp-3), 3svh, var(--sp-5));
-  }
+  padding-top: var(--sp-2);
 }
 .ob .scr__hero {
   display: flex;
   justify-content: center;
-  margin: var(--sp-4) 0 var(--sp-6);
+  align-items: center;
+  flex: 0 0 auto;
+  margin: var(--sp-3) 0 var(--sp-4);
 }
 .ob .scr__body {
-  margin-top: var(--sp-6);
+  margin-top: var(--sp-4);
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
 }
 .ob .scr__actions {
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  padding: var(--sp-6) 0 calc(env(safe-area-inset-bottom) + var(--sp-6));
-  /* If a step is taller than the phone, the buttons stay on screen and the content scrolls
-     behind them. The bar has the same colour and grain as the page, so it is invisible
-     when nothing is scrolling under it. */
-  position: sticky;
-  bottom: 0;
-  background-color: #2c2b3b;
-  background-image: var(--grain);
+  gap: var(--sp-1);
+  /* No background: the buttons sit straight on the page, so there is no box around them. */
+  padding: var(--sp-5) 0 calc(env(safe-area-inset-bottom) + var(--sp-4));
+}
+/* A step's extra top breathing room is only on the first screen, where there is no top bar. */
+.ob[data-step='welcome'] .ob-top {
+  display: none;
+}
+.ob[data-step='welcome'] .ob-main {
+  padding-top: calc(env(safe-area-inset-top) + var(--sp-5));
 }
 .ob .ob-form {
   display: flex;
@@ -200,13 +201,16 @@ body:has(#app.is-startup) {
   aspect-ratio: 1 / 1;
 }
 .scene--xl {
-  max-width: 360px;
+  max-width: min(360px, 40svh);
 }
 .scene--lg {
-  max-width: 320px;
+  max-width: min(320px, 36svh);
 }
 .scene--md {
-  max-width: 250px;
+  max-width: min(250px, 30svh);
+}
+.scene--focus {
+  max-width: min(330px, 40svh);
 }
 .scene--sm {
   max-width: 120px;
@@ -217,7 +221,8 @@ body:has(#app.is-startup) {
 }
 .scene:has(> .pip-scene) {
   aspect-ratio: auto;
-  max-width: 340px;
+  max-width: 360px;
+  display: flex;
 }
 .scene__art {
   position: absolute;
@@ -247,12 +252,20 @@ body:has(#app.is-startup) {
   bottom: 0;
   transform: translateX(-50%);
 }
+/* A Pip sized as a share of the picture (set in scenes.js with `w`), so he scales with it. */
+.scene__pip--fluid .pip {
+  width: 100%;
+  height: auto;
+  display: block;
+}
 
 /* The welcome picture is a card: a soft rounded panel with the two Pips in it. */
 .pip-scene {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 0.92;
+  flex: 1;
+  aspect-ratio: 1 / 1.05;
+  min-height: 260px;
   border-radius: 28px;
   background: rgba(126, 110, 137, 0.2);
   overflow: hidden;
@@ -270,7 +283,7 @@ body:has(#app.is-startup) {
 }
 .pip-scene__pip {
   position: absolute;
-  width: 40%;
+  width: 58%;
 }
 .pip-scene__pip .pip {
   display: block;
@@ -278,27 +291,32 @@ body:has(#app.is-startup) {
   height: auto;
 }
 .pip-scene__pip--top {
-  left: 6%;
-  top: 8%;
+  left: 3%;
+  top: 5%;
 }
 .pip-scene__pip--bottom {
-  right: 6%;
-  bottom: 6%;
+  right: 3%;
+  bottom: 5%;
 }
 
 /* Smaller pictures on the date, share, clock and choice screens, so the buttons fit on the phone. */
-.ob .scr--date .scene,
+.ob .scr--date .scene {
+  max-width: min(230px, 27svh);
+}
 .ob .scr--clock .scene {
-  max-width: 230px;
+  max-width: min(190px, 23svh);
 }
 .ob .scr--share .scene {
-  max-width: 160px;
+  max-width: min(160px, 20svh);
+}
+.ob .scr--code .scene {
+  max-width: min(270px, 31svh);
 }
 .ob .share__hero {
   width: 100%;
 }
 .ob .scr--choice .scene {
-  max-width: 210px;
+  max-width: min(300px, 34svh);
 }
 .ob .scr--choice h1 {
   text-align: center;
@@ -311,12 +329,8 @@ body:has(#app.is-startup) {
 
 /* Shorter phones (iPhone SE and mini sizes): smaller pictures and a slightly smaller heading. */
 @media (max-height: 780px) {
-  .ob .scene,
-  .ob .scene:has(> .pip-scene) {
-    max-width: 200px;
-  }
   .ob .scr__hero {
-    margin: var(--sp-3) 0 var(--sp-4);
+    margin: var(--sp-2) 0 var(--sp-3);
   }
   .ob h1 {
     font-size: clamp(1.75rem, 7.6vw, 2.2rem);
@@ -328,7 +342,10 @@ body:has(#app.is-startup) {
   text-align: center;
 }
 .ob .scr--login .scr__hero {
-  margin: var(--sp-4) 0 var(--sp-5);
+  margin: var(--sp-2) 0 var(--sp-3);
+}
+.ob .scr--login .scene--hero {
+  max-width: 190px;
 }
 .ob .scr--login h1,
 .ob .scr--login .lede {
@@ -354,6 +371,14 @@ body:has(#app.is-startup) {
   box-shadow: none;
   color: #ffffff;
 }
+/* The main button of a step: bolder text, a light rim and a soft shadow, so it is what the eye
+   lands on (outline and quiet buttons are excluded, they stay calm). */
+.ob .btn:not(.btn--quiet):not(.btn--outline):not(.btn--small) {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: #74647f;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.26), 0 10px 22px -10px rgba(0, 0, 0, 0.55);
+}
 .ob .btn--outline {
   background: transparent;
   border: 1.5px solid rgba(255, 255, 255, 0.55);
@@ -363,7 +388,7 @@ body:has(#app.is-startup) {
   background: rgba(255, 255, 255, 0.06);
 }
 .ob .btn--quiet {
-  min-height: 48px;
+  min-height: 44px;
   font-weight: 400;
   font-size: 1rem;
   color: #ffffff;
@@ -409,13 +434,36 @@ body:has(#app.is-startup) {
   font-size: 1.4rem;
   padding: 0;
 }
+.ob input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: transparent;
+  color: var(--ink);
+  min-width: 0;
+  width: 100%;
+  display: block;
+}
+.ob input[type='date']::-webkit-date-and-time-value {
+  text-align: center;
+  background: transparent;
+}
+.ob input[type='date']::-webkit-datetime-edit,
+.ob input[type='date']::-webkit-datetime-edit-fields-wrapper {
+  background: transparent;
+  color: var(--ink);
+}
+.ob input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.7;
+}
 .ob .input--centre:focus {
   border-color: #f2b177;
   outline: none;
   border-bottom: 2px solid #f2b177;
 }
 .ob .seg__box {
-  height: 62px;
+  height: 76px;
+  font-size: 1.9rem;
   border-radius: 16px;
   border-color: var(--line-strong);
   background: var(--field);
@@ -446,12 +494,12 @@ body:has(#app.is-startup) {
   padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-4);
   border: 0;
   border-radius: 26px;
-  background: var(--surface-raised);
+  background: #74647f;
   color: var(--ink);
   text-align: left;
 }
 .ob .choice:active {
-  background: var(--surface-elevated);
+  background: #6a5a75;
 }
 .ob .choice__art {
   flex: 0 0 76px;
@@ -473,16 +521,20 @@ body:has(#app.is-startup) {
 .ob .choice__line {
   font-family: var(--font-display);
   font-size: 0.95rem;
-  color: var(--ink-soft);
+  color: rgba(255, 255, 255, 0.86);
 }
 .ob .choice .icon {
-  color: #f2b177;
+  color: #ffffff;
   flex: 0 0 auto;
 }
 
 /* ---- Time zone: a clock, the city, then the day rule ---------------------------------------- */
 .ob .scr--clock .scr__hero {
-  margin-top: var(--sp-2);
+  margin-top: var(--sp-1);
+  margin-bottom: var(--sp-2);
+}
+.ob .scr--clock .scr__body {
+  margin-top: var(--sp-4);
 }
 .ob .scr--clock h1 {
   text-align: center;
@@ -552,8 +604,41 @@ body:has(#app.is-startup) {
   margin-left: auto;
   margin-right: auto;
 }
+/* Name: Pip takes the free space at the top, his words sit right under him, and the field,
+   the answer and the button are one group at the bottom. */
+.ob .scr--focus .scr__hero {
+  flex: 1 1 auto;
+  min-height: 150px;
+  margin-bottom: var(--sp-2);
+}
+.ob .scr--focus .lede {
+  margin-top: var(--sp-2);
+}
 .ob .scr--focus .scr__body {
-  margin-top: var(--sp-5);
+  margin-top: var(--sp-3);
+}
+.ob .scr--focus .scr__actions {
+  margin-top: var(--sp-3);
+}
+
+/* Welcome: the picture takes all the free height, the words sit close under it. */
+.ob .scr--welcome .scr__hero {
+  flex: 1 1 auto;
+  align-items: stretch;
+  min-height: 280px;
+  margin: var(--sp-4) 0 var(--sp-4);
+}
+.ob .scr--welcome .scr__hero > .scene {
+  max-width: 400px;
+}
+.ob .scr--welcome .headline {
+  font-size: clamp(1.55rem, 6.6vw, 1.95rem);
+  line-height: 1.2;
+  max-width: 20ch;
+}
+.ob .scr--welcome .scr__actions {
+  padding-top: var(--sp-5);
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--sp-4));
 }
 /* The share ticket: a big dashed card with the code in it. */
 .ob .ticket-card {
@@ -594,9 +679,6 @@ body:has(#app.is-startup) {
 .ob .scr--welcome .logo {
   align-self: flex-start;
   text-align: left;
-}
-.ob .scr--welcome .scr__hero {
-  margin: var(--sp-4) 0 var(--sp-6);
 }
 
 /* ---- Add-to-home-screen steps: numbered cards ------------------------------------------------ */

@@ -12,6 +12,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { bindDatabase, all, get, run } from '../server/db.js';
 import { runMigrations } from '../server/migrate.js';
 import { migration as m001 } from '../server/migrations/001_init.js';
+import { migration as m003 } from '../server/migrations/003_short_codes.js';
 import { seedQuestions } from '../server/services/questions.js';
 
 test('migration 002 wipes old couples and messages, keeps the questions, and drops the PIN column', () => {
@@ -71,5 +72,13 @@ test('migration 002 wipes old couples and messages, keeps the questions, and dro
 
   // 6. Running again changes nothing.
   runMigrations();
-  assert.equal(all('SELECT id FROM schema_migrations').length, 2);
+  assert.equal(all('SELECT id FROM schema_migrations').length, 3);
+
+  // 7. Migration 003 gave a leftover 8-character code a new 4-character one from the alphabet,
+  //    and left a 4-character code alone. (Run its statement by hand: 002 had wiped the old rows.)
+  run("INSERT INTO couples (id, code, created_at) VALUES ('c8', 'ABCDEFGH', 'x')");
+  run("INSERT INTO couples (id, code, created_at) VALUES ('c4', 'ZXCV', 'x')");
+  for (const statement of m003.statements) run(statement);
+  assert.match(get("SELECT code FROM couples WHERE id = 'c8'").code, /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{4}$/);
+  assert.equal(get("SELECT code FROM couples WHERE id = 'c4'").code, 'ZXCV');
 });

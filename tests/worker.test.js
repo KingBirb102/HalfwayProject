@@ -185,7 +185,7 @@ test('pairing: Ayden creates, Lynn joins with the code, both get state', opts, a
   assert.equal(created.type, 'auth_ok');
   couple.tokens.a = created.payload.token;
   couple.code = created.payload.state.couple.code;
-  assert.match(couple.code, /^[A-HJKMNP-Z2-9]{8}$/);
+  assert.match(couple.code, /^[A-HJKMNP-Z2-9]{4}$/);
   assert.equal(created.payload.state.partner, null);
 
   couple.l = await openPhone();

@@ -15,13 +15,13 @@ export const config = {
   // ---- Couples ------------------------------------------------------
   // No 0/O/1/I/L so codes are easy to read out loud. 31 characters.
   COUPLE_CODE_ALPHABET: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
-  COUPLE_CODE_LENGTH: 8,
+  COUPLE_CODE_LENGTH: 4,
   MAX_COUPLE_MEMBERS: 2,
 
   // ---- Input limits (keep in sync with public/js/config.js) --------
   NAME_MAX: 24,
   EMAIL_MAX: 254,
-  PASSWORD_MIN: 8,
+  PASSWORD_MIN: 4,
   PASSWORD_MAX: 200,
   ANSWER_MAX: 2000,
   CHAT_MAX: 1000,

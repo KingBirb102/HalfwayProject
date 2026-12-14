@@ -77,7 +77,15 @@ function onState(state) {
   // 0. The look. The startup screens (signed out, the first steps, splash, waking) get their own
   //    palette and fonts (see css/startup.css). The main tabs keep the main look.
   const unfinishedSignUp = readJson(STORAGE_KEYS.ONBOARDING, null)?.accountCreated === true;
-  app.classList.toggle('is-startup', state.auth !== 'signed_in' || state.onboardingActive === true || unfinishedSignUp);
+  const startup = state.auth !== 'signed_in' || state.onboardingActive === true || unfinishedSignUp;
+  app.classList.toggle('is-startup', startup);
+  // The browser paints its status bar / top edge with the theme colour. Match it to the screen, or a
+  // different-coloured strip shows under the iPhone's Dynamic Island.
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    if (!themeMeta.dataset.mainColor) themeMeta.dataset.mainColor = themeMeta.getAttribute('content');
+    themeMeta.setAttribute('content', startup ? '#2C2B3B' : themeMeta.dataset.mainColor);
+  }
 
   // 1. Overlays. The waking screen wins; the splash only shows before we know anything.
   if (state.connection === 'waking' && !state.server) setOverlay('wake');

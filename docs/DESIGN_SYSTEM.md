@@ -32,7 +32,7 @@ The startup screens use their own palette and fonts. The main tabs keep the look
   | welcome | `welcome` | two Pips and a dotted path, in a card | big tagline, centred |
   | name | `focus` | Pip thinking, with a bubble | centred, one big underlined field |
   | choice | `choice` | two Pips and a heart | centred, two cards low on the screen |
-  | code | `code` | a ticket and Pip | centred, eight big boxes |
+  | code | `code` | a ticket and Pip | centred, four big boxes |
   | timezone | `clock` | a clock and Pip | the city, centred, then a rule card |
   | account | `form` | small Pip, top left | left-aligned, pill fields |
   | together | `date` | a calendar and Pip | centred, one date field |

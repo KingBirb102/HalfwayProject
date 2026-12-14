@@ -22,7 +22,7 @@ import { newDeviceToken, hashToken, safeEqualHex, randomIntBelow } from '../lib/
 const NAME_TAKEN = () => new AppError('name_taken', 'Your partner is already using that name. Try a nickname?');
 const EMAIL_TAKEN = () => new AppError('email_taken', 'That email already has an account. Try logging in instead.');
 
-/** Makes a code like "K7M2QXD4" from the look-alike-free alphabet. */
+/** Makes a code like "K7M2" from the look-alike-free alphabet. */
 export function generateCoupleCode() {
   let code = '';
   for (let i = 0; i < config.COUPLE_CODE_LENGTH; i++) {

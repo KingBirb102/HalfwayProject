@@ -31,7 +31,9 @@ function scene({ size = 'lg', pips = [], art }, ...extra) {
     'div',
     { class: `scene scene--${size}`, 'aria-hidden': 'true' },
     art ? svgArt(art) : null,
-    ...pips.map(({ expression, place, px = 44 }) => h('div', { class: `scene__pip scene__pip--${place}` }, renderMascot(expression, { size: px }))),
+    ...pips.map(({ expression, place, px = 44, w = null }) =>
+      // `w` = Pip's width as a percent of the picture; he then scales with it (see .scene__pip--fluid).
+      h('div', { class: `scene__pip scene__pip--${place}${w ? ' scene__pip--fluid' : ''}`, style: w ? { width: `${w}%` } : null }, renderMascot(expression, { size: px }))),
     ...extra,
   );
 }
@@ -115,8 +117,9 @@ function confettiArt() {
 
 function speechArt() {
   return [
-    el('path', { d: 'M118 30 Q124 16 148 16 L176 16 Q186 16 186 26 L186 52 Q186 62 176 62 L160 62 L168 74 L146 62 L118 62 Q108 62 108 52 L108 26 Q108 30 118 30 Z', fill: C.white, opacity: 0.95 }),
-    el('text', { x: 147, y: 50, 'text-anchor': 'middle', 'font-size': 34, 'font-family': 'Fraunces, Georgia, serif', fill: C.ink }, '?'),
+    // A clean rounded bubble with a tail, in the button violet (not white: it must not out-shine the heading).
+    el('path', { d: 'M136 8 H170 Q186 8 186 24 V42 Q186 58 170 58 H152 L132 74 L136 58 Q118 58 118 42 V24 Q118 8 136 8 Z', fill: C.button }),
+    el('text', { x: 152, y: 46, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 600, 'font-family': 'Fraunces, Georgia, serif', fill: C.white }, '?'),
   ];
 }
 
@@ -129,7 +132,7 @@ export function sceneWelcome() {
 
 /** Name: Pip thinking, with a question bubble. */
 export function sceneThink() {
-  return scene({ size: 'md', art: speechArt(), pips: [{ expression: 'thinking', place: 'a', px: 150 }] });
+  return scene({ size: 'focus', art: speechArt(), pips: [{ expression: 'thinking', place: 'c', px: 150, w: 70 }] });
 }
 
 /** Time zone: a clock, with Pip leaning on it. */
@@ -138,13 +141,13 @@ export function sceneClock() {
 }
 
 /** Log in: Pip, happy, no props. Used as a small header picture. */
-export function sceneHappyPip(px = 120) {
-  return h('div', { class: 'scene scene--hero', 'aria-hidden': 'true' }, renderMascot('happy', { size: px }));
+export function sceneHappyPip(px = 120, expression = 'happy') {
+  return h('div', { class: 'scene scene--hero', 'aria-hidden': 'true' }, renderMascot(expression, { size: px }));
 }
 
 /** Code (joining): Pip blushing, with a ticket. */
 export function sceneTicket() {
-  return scene({ size: 'md', art: ticketArt(), pips: [{ expression: 'blushing', place: 'b', px: 92 }] });
+  return scene({ size: 'md', art: ticketArt(), pips: [{ expression: 'blushing', place: 'b', px: 130, w: 48 }] });
 }
 
 /** Together (date): a calendar with Pip excited on top. */
@@ -169,13 +172,13 @@ export function sceneHeart() {
 
 /** Choice: two Pips with a small heart between them ("starting" and "joining"). */
 export function sceneDuo() {
-  const heart = el('g', { transform: 'translate(70 14) scale(0.32)' }, ...heartArt());
+  const heart = el('g', { transform: 'translate(76 40) scale(0.24)' }, ...heartArt());
   return scene({
     size: 'md',
     art: [heart],
     pips: [
-      { expression: 'happy', place: 'd', px: 104 },
-      { expression: 'blushing', place: 'b', px: 104 },
+      { expression: 'happy', place: 'd', px: 140, w: 52 },
+      { expression: 'blushing', place: 'b', px: 140, w: 52 },
     ],
   });
 }

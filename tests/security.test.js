@@ -74,14 +74,16 @@ test('cleaners accept good input and reject bad input', () => {
   assert.throws(() => cleanEmail(undefined), { code: 'bad_request' });
 
   assert.equal(cleanPassword('correct horse'), 'correct horse'); // kept exactly as typed, spaces and all
-  assert.throws(() => cleanPassword('short7!'), { code: 'bad_request' }); // 7 characters
+  assert.throws(() => cleanPassword('abc'), { code: 'bad_request' }); // 3 characters
+  assert.equal(cleanPassword('abcd'), 'abcd'); // 4 is enough
   assert.throws(() => cleanPassword('p'.repeat(config.PASSWORD_MAX + 1)), { code: 'bad_request' });
-  assert.throws(() => cleanPassword(12345678), { code: 'bad_request' });
+  assert.throws(() => cleanPassword(1234), { code: 'bad_request' });
 
-  assert.equal(cleanCode('k7m2-qxd4'), 'K7M2QXD4');
-  assert.equal(cleanCode(' k7m2 qxd4 '), 'K7M2QXD4');
-  assert.throws(() => cleanCode('K7M2QXD'), { code: 'code_not_found' }); // too short
-  assert.throws(() => cleanCode('00000000'), { code: 'code_not_found' }); // 0 is not in the alphabet
+  assert.equal(cleanCode('k7m2'), 'K7M2'); // case does not matter
+  assert.equal(cleanCode(' k7-m2 '), 'K7M2');
+  assert.throws(() => cleanCode('K7M'), { code: 'code_not_found' }); // too short
+  assert.throws(() => cleanCode('K7M2QXD4'), { code: 'code_not_found' }); // an old 8-character code
+  assert.throws(() => cleanCode('0000'), { code: 'code_not_found' }); // 0 is not in the alphabet
 
   assert.equal(cleanBody('  hi\r\nthere ', 100), 'hi\nthere');
   assert.throws(() => cleanBody('   ', 100));
@@ -104,8 +106,8 @@ test('couple codes: right length, right alphabet, no look-alikes, varied', () =>
   const seen = new Set();
   for (let i = 0; i < 300; i++) {
     const code = generateCoupleCode();
-    assert.equal(code.length, 8);
-    assert.match(code, /^[A-HJKMNP-Z2-9]{8}$/);
+    assert.equal(code.length, 4);
+    assert.match(code, /^[A-HJKMNP-Z2-9]{4}$/);
     assert.ok(!/[01OIL]/.test(code));
     seen.add(code);
   }

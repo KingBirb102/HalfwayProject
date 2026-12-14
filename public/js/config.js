@@ -14,9 +14,9 @@ export const APP_NAME = 'Halfway';
 export const LIMITS = {
   NAME_MAX: 24,
   EMAIL_MAX: 254,
-  PASSWORD_MIN: 8, // keep in sync with server/config.js
+  PASSWORD_MIN: 4, // keep in sync with server/config.js
   PASSWORD_MAX: 200,
-  CODE_LENGTH: 8,
+  CODE_LENGTH: 4,
   ANSWER_MAX: 2000,
   CHAT_MAX: 1000,
 };
