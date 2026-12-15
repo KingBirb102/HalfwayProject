@@ -551,25 +551,28 @@
   line-height: 1.3;
 }
 
-/* ---- Tab bar: stone, with a gold rule and a small tab hanging from it ----------------------- */
+/* ---- Tab bar: a small floating pill with labels, above the bottom edge ------------------------ */
 .tabbar {
   display: flex;
-  border-top: 1px solid var(--line-strong);
-  padding-bottom: env(safe-area-inset-bottom);
+  gap: 2px;
+  margin: 0 var(--sp-4) calc(env(safe-area-inset-bottom) + var(--chrome-bottom) + var(--sp-2));
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill, 999px);
   background-color: var(--surface-raised);
 }
 .keyboard-open .tabbar {
   display: none;
 }
 .tabbar__tab {
-  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-height: 58px;
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill, 999px);
   color: var(--ink-soft);
   font-size: var(--step--1);
   font-weight: 600;
@@ -577,20 +580,29 @@
 }
 .tabbar__tab.is-current {
   color: var(--accent);
-}
-.tabbar__tab.is-current::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 50%;
-  width: 2.5rem;
-  height: 4px;
-  margin-left: -1.25rem;
-  background: var(--accent);
-  border-radius: 0 0 var(--r-pill) var(--r-pill);
+  background: var(--plum-wash);
 }
 .tabbar__tab:active {
   background: var(--plum-wash);
+}
+
+/* Settings: a compact header with Pip beside the title, not above it. */
+.screen-head--row {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-3);
+}
+.screen-head--row .screen-head__pip {
+  flex: 0 0 auto;
+}
+.screen-head--row .screen-title {
+  font-size: var(--step-2);
+  line-height: 1.15;
+}
+.screen-head--row .lede {
+  font-size: var(--step--1);
+  margin-top: 2px;
 }
 
 /* ---- Pages that are not Today: Messages and Settings -------------------------------------------- */
@@ -745,4 +757,9 @@
 .settings__code-row {
   gap: var(--sp-4);
   justify-content: flex-start;
+}
+
+/* Settings scrolls, so its last row can always clear the browser toolbar. */
+.settings--page {
+  padding-bottom: calc(var(--chrome-bottom) + var(--sp-5));
 }

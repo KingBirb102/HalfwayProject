@@ -203,6 +203,7 @@ export const copy = {
     zoneSaved: 'Time zone saved',
     code: 'Couple code',
     done: 'Done',
+    logOut: 'Log out',
     nameNote: 'Your name is also part of how you sign back in on a new phone.',
     look: 'Look',
     lookNew: 'Soft violet',

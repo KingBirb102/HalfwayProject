@@ -135,7 +135,7 @@ export function createToday() {
       row.addEventListener('click', () => pick(option.id, row, list, today.dailyId));
       list.append(h('li', {}, row));
     });
-    const panel = h('div', { class: 'panel panel--top panel--choosing' }, h('div', { class: 'panel__hero', 'aria-hidden': 'true' }, renderMascot('thinking', { size: 120 })), h('h1', { class: 'title' }, copy.today.choosingTitle), h('p', { class: 'lede' }, copy.today.choosingLede), list);
+    const panel = h('div', { class: 'panel panel--top panel--choosing' }, h('div', { class: 'panel__hero', 'aria-hidden': 'true' }, renderMascot('thinking', { size: 96 })), h('h1', { class: 'title' }, copy.today.choosingTitle), h('p', { class: 'lede' }, copy.today.choosingLede), list);
     return stagger(panel);
   }
 

@@ -44,7 +44,7 @@ import * as actions from '../actions.js';
 import * as store from '../state.js';
 
 const PROGRESS_HIDDEN_ON = new Set(['welcome', 'finish', 'login']);
-const NO_BACK_ON = new Set(['welcome', 'share', 'a2hs', 'finish']);
+const NO_BACK_ON = new Set(['welcome', 'a2hs', 'finish']);
 
 /** True on iPhone/iPad Safari when NOT yet added to the home screen. */
 export function shouldShowHomeScreenGuide() {
@@ -101,7 +101,9 @@ export function createOnboarding({ onDone }) {
     if (!ob.accountCreated && index > steps.indexOf('account')) ob.step = 'account'; // the password isn't saved, so ask again
     // Once the account exists, never go back to the steps that collect its details.
     const lastDetailsStep = steps.indexOf(ob.path === 'create' ? 'together' : 'account');
-    if (ob.accountCreated && index <= lastDetailsStep) {
+    // (The creator's "together" step stays reachable from the share screen: going back there just moves on.)
+    const creatorTogether = ob.path === 'create' && ob.step === 'together';
+    if (ob.accountCreated && index <= lastDetailsStep && !creatorTogether) {
       ob.step = steps[Math.min(lastDetailsStep + 1, steps.length - 1)];
     }
   })();
@@ -135,7 +137,8 @@ export function createOnboarding({ onDone }) {
     progress.setAttribute('aria-label', `Step ${position} of ${track.length}`);
     // A joiner's "together" step comes after their account exists, so there is no going back from it.
     const joinerAfterAccount = ob.step === 'together' && ob.path === 'join';
-    const showBack = ob.step === 'login' || (!NO_BACK_ON.has(ob.step) && !joinerAfterAccount);
+    const creatorAfterAccount = ob.step === 'together' && ob.path === 'create' && ob.accountCreated;
+    const showBack = ob.step === 'login' || (!NO_BACK_ON.has(ob.step) && !joinerAfterAccount && !creatorAfterAccount);
     backButton.style.setProperty('visibility', showBack ? 'visible' : 'hidden');
   }
 
@@ -519,6 +522,17 @@ export function createOnboarding({ onDone }) {
           buttons.forEach((b) => (b.disabled = false));
           showError(error, message);
         };
+
+        if (ob.path === 'create' && ob.accountCreated) {
+          // Came back from the share screen: the account already exists, so only save a date if there is one.
+          try {
+            if (date) await actions.setAnniversary(date);
+            next();
+          } catch (err) {
+            failed(errorText(err));
+          }
+          return;
+        }
 
         if (ob.path === 'create') {
           // The creator's date goes in with the account.

@@ -163,7 +163,7 @@ html[data-look='new'] #app {
   justify-content: center;
   align-items: center;
   flex: 0 0 auto;
-  margin: var(--sp-3) 0 var(--sp-4);
+  margin: var(--sp-2) 0 var(--sp-3);
 }
 .ob .scr__body {
   margin-top: var(--sp-4);
@@ -177,7 +177,7 @@ html[data-look='new'] #app {
   flex-direction: column;
   gap: var(--sp-1);
   /* No background: the buttons sit straight on the page, so there is no box around them. */
-  padding: var(--sp-5) 0 calc(env(safe-area-inset-bottom) + var(--sp-4));
+  padding: var(--sp-4) 0 calc(env(safe-area-inset-bottom) + var(--chrome-bottom) + var(--sp-3));
 }
 /* A step's extra top breathing room is only on the first screen, where there is no top bar. */
 .ob[data-step='welcome'] .ob-top {
@@ -309,10 +309,10 @@ html[data-look='new'] #app {
   max-width: min(290px, 34svh);
 }
 .ob .scr--clock .scene {
-  max-width: min(190px, 23svh);
+  max-width: min(150px, 18svh);
 }
 .ob .scr--share .scene {
-  max-width: min(220px, 26svh);
+  max-width: min(200px, 24svh);
 }
 .ob .scr--code .scene {
   max-width: min(310px, 36svh);
@@ -330,7 +330,7 @@ html[data-look='new'] #app {
   margin-bottom: var(--sp-2);
 }
 .ob .scr--choice h1 {
-  margin-bottom: var(--sp-6);
+  margin-bottom: var(--sp-5);
 }
 .ob .scr--choice h1 {
   text-align: center;
@@ -338,7 +338,7 @@ html[data-look='new'] #app {
 /* The choice cards sit low, where the buttons would be, so the screen reads picture, words, choices. */
 .ob .scr--choice .scr__body {
   margin-top: auto;
-  padding-bottom: calc(env(safe-area-inset-bottom) + var(--sp-6));
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--chrome-bottom) + var(--sp-6));
 }
 
 /* Shorter phones (iPhone SE and mini sizes): smaller pictures and a slightly smaller heading. */
@@ -362,7 +362,7 @@ html[data-look='new'] #app {
   }
   .ob .scr__actions {
     padding-top: var(--sp-3);
-    padding-bottom: calc(env(safe-area-inset-bottom) + var(--sp-3));
+    padding-bottom: calc(env(safe-area-inset-bottom) + var(--chrome-bottom) + var(--sp-3));
   }
   .ob .ob-form .label {
     margin-top: var(--sp-2);
@@ -472,8 +472,12 @@ html[data-look='new'] #app {
   background: rgba(255, 255, 255, 0.06);
 }
 .ob .btn[disabled] {
-  background: rgba(116, 100, 127, 0.45);
-  color: rgba(255, 255, 255, 0.6);
+  background: transparent;
+  border: 2px dashed rgba(255, 255, 255, 0.4);
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.42);
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* ---- Inputs --------------------------------------------------------------------------------------- */

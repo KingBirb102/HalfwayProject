@@ -16,6 +16,14 @@
   display: none !important;
 }
 
+/* Space kept clear of Safari's bottom toolbar. Zero on the home screen; set by lib/viewport.js. */
+:root {
+  --chrome-bottom: 0px;
+}
+:root.in-browser {
+  --chrome-bottom: 5rem; /* about Safari's bottom toolbar with the home indicator */
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -42,13 +50,14 @@ body {
 /* ---- The app frame ---------------------------------------------------------
    Instead of 100vh (which ignores the iPhone's toolbars and keyboard) the app is as tall
    as the VISIBLE area. --vvh and --vvt come from lib/viewport.js (visualViewport API);
-   100dvh is the fallback before it runs. */
+   The full screen (100vh) is used when no keyboard is open. */
 #app {
   position: fixed;
   left: 0;
   right: 0;
   top: var(--vvt, 0px);
-  height: var(--vvh, 100dvh);
+  height: 100vh; /* full screen on iPhone Safari, bottom bar included */
+  height: var(--vvh, 100vh);
   width: 100%;
   max-width: var(--column);
   margin-inline: auto;
@@ -139,8 +148,16 @@ select {
   color: inherit;
 }
 
+/* No double-tap zoom anywhere: 'manipulation' keeps taps instant and drops the double-tap zoom. */
+html,
+body,
+*,
+*::before,
+*::after {
+  touch-action: manipulation;
+}
+
 button {
-  touch-action: manipulation; /* no double-tap-to-zoom delay */
   cursor: pointer;
 }
 

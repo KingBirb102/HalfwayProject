@@ -21,6 +21,9 @@ import * as store from '../state.js';
 import { cityOf, offsetLabel, longName } from '../lib/tz.js';
 import { getLook, setLook } from '../lib/look.js';
 import { renderMascot } from '../lib/mascot.js';
+import { clearToken } from '../socket.js';
+import { remove } from '../lib/storage.js';
+import { STORAGE_KEYS } from '../config.js';
 
 export function createSettings() {
   const snapshot = store.getState().server;
@@ -139,11 +142,32 @@ export function createSettings() {
     h('p', { class: 'field-note' }, copy.settings.lookNote),
   );
 
-  const blocks = [nameForm, zoneHolder, lookBlock, codeBlock];
+  // ---- log out (this phone only: forget the sign-in, then start again from the welcome screen)
+  const logOutButton = h(
+    'button',
+    {
+      class: 'btn btn--quiet btn--wide settings__logout',
+      type: 'button',
+      onClick: () => {
+        clearToken();
+        remove(STORAGE_KEYS.ONBOARDING);
+        window.location.reload();
+      },
+    },
+    copy.settings.logOut,
+  );
+  const logOutBlock = h('div', { class: 'settings__block' }, logOutButton);
+
+  const blocks = [nameForm, zoneHolder, lookBlock, codeBlock, logOutBlock];
   return h(
     'main',
     { class: 'screen' },
-    h('header', { class: 'screen-head' }, h('div', { class: 'screen-head__pip', 'aria-hidden': 'true' }, renderMascot('happy', { size: 96 })), h('h1', { class: 'screen-title' }, copy.settings.title), h('p', { class: 'lede' }, copy.settings.lede)),
+    h(
+      'header',
+      { class: 'screen-head screen-head--row' },
+      h('div', { class: 'screen-head__pip', 'aria-hidden': 'true' }, renderMascot('happy', { size: 56 })),
+      h('div', {}, h('h1', { class: 'screen-title' }, copy.settings.title), h('p', { class: 'lede' }, copy.settings.lede)),
+    ),
     h('div', { class: 'screen-scroll' }, h('div', { class: 'settings settings--page' }, blocks)),
   );
 }
