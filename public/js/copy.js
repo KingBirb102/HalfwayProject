@@ -55,19 +55,19 @@ export const copy = {
     noMatches: 'No matches. Try the nearest big city.',
     ruleTitle: 'How the day works',
     ruleBody:
-      "Your daily question switches when the new day has started for both of you, so it follows whoever's clock is furthest behind. New York and California? That's 3 AM Eastern. Nobody gets tomorrow's question early.",
+      "Your daily question switches once the new day has started for both of you, so it follows whoever's clock is furthest behind. Nobody gets tomorrow's question early.",
     back: 'Keep my current one',
   },
 
   account: {
     title: 'Make your login',
-    lede: "You'll use this email and password to sign in on any phone. Pick a password you don't use anywhere else.",
+    lede: "Use these to sign in on any phone. Pick a password you don't use anywhere else.",
     emailLabel: 'Email',
-    passwordLabel: 'Password (4 or more characters)',
+    passwordLabel: 'Password (4+ characters)',
     confirmLabel: 'Type the password again',
     mismatch: "Those passwords don't match yet.",
     next: 'Create my account',
-    hint: 'Add an email and the same password twice to continue.',
+    hint: 'Add your email and matching passwords.',
   },
 
   together: {
@@ -81,7 +81,7 @@ export const copy = {
 
   share: {
     title: 'Send this to your person',
-    lede: 'The first question shows up the moment they join.',
+    lede: 'Your first question appears the moment they join.',
     back: 'Back',
     codeLabel: 'Your couple code',
     copy: 'Copy code',

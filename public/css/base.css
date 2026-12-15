@@ -16,10 +16,15 @@
   display: none !important;
 }
 
-/* No reserved strip at the bottom any more. Content runs to the bottom edge of the screen, and
-   only the real safe area (the home-indicator band, env(safe-area-inset-bottom)) is kept clear.
-   This used to be 5rem in Safari, which left a dead band where the toolbar sits. */
+/* Safe areas, defined once so every screen uses the same numbers.
+   --safe-top    the status bar / Dynamic Island band: content never goes under it.
+   --safe-bottom the home-indicator band. The real inset is about 34px on an iPhone 15, but the
+                 indicator itself is only a thin line near the edge, so we keep clear of just
+                 the line (inset minus 16px, never less than 14px). Content and buttons therefore
+                 sit close to the bottom edge instead of floating above a big empty band. */
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: max(calc(env(safe-area-inset-bottom, 0px) - 16px), 14px);
   --chrome-bottom: 0px;
 }
 

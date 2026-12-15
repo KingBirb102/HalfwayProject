@@ -621,9 +621,14 @@ export function createOnboarding({ onDone }) {
           title: copy.share.title,
           lede: copy.share.lede,
           body: [h('div', { class: 'ticket-card' }, h('span', { class: 'label label--centre' }, copy.share.codeLabel), codeEl), actionsRow, status],
+          // Back and "wait inside" share one row, so this screen needs no scrolling on a phone.
           actions: [
-            outline(copy.share.back, () => back()),
-            quiet(copy.share.insideInstead, () => next()),
+            h(
+              'div',
+              { class: 'ob-linkrow' },
+              h('button', { class: 'btn btn--quiet', type: 'button', onClick: () => back() }, copy.share.back),
+              h('button', { class: 'btn btn--quiet', type: 'button', onClick: () => next() }, copy.share.insideInstead),
+            ),
           ],
         }),
         destroy: () => {

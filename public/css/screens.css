@@ -17,7 +17,7 @@
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  padding: calc(env(safe-area-inset-top) + var(--sp-3)) var(--sp-4) 0 var(--sp-3);
+  padding: calc(var(--safe-top) + var(--sp-3)) var(--sp-4) 0 var(--sp-3);
 }
 .ob-top.is-quiet .progress {
   visibility: hidden;
@@ -76,7 +76,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  padding: var(--sp-4) 0 calc(env(safe-area-inset-bottom) + var(--sp-4));
+  padding: var(--sp-4) 0 calc(var(--safe-bottom) + var(--sp-4));
   background: var(--surface);
 }
 .keyboard-open .ob-actions {
@@ -276,7 +276,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
-  padding: calc(env(safe-area-inset-top) + var(--sp-3)) var(--sp-5) var(--sp-2);
+  padding: calc(var(--safe-top) + var(--sp-3)) var(--sp-5) var(--sp-2);
 }
 .today-head__right {
   display: flex;
@@ -555,7 +555,7 @@
 .tabbar {
   display: flex;
   gap: 2px;
-  margin: 0 var(--sp-4) calc(env(safe-area-inset-bottom) + var(--chrome-bottom) + var(--sp-1));
+  margin: 0 var(--sp-4) calc(var(--safe-bottom) + var(--chrome-bottom) + var(--sp-1));
   padding: 3px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r-pill, 999px);
@@ -617,7 +617,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
-  padding: calc(env(safe-area-inset-top) + var(--sp-4)) var(--sp-5) var(--sp-3);
+  padding: calc(var(--safe-top) + var(--sp-4)) var(--sp-5) var(--sp-3);
 }
 .screen-title {
   font-family: var(--font-display);

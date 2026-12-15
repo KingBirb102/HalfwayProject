@@ -407,7 +407,7 @@ html[data-look='new'] #app:not(.is-startup) .look-option.is-on {
 
 /* ---- Settings header, compact: Pip beside the title, a smaller title and a one-line lede ------- */
 html[data-look='new'] #app:not(.is-startup) .screen-head.screen-head--row {
-  padding-top: calc(env(safe-area-inset-top) + var(--sp-2)); /* keep clear of the Dynamic Island */
+  padding-top: calc(var(--safe-top) + var(--sp-2)); /* keep clear of the Dynamic Island */
   padding-bottom: var(--sp-2);
   gap: var(--sp-2);
 }

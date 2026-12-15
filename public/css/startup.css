@@ -136,7 +136,7 @@ html[data-look='new'] #app {
 
 /* ---- The common frame: picture, words, buttons (buttons pinned to the bottom) ----------------- */
 .ob-top {
-  padding: calc(env(safe-area-inset-top) + var(--sp-3)) var(--sp-5) 0;
+  padding: calc(var(--safe-top) + var(--sp-3)) var(--sp-5) 0;
 }
 .ob .progress__seg {
   height: 4px;
@@ -177,14 +177,14 @@ html[data-look='new'] #app {
   flex-direction: column;
   gap: var(--sp-1);
   /* No background: the buttons sit straight on the page, so there is no box around them. */
-  padding: var(--sp-4) 0 calc(env(safe-area-inset-bottom) + var(--chrome-bottom) + var(--sp-3));
+  padding: var(--sp-4) 0 calc(var(--safe-bottom) + var(--chrome-bottom) + var(--sp-3));
 }
 /* A step's extra top breathing room is only on the first screen, where there is no top bar. */
 .ob[data-step='welcome'] .ob-top {
   display: none;
 }
 .ob[data-step='welcome'] .ob-main {
-  padding-top: calc(env(safe-area-inset-top) + var(--sp-5));
+  padding-top: calc(var(--safe-top) + var(--sp-5));
 }
 .ob .ob-form {
   display: flex;
@@ -338,7 +338,7 @@ html[data-look='new'] #app {
 /* The choice cards sit low, where the buttons would be, so the screen reads picture, words, choices. */
 .ob .scr--choice .scr__body {
   margin-top: auto;
-  padding-bottom: calc(env(safe-area-inset-bottom) + var(--chrome-bottom) + var(--sp-6));
+  padding-bottom: calc(var(--safe-bottom) + var(--chrome-bottom) + var(--sp-6));
 }
 
 /* Shorter phones (iPhone SE and mini sizes): smaller pictures and a slightly smaller heading. */
@@ -362,7 +362,7 @@ html[data-look='new'] #app {
   }
   .ob .scr__actions {
     padding-top: var(--sp-3);
-    padding-bottom: calc(env(safe-area-inset-bottom) + var(--chrome-bottom) + var(--sp-3));
+    padding-bottom: calc(var(--safe-bottom) + var(--chrome-bottom) + var(--sp-3));
   }
   .ob .ob-form .label {
     margin-top: var(--sp-2);
@@ -491,6 +491,18 @@ html[data-look='new'] #app {
 }
 .ob .account-hint[hidden] {
   display: none;
+}
+
+/* Two text buttons side by side (Back / "I'll wait inside" on the share screen). */
+.ob .ob-linkrow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sp-6);
+}
+.ob .ob-linkrow .btn--quiet {
+  width: auto;
+  min-width: 0;
 }
 
 /* ---- Inputs --------------------------------------------------------------------------------------- */
@@ -738,7 +750,7 @@ html[data-look='new'] #app {
 }
 .ob .scr--welcome .scr__actions {
   padding-top: var(--sp-5);
-  padding-bottom: calc(env(safe-area-inset-bottom) + var(--sp-4));
+  padding-bottom: calc(var(--safe-bottom) + var(--sp-4));
 }
 /* The share ticket: a big dashed card with the code in it. */
 .ob .ticket-card {
