@@ -67,6 +67,7 @@ export const copy = {
     confirmLabel: 'Type the password again',
     mismatch: "Those passwords don't match yet.",
     next: 'Create my account',
+    hint: 'Add an email and the same password twice to continue.',
   },
 
   together: {
@@ -81,6 +82,7 @@ export const copy = {
   share: {
     title: 'Send this to your person',
     lede: 'The first question shows up the moment they join.',
+    back: 'Back',
     codeLabel: 'Your couple code',
     copy: 'Copy code',
     copied: 'Copied',
@@ -203,6 +205,7 @@ export const copy = {
     zoneSaved: 'Time zone saved',
     code: 'Couple code',
     done: 'Done',
+    logOut: 'Log out',
     nameNote: 'Your name is also part of how you sign back in on a new phone.',
     look: 'Look',
     lookNew: 'Soft violet',

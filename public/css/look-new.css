@@ -139,9 +139,12 @@ html[data-look='new'] #app:not(.is-startup) .panel--choosing .panel__hero {
 html[data-look='new'] #app:not(.is-startup) .panel--choosing .lede {
   margin-inline: auto;
 }
+html[data-look='new'] #app:not(.is-startup) .panel--choosing {
+  padding-bottom: var(--sp-4);
+}
 html[data-look='new'] #app:not(.is-startup) .options {
   gap: var(--sp-3);
-  margin-top: var(--sp-5);
+  margin-top: var(--sp-4);
 }
 html[data-look='new'] #app:not(.is-startup) .options li {
   transform: none !important;
@@ -149,7 +152,7 @@ html[data-look='new'] #app:not(.is-startup) .options li {
 html[data-look='new'] #app:not(.is-startup) .option {
   clip-path: none !important;
   align-items: flex-start;
-  padding: var(--sp-4) var(--sp-5);
+  padding: var(--sp-3) var(--sp-5);
   border-radius: 26px;
   background: var(--violet);
   color: #ffffff;
@@ -246,9 +249,9 @@ html[data-look='new'] #app:not(.is-startup) .composer__note {
   font-family: var(--font-display);
 }
 
-/* ---- Tab bar ---------------------------------------------------------------------------------- */
+/* ---- Tab bar (pill) ------------------------------------------------------------------------- */
 html[data-look='new'] #app:not(.is-startup) .tabbar {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   background-color: #2c2b3b;
   background-image: var(--grain);
 }
@@ -258,15 +261,20 @@ html[data-look='new'] #app:not(.is-startup) .tabbar__tab {
 }
 html[data-look='new'] #app:not(.is-startup) .tabbar__tab.is-current {
   color: #ffffff;
-}
-html[data-look='new'] #app:not(.is-startup) .tabbar__tab.is-current::before {
-  background: #f2b177;
+  background: #74647f;
 }
 html[data-look='new'] #app:not(.is-startup) .tabbar__tab:active {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 /* ---- Messages and Settings: a Pip, the heading, then the content ---------------------------- */
+html[data-look='new'] #app:not(.is-startup) .screen-head.screen-head--row {
+  align-items: center;
+  text-align: left;
+  flex-direction: row;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-3);
+}
 html[data-look='new'] #app:not(.is-startup) .screen-head {
   align-items: center;
   text-align: center;
@@ -395,4 +403,28 @@ html[data-look='new'] #app:not(.is-startup) .look-option.is-on {
   border-color: #ffffff;
   background: rgba(255, 255, 255, 0.08);
   box-shadow: 0 0 0 1.5px #ffffff;
+}
+
+/* ---- Settings header, compact: Pip beside the title, a smaller title and a one-line lede ------- */
+html[data-look='new'] #app:not(.is-startup) .screen-head.screen-head--row {
+  padding-top: calc(env(safe-area-inset-top) + var(--sp-2)); /* keep clear of the Dynamic Island */
+  padding-bottom: var(--sp-2);
+  gap: var(--sp-2);
+}
+html[data-look='new'] #app:not(.is-startup) .screen-head.screen-head--row .screen-title {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+html[data-look='new'] #app:not(.is-startup) .screen-head.screen-head--row .lede {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  max-width: none;
+}
+
+/* Log out (Settings): a clear outlined pill, so it reads as a button and not as a link. */
+html[data-look='new'] #app:not(.is-startup) .btn--outline {
+  background: transparent;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  box-shadow: none;
 }

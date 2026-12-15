@@ -84,7 +84,7 @@ function renderTabs() {
       h(
         'a',
         { class: `tabbar__tab ${current ? 'is-current' : ''}`, href: `#${tab.path}`, 'aria-current': current ? 'page' : null },
-        tab.icon ? icon(tab.icon, { size: 24 }) : null,
+        tab.icon ? icon(tab.icon, { size: 20 }) : null,
         h('span', {}, tab.label),
       ),
     );

@@ -44,7 +44,7 @@ import * as actions from '../actions.js';
 import * as store from '../state.js';
 
 const PROGRESS_HIDDEN_ON = new Set(['welcome', 'finish', 'login']);
-const NO_BACK_ON = new Set(['welcome', 'share', 'a2hs', 'finish']);
+const NO_BACK_ON = new Set(['welcome', 'a2hs', 'finish']);
 
 /** True on iPhone/iPad Safari when NOT yet added to the home screen. */
 export function shouldShowHomeScreenGuide() {
@@ -101,7 +101,9 @@ export function createOnboarding({ onDone }) {
     if (!ob.accountCreated && index > steps.indexOf('account')) ob.step = 'account'; // the password isn't saved, so ask again
     // Once the account exists, never go back to the steps that collect its details.
     const lastDetailsStep = steps.indexOf(ob.path === 'create' ? 'together' : 'account');
-    if (ob.accountCreated && index <= lastDetailsStep) {
+    // (The creator's "together" step stays reachable from the share screen: going back there just moves on.)
+    const creatorTogether = ob.path === 'create' && ob.step === 'together';
+    if (ob.accountCreated && index <= lastDetailsStep && !creatorTogether) {
       ob.step = steps[Math.min(lastDetailsStep + 1, steps.length - 1)];
     }
   })();
@@ -135,7 +137,8 @@ export function createOnboarding({ onDone }) {
     progress.setAttribute('aria-label', `Step ${position} of ${track.length}`);
     // A joiner's "together" step comes after their account exists, so there is no going back from it.
     const joinerAfterAccount = ob.step === 'together' && ob.path === 'join';
-    const showBack = ob.step === 'login' || (!NO_BACK_ON.has(ob.step) && !joinerAfterAccount);
+    const creatorAfterAccount = ob.step === 'together' && ob.path === 'create' && ob.accountCreated;
+    const showBack = ob.step === 'login' || (!NO_BACK_ON.has(ob.step) && !joinerAfterAccount && !creatorAfterAccount);
     backButton.style.setProperty('visibility', showBack ? 'visible' : 'hidden');
   }
 
@@ -443,6 +446,8 @@ export function createOnboarding({ onDone }) {
         maxlength: String(LIMITS.PASSWORD_MAX),
       });
       const button = primary(copy.account.next, submit, { disabled: true });
+      // Shown under the button while it is switched off, so nobody wonders why nothing happens.
+      const hint = h('p', { class: 'account-hint', role: 'status' }, copy.account.hint);
 
       function check() {
         const e = email.value.trim();
@@ -452,6 +457,7 @@ export function createOnboarding({ onDone }) {
         const passwordLongEnough = p.length >= LIMITS.PASSWORD_MIN;
         const matches = passwordLongEnough && p === c;
         button.disabled = !(emailLooksRight && matches);
+        hint.hidden = !button.disabled;
         // Only complain about the second box once it is as long as the first and still different.
         confirm.setAttribute('aria-invalid', String(c.length >= p.length && c !== p && c.length > 0));
         showError(error, c.length > 0 && c.length >= p.length && c !== p ? copy.account.mismatch : '');
@@ -497,7 +503,7 @@ export function createOnboarding({ onDone }) {
               error,
             ),
           ],
-          actions: [button],
+          actions: [hint, button],
         }),
       };
     },
@@ -519,6 +525,17 @@ export function createOnboarding({ onDone }) {
           buttons.forEach((b) => (b.disabled = false));
           showError(error, message);
         };
+
+        if (ob.path === 'create' && ob.accountCreated) {
+          // Came back from the share screen: the account already exists, so only save a date if there is one.
+          try {
+            if (date) await actions.setAnniversary(date);
+            next();
+          } catch (err) {
+            failed(errorText(err));
+          }
+          return;
+        }
 
         if (ob.path === 'create') {
           // The creator's date goes in with the account.
@@ -604,7 +621,10 @@ export function createOnboarding({ onDone }) {
           title: copy.share.title,
           lede: copy.share.lede,
           body: [h('div', { class: 'ticket-card' }, h('span', { class: 'label label--centre' }, copy.share.codeLabel), codeEl), actionsRow, status],
-          actions: [quiet(copy.share.insideInstead, () => next())],
+          actions: [
+            outline(copy.share.back, () => back()),
+            quiet(copy.share.insideInstead, () => next()),
+          ],
         }),
         destroy: () => {
           clearTimeout(timer);

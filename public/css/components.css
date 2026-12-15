@@ -497,7 +497,7 @@ input[type='search']::-webkit-search-cancel-button {
   left: 0;
   right: 0;
   top: var(--vvt, 0px);
-  height: var(--vvh, 100dvh);
+  height: var(--vvh, 100vh);
   z-index: 50;
 }
 .sheet__backdrop {
@@ -671,4 +671,15 @@ input[type='search']::-webkit-search-cancel-button {
 }
 .confetti--fern {
   background: var(--fern);
+}
+
+/* Outline button used on the main tabs (e.g. Log out in Settings). Startup screens restyle it in startup.css. */
+.btn--outline {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--line-strong);
+  box-shadow: none;
+}
+.btn--outline:active {
+  background: var(--plum-wash);
 }
