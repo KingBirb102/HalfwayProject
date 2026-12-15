@@ -190,3 +190,16 @@ textarea {
 .noscript {
   padding: var(--sp-5);
 }
+
+
+/* ---- iOS Home Screen app viewport -------------------------------------------------------
+   Standalone iOS apps have no Safari toolbar. Use the large viewport so the app shell
+   reaches the physical bottom edge instead of inheriting a shortened Safari viewport.
+   The visualViewport override in viewport.js still takes over while the keyboard is open. */
+@supports (height: 100lvh) {
+  @media (display-mode: standalone) {
+    #app {
+      height: 100lvh;
+    }
+  }
+}
