@@ -48,6 +48,8 @@
   --line-strong: #918299;              /* field borders (4.7:1 on the field) */
   --stone-fill: var(--night-elevated); /* tracks and chips */
   --plum-wash: var(--night-elevated);  /* pressed row */
+  --fern: var(--green);                /* your partner's bubbles (components used this name, it was never defined) */
+  --fern-deep: var(--green-deep);
   --fern-wash: #1f2c23;
   --fern-ink: var(--green-ink);
   --on-plum: var(--cream);             /* 5.0:1 on plum */

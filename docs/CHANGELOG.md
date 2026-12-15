@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Main tabs in the new look, and a look switch
+- Today, Messages and Settings now share the startup look: Fraunces, violet pill buttons and fields, rounded cards instead of paper slips, the HalfWay logo, a Pip above each heading. All of it lives in `public/css/look-new.css`; the colours and fonts come from the same token swap as the startup (`startup.css`).
+- Settings has a new "Look" block: Soft violet (new) or Classic dark (the original). It is saved on that phone only (`lib/look.js`, localStorage key `halfway.look`), nothing goes to the server. The startup screens always use the new look.
+- Fixed: `--fern` and `--fern-deep` were used by the partner's chat bubble and the envelope seal but never defined, so they drew nothing. They now map to the green tokens (this also fixes the classic look).
+
+
 ### Startup polish, round 2
 - Pip's faces are now level and centred (eyes, cheeks and ticks sit evenly either side of one centre line). Sleepy stays exactly as supplied. All of it comes from `public/js/lib/pip.js`; run `node tools/build-pip.mjs` to refresh the SVGs and the character sheet.
 - Layout fix: the step's content box no longer shrinks, so long screens (account, log in, date) scroll and the buttons are never cut off. The button bar has no background any more, and a small text link sits right under its button.

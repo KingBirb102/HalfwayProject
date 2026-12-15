@@ -19,6 +19,8 @@ import { showToast } from '../components/toast.js';
 import * as actions from '../actions.js';
 import * as store from '../state.js';
 import { cityOf, offsetLabel, longName } from '../lib/tz.js';
+import { getLook, setLook } from '../lib/look.js';
+import { renderMascot } from '../lib/mascot.js';
 
 export function createSettings() {
   const snapshot = store.getState().server;
@@ -108,11 +110,40 @@ export function createSettings() {
     ),
   );
 
-  const blocks = [nameForm, zoneHolder, codeBlock];
+  // ---- look (this phone only: lib/look.js) ---------------------------------
+  const looks = [
+    { id: 'new', title: copy.settings.lookNew, line: copy.settings.lookNewLine },
+    { id: 'classic', title: copy.settings.lookClassic, line: copy.settings.lookClassicLine },
+  ];
+  const lookButtons = looks.map(({ id, title, line }) =>
+    h(
+      'button',
+      { class: `look-option look-option--${id}`, type: 'button', role: 'radio', 'aria-checked': 'false', dataset: { look: id } },
+      h('span', { class: 'look-option__swatch', 'aria-hidden': 'true' }, h('span', {}), h('span', {})),
+      h('span', { class: 'look-option__title' }, title),
+      h('span', { class: 'look-option__line' }, line),
+    ),
+  );
+  const markLook = () => lookButtons.forEach((b) => {
+    const on = b.dataset.look === getLook();
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+  lookButtons.forEach((b) => b.addEventListener('click', () => { setLook(b.dataset.look); markLook(); }));
+  markLook();
+  const lookBlock = h(
+    'div',
+    { class: 'settings__block' },
+    h('span', { class: 'label', id: 'settings-look' }, copy.settings.look),
+    h('div', { class: 'look-switch', role: 'radiogroup', 'aria-labelledby': 'settings-look' }, lookButtons),
+    h('p', { class: 'field-note' }, copy.settings.lookNote),
+  );
+
+  const blocks = [nameForm, zoneHolder, lookBlock, codeBlock];
   return h(
     'main',
     { class: 'screen' },
-    h('header', { class: 'screen-head' }, h('h1', { class: 'screen-title' }, copy.settings.title), h('p', { class: 'lede' }, copy.settings.lede)),
+    h('header', { class: 'screen-head' }, h('div', { class: 'screen-head__pip', 'aria-hidden': 'true' }, renderMascot('happy', { size: 96 })), h('h1', { class: 'screen-title' }, copy.settings.title), h('p', { class: 'lede' }, copy.settings.lede)),
     h('div', { class: 'screen-scroll' }, h('div', { class: 'settings settings--page' }, blocks)),
   );
 }

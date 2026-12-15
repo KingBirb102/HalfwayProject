@@ -14,12 +14,17 @@
 
 /* ---- The page behind the startup ----------------------------------------------------------- */
 html:has(#app.is-startup),
-body:has(#app.is-startup) {
+body:has(#app.is-startup),
+html[data-look='new'],
+html[data-look='new'] body {
   background: #2c2b3b;
 }
 
-/* ---- Palette and semantic tokens (override the shared names inside the startup) ------------- */
-#app.is-startup {
+/* ---- Palette and semantic tokens (override the shared names) -------------------------------
+   These apply on the startup screens always, and on the whole app while the "new" look is on
+   (html[data-look='new'], see lib/look.js). The "classic" look simply doesn't match this block. */
+#app.is-startup,
+html[data-look='new'] #app {
   --surface: #2c2b3b;
   --surface-raised: #37364b;
   --surface-elevated: #3d3c53;

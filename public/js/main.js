@@ -15,6 +15,7 @@ import { h } from './lib/dom.js';
 import { trackViewport } from './lib/viewport.js';
 import { withViewTransition } from './lib/motion.js';
 import { readJson } from './lib/storage.js';
+import { applyLook, syncThemeColour } from './lib/look.js';
 import { STORAGE_KEYS } from './config.js';
 import { copy, errorText } from './copy.js';
 import * as store from './state.js';
@@ -36,6 +37,7 @@ const overlay = h('div', { class: 'overlay', hidden: true });
 app.append(outlet, tabbar, connPill, overlay);
 mountToastRoot(document.body);
 trackViewport();
+applyLook(); // the saved look (new or classic) goes onto <html> before anything is drawn
 
 // ---- routes ----------------------------------------------------------
 defineRoute('/', () => createToday());
@@ -79,13 +81,7 @@ function onState(state) {
   const unfinishedSignUp = readJson(STORAGE_KEYS.ONBOARDING, null)?.accountCreated === true;
   const startup = state.auth !== 'signed_in' || state.onboardingActive === true || unfinishedSignUp;
   app.classList.toggle('is-startup', startup);
-  // The browser paints its status bar / top edge with the theme colour. Match it to the screen, or a
-  // different-coloured strip shows under the iPhone's Dynamic Island.
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
-  if (themeMeta) {
-    if (!themeMeta.dataset.mainColor) themeMeta.dataset.mainColor = themeMeta.getAttribute('content');
-    themeMeta.setAttribute('content', startup ? '#2C2B3B' : themeMeta.dataset.mainColor);
-  }
+  syncThemeColour(startup); // the browser's top bar matches the screen (see lib/look.js)
 
   // 1. Overlays. The waking screen wins; the splash only shows before we know anything.
   if (state.connection === 'waking' && !state.server) setOverlay('wake');

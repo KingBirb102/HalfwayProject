@@ -55,3 +55,7 @@ The startup screens use their own palette and fonts. The main tabs keep the look
 
 Contrast was checked against the surface values. Text is at least 4.5:1 (AA). Field borders
 and focus rings are at least 3:1. The results are noted beside the tokens.
+
+
+## Two looks (new and classic)
+`<html data-look="new|classic">` (default `new`, set by `lib/look.js` from Settings). The new look = the startup palette and fonts applied to the whole app through the token block in `startup.css` (`html[data-look='new'] #app`), plus the shape changes in `look-new.css`. The classic look is simply the original tokens in `tokens.css` with none of the new rules matching. To change a colour for the new look, edit the token block; to change how a piece is shaped, edit `look-new.css`. Never hard-code a look in a component's own stylesheet.

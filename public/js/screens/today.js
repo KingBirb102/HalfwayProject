@@ -39,7 +39,7 @@ export function createToday() {
   // ---- fixed chrome ----------------------------------------------------
   const chipText = h('span', { class: 'chip__text' });
   const chip = h('span', { class: 'chip', role: 'status' }, h('span', { class: 'chip__dot', 'aria-hidden': 'true' }), chipText);
-  const header = h('header', { class: 'today-head' }, h('span', { class: 'today-brand' }, copy.appName), h('div', { class: 'today-head__right' }, chip));
+  const header = h('header', { class: 'today-head' }, h('span', { class: 'today-brand' }, copy.logo), h('div', { class: 'today-head__right' }, chip));
 
   const content = h('div', { class: 'today-content' });
   const scroller = h('div', { class: 'today-scroll' }, content);
@@ -135,7 +135,7 @@ export function createToday() {
       row.addEventListener('click', () => pick(option.id, row, list, today.dailyId));
       list.append(h('li', {}, row));
     });
-    const panel = h('div', { class: 'panel panel--top' }, h('h1', { class: 'title' }, copy.today.choosingTitle), h('p', { class: 'lede' }, copy.today.choosingLede), list);
+    const panel = h('div', { class: 'panel panel--top panel--choosing' }, h('div', { class: 'panel__hero', 'aria-hidden': 'true' }, renderMascot('thinking', { size: 120 })), h('h1', { class: 'title' }, copy.today.choosingTitle), h('p', { class: 'lede' }, copy.today.choosingLede), list);
     return stagger(panel);
   }
 

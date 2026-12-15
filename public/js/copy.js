@@ -204,6 +204,12 @@ export const copy = {
     code: 'Couple code',
     done: 'Done',
     nameNote: 'Your name is also part of how you sign back in on a new phone.',
+    look: 'Look',
+    lookNew: 'Soft violet',
+    lookNewLine: 'The new look',
+    lookClassic: 'Classic dark',
+    lookClassicLine: 'The original',
+    lookNote: 'Only changes how the app looks on this phone.',
   },
 
   conn: {
