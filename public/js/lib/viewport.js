@@ -40,6 +40,10 @@ export function trackViewport() {
   const standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   root.classList.toggle('in-browser', !standalone);
 
+  // Safari in a browser tab shows its bottom toolbar over the page. On the home screen it doesn't.
+  const standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  root.classList.toggle('in-browser', !standalone);
+
   function update() {
     const height = vv ? vv.height : window.innerHeight;
     const top = vv ? vv.offsetTop : 0;
