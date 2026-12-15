@@ -23,7 +23,7 @@
                  the line (inset minus 16px, never less than 14px). Content and buttons therefore
                  sit close to the bottom edge instead of floating above a big empty band. */
 :root {
-  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-top: calc(env(safe-area-inset-top, 0px) + 12px); /* the Dynamic Island band, plus a little breathing room */
   --safe-bottom: max(calc(env(safe-area-inset-bottom, 0px) - 16px), 14px);
   --chrome-bottom: 0px;
 }
@@ -60,8 +60,10 @@ body {
   left: 0;
   right: 0;
   top: var(--vvt, 0px);
-  height: 100vh; /* full screen on iPhone Safari, bottom bar included */
-  height: var(--vvh, 100vh);
+  /* The VISIBLE height (svh): in a Safari tab this stops above Safari's bottom bar, so the tab bar and
+     buttons are never hidden behind it. On the home screen there is no bar, so svh is the full screen. */
+  height: 100vh;
+  height: var(--vvh, 100svh);
   width: 100%;
   max-width: var(--column);
   margin-inline: auto;

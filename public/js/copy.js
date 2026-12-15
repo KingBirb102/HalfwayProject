@@ -92,6 +92,7 @@ export const copy = {
     joined: (name) => `${name} is in!`,
     joinedLine: "Look at that. You're a pair now.",
     insideInstead: "I'll wait inside",
+    partnerHasCode: 'Never mind, my partner has a code instead',
   },
 
   a2hs: {

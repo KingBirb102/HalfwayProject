@@ -306,13 +306,13 @@ html[data-look='new'] #app {
 
 /* Smaller pictures on the date, share, clock and choice screens, so the buttons fit on the phone. */
 .ob .scr--date .scene {
-  max-width: min(290px, 34svh);
+  max-width: min(260px, 30svh);
 }
 .ob .scr--clock .scene {
   max-width: min(150px, 18svh);
 }
 .ob .scr--share .scene {
-  max-width: min(200px, 24svh);
+  max-width: min(140px, 17svh);
 }
 .ob .scr--code .scene {
   max-width: min(310px, 36svh);
@@ -321,7 +321,7 @@ html[data-look='new'] #app {
   width: 100%;
 }
 .ob .scr--choice .scene {
-  max-width: min(340px, 40svh);
+  max-width: min(300px, 34svh);
 }
 /* Choice: the picture takes the free height and sits right above its heading. */
 .ob .scr--choice .scr__hero {
@@ -503,6 +503,17 @@ html[data-look='new'] #app {
 .ob .ob-linkrow .btn--quiet {
   width: auto;
   min-width: 0;
+}
+.ob .ob-neverminds {
+  width: auto;
+  min-width: 0;
+  margin-inline: auto;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  padding-block: 2px;
+  max-width: 18rem;
+  text-align: center;
+  opacity: 0.85;
 }
 
 /* ---- Inputs --------------------------------------------------------------------------------------- */

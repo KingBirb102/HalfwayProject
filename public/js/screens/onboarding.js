@@ -137,8 +137,7 @@ export function createOnboarding({ onDone }) {
     progress.setAttribute('aria-label', `Step ${position} of ${track.length}`);
     // A joiner's "together" step comes after their account exists, so there is no going back from it.
     const joinerAfterAccount = ob.step === 'together' && ob.path === 'join';
-    const creatorAfterAccount = ob.step === 'together' && ob.path === 'create' && ob.accountCreated;
-    const showBack = ob.step === 'login' || (!NO_BACK_ON.has(ob.step) && !joinerAfterAccount && !creatorAfterAccount);
+    const showBack = ob.step === 'login' || (!NO_BACK_ON.has(ob.step) && !joinerAfterAccount);
     backButton.style.setProperty('visibility', showBack ? 'visible' : 'hidden');
   }
 
@@ -179,9 +178,24 @@ export function createOnboarding({ onDone }) {
 
   function back() {
     if (ob.step === 'login') return show('welcome', 'back');
+    // The creator's account already exists once they have seen the share screen, so the steps that
+    // collect its details (name, time zone, login) can't be redone. Back goes to the share screen.
+    if (ob.step === 'together' && ob.path === 'create' && ob.accountCreated) return show('share', 'back');
     const steps = stepsFor();
     const index = steps.indexOf(ob.step);
     if (index > 0) show(steps[index - 1], 'back');
+  }
+
+  /**
+   * "Never mind, my partner has a code instead." The creator had already made a space, so we sign
+   * this phone out of it and send them to the code step as a joiner (their name and time zone are kept).
+   * Note: the server has no "leave this space" yet, so the old space and its email stay on the server.
+   */
+  function switchToJoining() {
+    Object.assign(ob, { path: 'join', accountCreated: false, code: '', codeError: '', askTogether: false, together: null, email: '', password: '', emailError: '' });
+    persist(); // before signing out, so nothing restarts the flow from the wrong place
+    actions.signOutLocally();
+    show('code', 'back');
   }
 
   // ---- building blocks -------------------------------------------------
@@ -629,6 +643,7 @@ export function createOnboarding({ onDone }) {
               h('button', { class: 'btn btn--quiet', type: 'button', onClick: () => back() }, copy.share.back),
               h('button', { class: 'btn btn--quiet', type: 'button', onClick: () => next() }, copy.share.insideInstead),
             ),
+            h('button', { class: 'btn btn--quiet ob-neverminds', type: 'button', onClick: () => switchToJoining() }, copy.share.partnerHasCode),
           ],
         }),
         destroy: () => {
