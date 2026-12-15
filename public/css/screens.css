@@ -764,20 +764,3 @@
 .settings--page {
   padding-bottom: calc(var(--chrome-bottom) + var(--sp-5));
 }
-
-
-/* ---- iOS Home Screen top edge -----------------------------------------------------------
-   Keep the Today header as an opaque, isolated surface below the status-bar safe area.
-   This avoids translucent content showing through the top header on iOS standalone apps. */
-@media (display-mode: standalone) {
-  .today-head {
-    position: relative;
-    z-index: 2;
-    isolation: isolate;
-    background-color: var(--surface);
-  }
-
-  html[data-look='new'] #app:not(.is-startup) .today-head {
-    background-color: #2c2b3b;
-  }
-}
