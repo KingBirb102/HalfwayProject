@@ -43,14 +43,15 @@ export const config = {
 
   // ---- Categories (slug -> display name) ----------------------------
   CATEGORIES: [
-    { slug: 'getting-to-know-you', name: 'Getting to Know You Better' },
+    { slug: 'basic', name: 'Basic' },
     { slug: 'connection', name: 'Connection' },
     { slug: 'long-distance', name: 'Long Distance' },
-    { slug: 'fun-random', name: 'Fun & Random' },
+    { slug: 'random', name: 'Random' },
     { slug: 'future', name: 'Future' },
     { slug: 'communication', name: 'Communication' },
     { slug: 'important', name: 'Important' },
     { slug: 'everyday-life', name: 'Everyday Life' },
+    { slug: 'sex', name: 'Sex & Intimacy' },
   ],
 };
 
