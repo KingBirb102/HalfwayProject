@@ -2,7 +2,7 @@
 // Only edit this if you know why. The full explanation is in docs/DEPLOY.md.
 {
   // The name becomes part of your address:  https://halfway.<your-account>.workers.dev
-  "name": "halfway",
+  "name": "halfwayproject",
 
   // The Worker (the "front door"). It also exports the Hub, our back end.
   "main": "server/worker.js",
