@@ -27,6 +27,8 @@ import { createOnboarding } from './screens/onboarding.js';
 import { createToday } from './screens/today.js';
 import { createHistory } from './screens/history.js';
 import { createSettings } from './screens/settings.js';
+import { registerServiceWorker, refreshSubscription } from './lib/push.js';
+import { schedulePushPrompt } from './components/pushPrompt.js';
 
 // ---- the page shell --------------------------------------------------
 const app = document.getElementById('app');
@@ -53,6 +55,14 @@ mountRouter({ outletEl: outlet, tabbarEl: tabbar });
 /** Leaves onboarding and slides into the first question. */
 async function goToToday() {
   await withViewTransition(() => navigate('/', { replace: true }));
+  schedulePushPrompt(readyForPushPrompt); // the "turn on notifications?" sheet follows a moment later
+}
+
+/** True when the person is really looking at the Today screen (not in onboarding, not on another tab). */
+function readyForPushPrompt() {
+  const state = store.getState();
+  const unfinishedSignUp = readJson(STORAGE_KEYS.ONBOARDING, null)?.accountCreated === true;
+  return state.auth === 'signed_in' && Boolean(state.server) && !state.onboardingActive && !unfinishedSignUp && currentRoute() === '/';
 }
 
 // ---- overlays (splash / waking) ----------------------------------------
@@ -104,6 +114,9 @@ function onState(state) {
     else if (!state.onboardingActive && currentRoute() === '/welcome') navigate('/', { replace: true });
   }
 
+  // 3b. A brand-new account gets asked about notifications once, when it reaches Today.
+  if (state.auth === 'signed_in' && state.server) schedulePushPrompt(readyForPushPrompt);
+
   // 4. One-off notices.
   if (state.notice && state.notice !== lastNotice) {
     lastNotice = state.notice;
@@ -115,6 +128,11 @@ store.subscribe(onState);
 store.on('server_error', (payload) => {
   if (payload && payload.code && payload.code !== 'server_starting') showToast(errorText(payload), { tone: 'warn' });
 });
+
+// Notifications: register the service worker, and each time we sign in, quietly refresh this
+// phone's subscription (only if the person already allowed notifications and hasn't turned them off).
+registerServiceWorker();
+store.on('authenticated', refreshSubscription);
 
 resolve();
 onState(store.getState());

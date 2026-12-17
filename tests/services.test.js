@@ -40,7 +40,7 @@ function viewFor(coupleId, viewerId, now = NOON) {
 test('migrations are safe to run twice, and the questions load once (and survive the email reset)', () => {
   freshDatabase();
   runMigrations();
-  assert.equal(all('SELECT id FROM schema_migrations').length, 3);
+  assert.equal(all('SELECT id FROM schema_migrations').length, 4);
   assert.equal(get('SELECT count(*) AS n FROM questions').n, 24);
   assert.equal(seedQuestions(), false); // same list: it writes nothing
 });

@@ -18,9 +18,10 @@ import { all, get, run, transaction, nowIso } from './db.js';
 import { migration as m001 } from './migrations/001_init.js';
 import { migration as m002 } from './migrations/002_email_login.js';
 import { migration as m003 } from './migrations/003_short_codes.js';
+import { migration as m004 } from './migrations/004_push.js';
 
 // EXTENSION POINT (phases 2-5): import each new migration and add it to the end of this list.
-const MIGRATIONS = [m001, m002, m003];
+const MIGRATIONS = [m001, m002, m003, m004];
 
 export function runMigrations() {
   run(`CREATE TABLE IF NOT EXISTS schema_migrations (id TEXT PRIMARY KEY, applied_at TEXT NOT NULL)`);

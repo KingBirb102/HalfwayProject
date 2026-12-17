@@ -27,9 +27,13 @@ import { seedQuestions } from './services/questions.js';
 import { setDayCreatedHook } from './services/daily.js';
 import { loadLimiterState, takeLimiterStateIfChanged } from './lib/limiters.js';
 import { handleRawMessage } from './ws/router.js';
-import { setSocketSource, allSockets, connectedCoupleIds } from './ws/registry.js';
+import { setSocketSource, allSockets, connectedCoupleIds, userOf } from './ws/registry.js';
 import { broadcastState } from './ws/broadcast.js';
 import { checkRollover } from './ws/rollover.js';
+import {
+  configurePush, setConnectedUsersSource, sweepCouple, sweepPushes, flushPushOutbox,
+  couplesWithSubscribers, hasAnySubscribers, pushStatus, pushCounts,
+} from './services/push.js';
 
 const LIMITERS_KEY = 'limiters';
 
@@ -45,7 +49,18 @@ export class Hub extends DurableObject {
 
     // 2. Tell the websocket code how to list open sockets, and what to do on a new day.
     setSocketSource(() => ctx.getWebSockets());
-    setDayCreatedHook((coupleId) => broadcastState(coupleId, 'day_rolled'));
+    setDayCreatedHook((coupleId) => {
+      broadcastState(coupleId, 'day_rolled');
+      sweepCouple(coupleId); // a new day: queue the "new question" push (held back during quiet hours)
+    });
+
+    // 2b. Push notifications switch on only if the three VAPID settings exist (docs/PUSH.md).
+    //     Without them the app works exactly as before and just never sends a push.
+    const pushSetup = configurePush({
+      publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT,
+    });
+    if (!pushSetup.enabled) console.log(`[hub] push notifications are off: ${pushSetup.reason}`);
+    setConnectedUsersSource(() => new Set(allSockets().map((ws) => userOf(ws)).filter(Boolean).map((u) => u.id)));
 
     // 3. Cloudflare answers the phone's plain-text "ping" with "pong" by itself, WITHOUT
     //    waking this code. That keeps the heartbeat free and lets the Hub sleep.
@@ -80,7 +95,7 @@ export class Hub extends DurableObject {
       user: null,
     });
 
-    await this.scheduleRolloverAlarm();
+    await this.scheduleAlarmIfNeeded();
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -93,6 +108,10 @@ export class Hub extends DurableObject {
     }
     await handleRawMessage(ws, message);
     this.saveLimitersIfChanged();
+    // The phone already has its reply. Only now do we talk to Apple/Google (slow), so
+    // nobody waits on a push service.
+    await flushPushOutbox();
+    await this.scheduleAlarmIfNeeded(); // e.g. someone just subscribed: make sure the alarm will run
   }
 
   async webSocketClose(ws, code) {
@@ -109,21 +128,38 @@ export class Hub extends DurableObject {
     console.error('[ws] socket error:', error && error.message);
   }
 
-  // ---- The new-day alarm -------------------------------------------------
-  /** Makes sure an alarm is set for "about a minute from now", if none is waiting. */
-  async scheduleRolloverAlarm() {
+  // ---- The alarm ---------------------------------------------------------------
+  /**
+   * One alarm does two jobs: "is it a new day?" and "is any push notification due?".
+   * It repeats about every minute while a phone is connected, and every few minutes
+   * (config.PUSH_SWEEP_MS) while nobody is connected but someone has notifications on.
+   * With neither, it stops, and costs nothing.
+   */
+  nextAlarmDelayMs() {
+    if (allSockets().length > 0) return config.ROLLOVER_CHECK_MS;
+    if (pushStatus().enabled && hasAnySubscribers()) return config.PUSH_SWEEP_MS;
+    return null;
+  }
+
+  /** Makes sure an alarm is waiting (and not later than it should be). */
+  async scheduleAlarmIfNeeded() {
+    const delay = this.nextAlarmDelayMs();
+    if (delay === null) return;
     const existing = await this.ctx.storage.getAlarm();
-    if (existing === null) await this.ctx.storage.setAlarm(Date.now() + config.ROLLOVER_CHECK_MS);
+    if (existing === null || existing > Date.now() + delay) await this.ctx.storage.setAlarm(Date.now() + delay);
   }
 
   /** Cloudflare calls this when the alarm time arrives. */
   async alarm() {
-    checkRollover();
-    // Keep checking only while someone is connected. (If nobody is, the next phone to
-    // connect sets a new alarm, and every request also checks the day itself.)
-    if (allSockets().length > 0) {
-      await this.ctx.storage.setAlarm(Date.now() + config.ROLLOVER_CHECK_MS);
+    const subscribed = pushStatus().enabled ? couplesWithSubscribers() : [];
+    checkRollover(new Date(), subscribed); // new day rows (connected couples, and subscribed ones)
+    if (pushStatus().enabled) {
+      await Promise.resolve(); // let the new-day hooks finish first
+      sweepPushes(); // reminders, and any "new question" that was waiting for quiet hours to end
+      await flushPushOutbox();
     }
+    const delay = this.nextAlarmDelayMs();
+    if (delay !== null) await this.ctx.storage.setAlarm(Date.now() + delay);
   }
 
   // ---- Saving the rate-limit lockouts --------------------------------------
@@ -157,6 +193,7 @@ export class Hub extends DurableObject {
       messages: count('messages'),
       questions: count('questions'),
       migrations: all('SELECT id FROM schema_migrations ORDER BY id').map((r) => r.id),
+      push: pushCounts(),
       openSockets: allSockets().length,
       connectedCouples: connectedCoupleIds().size,
     };
@@ -169,6 +206,9 @@ export class Hub extends DurableObject {
    */
   adminReset() {
     transaction(() => {
+      run('DELETE FROM push_log');
+      run('DELETE FROM push_subscriptions');
+      run('DELETE FROM notification_prefs');
       run('DELETE FROM messages');
       run('DELETE FROM daily_questions');
       run('DELETE FROM users');

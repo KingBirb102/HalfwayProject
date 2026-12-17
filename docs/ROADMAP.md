@@ -32,6 +32,8 @@ Search the code for `EXTENSION POINT (phase N)` to find each hook.
 
 ## Phase 5: push notifications
 
+**Done (see `docs/PUSH.md`):** subscriptions, settings, the five kinds of notification, quiet hours, the alarm, VAPID/encryption, the service worker, the sign-up prompt and the Settings section. Still unchecked: a real iPhone and Android phone with real keys. The original plan below is kept for reference.
+
 - Add `public/sw.js` (the first service worker), a `push_subscriptions` table, VAPID keys in
   Cloudflare secrets (Settings → Variables and Secrets), and a `subscribe_push` handler.
 - A scheduled job (the Hub's alarm in `server/hub.js` already runs about once a minute while

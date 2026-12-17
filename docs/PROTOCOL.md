@@ -30,6 +30,11 @@ Connect to `/ws`. Every message, both directions, is JSON in one envelope:
 | `set_anniversary` | `{ date }` (`YYYY-MM-DD`) | yes | `ack { ok, saved }`. `saved` is false if the couple already has a date (it is never overwritten). Both phones then get a fresh `state`. |
 | `list_history` | `{ before? }` (a day key `YYYY-MM-DD`; only days earlier than it) | yes | `history { days, hasMore, next }`. Up to 20 past days, newest first, never today, only days with a chosen question. Each day looks like today's view without `options`, and the hidden-answer rule applies to it. Ask again with `before: next` for older pages. |
 | `update_profile` | `{ name?, timezone? }` | yes | `ack` (then a fresh `state` to both) |
+| `get_push_config` | `{}` | yes | `push_config { enabled, publicKey, prefs, subscriptions }` |
+| `subscribe_push` | `{ subscription, userAgent? }` (`subscription` = `PushSubscription.toJSON()`) | yes | `ack { ok, subscriptions }` |
+| `unsubscribe_push` | `{ endpoint }` | yes | `ack { ok, removed, subscriptions }` |
+| `update_notification_prefs` | any of `newQuestion`, `questionChosen`, `partnerAnswered`, `partnerMessage`, `reminder` (booleans) | yes | `ack { ok, prefs }` |
+| `send_test_push` | `{}` | yes | `ack { ok, sent, failed, removed, skipped }` |
 | `ping` (JSON form) | `{}` | no | `pong { t }` |
 
 `id` values on messages are **client-generated UUIDs**. Sending the same id twice is safe:
@@ -49,6 +54,7 @@ SHA-256 hash.
 | `day_rolled` | full state view | A new day's options were created |
 | `message_new` | `{ dailyId, message }` | Only to people allowed to see it |
 | `message_edited` | `{ dailyId, message }` | Only to people allowed to see it |
+| `push_config` | `{ enabled, publicKey, prefs, subscriptions }` | Reply to `get_push_config` |
 | `ack` | `{ ok? , id?, createdAt? }` | Reply to a request |
 | `error` | `{ code, message, retryAfterMs? }` | Any failure |
 | `pong` | `{ t }` | Reply to `ping` |
@@ -82,7 +88,7 @@ messages are not in `messages`, and there is no count of them. The only hint is 
 `bad_request`, `rate_limited`, `server_starting`, `not_signed_in`, `auth_failed`,
 `code_not_found`, `code_locked` (couple already has two people), `name_taken`,
 `login_failed`, `email_taken`, `already_chosen`, `not_an_option`, `not_chosen_yet`, `already_answered`,
-`answer_first`, `day_changed`, `not_found`, `server_error`.
+`answer_first`, `push_unavailable`, `not_subscribed`, `day_changed`, `not_found`, `server_error`.
 
 `login_failed` is intentionally vague (it does not say whether the email or the password was
 wrong). `email_taken` is the one place the server admits an email is already in use, at sign-up. `day_changed` means the day rolled while you were typing; the client re-syncs.

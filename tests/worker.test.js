@@ -15,11 +15,13 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import http from 'node:http';
+import { generateVapidKeys, b64urlEncode } from '../server/lib/webpush.js';
 
 const ENABLED = process.env.RUN_WORKER_TESTS === '1';
 const PORT = 8799;
 const BASE = `http://127.0.0.1:${PORT}`;
 const ADMIN = 'test-admin-token-123456';
+const VAPID = await generateVapidKeys(); // a throwaway pair for this test run
 const opts = { skip: !ENABLED && 'set RUN_WORKER_TESTS=1 to run' };
 
 let child = null;
@@ -29,7 +31,7 @@ let output = '';
 function startWorker() {
   return new Promise((resolve, reject) => {
     // Start wrangler directly (not through npx) in its own process group, so stopWorker can end all of it.
-    child = spawn(process.execPath, ['node_modules/wrangler/bin/wrangler.js', 'dev', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', persistDir, '--var', `ADMIN_TOKEN:${ADMIN}`], {
+    child = spawn(process.execPath, ['node_modules/wrangler/bin/wrangler.js', 'dev', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', persistDir, '--var', `ADMIN_TOKEN:${ADMIN}`, '--var', `VAPID_PUBLIC_KEY:${VAPID.publicKey}`, '--var', `VAPID_PRIVATE_KEY:${VAPID.privateKey}`, '--var', 'VAPID_SUBJECT:mailto:test@example.com'], {
       env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
       detached: true,
@@ -418,6 +420,55 @@ test('history: signed-in phones get a page (empty on day one); a bad cursor is r
   assert.equal((await stranger.send('list_history', {})).type, 'error');
   stranger.ws.close();
   assert.ok(created.payload.state);
+});
+
+test('push: config, subscribe/unsubscribe, settings and the test button (no real push service is contacted)', opts, async () => {
+  const a = await openPhone();
+  await a.send('create_couple', { name: 'Pushy', email: 'pushy@test.example.com', password: 'pw-push-123', timezone: 'America/New_York' });
+
+  const config = await a.send('get_push_config');
+  assert.equal(config.type, 'push_config');
+  assert.equal(config.payload.enabled, true);
+  assert.equal(config.payload.publicKey, VAPID.publicKey);
+  assert.equal(config.payload.subscriptions, 0);
+  assert.equal(config.payload.prefs.partnerMessage, true);
+
+  const pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const keys = {
+    p256dh: b64urlEncode(new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey))),
+    auth: b64urlEncode(crypto.getRandomValues(new Uint8Array(16))),
+  };
+  const endpoint = 'https://fcm.googleapis.com/fcm/send/test-phone';
+
+  assert.equal((await a.send('subscribe_push', { subscription: { endpoint: 'https://evil.example.com/x', keys } })).payload.code, 'bad_request');
+  assert.equal((await a.send('subscribe_push', { subscription: { endpoint, keys: { p256dh: 'AAAA', auth: keys.auth } } })).payload.code, 'bad_request');
+  assert.equal((await a.send('subscribe_push', {})).payload.code, 'bad_request');
+  assert.equal((await a.send('send_test_push')).payload.code, 'not_subscribed');
+
+  const ok = await a.send('subscribe_push', { subscription: { endpoint, keys }, userAgent: 'test' });
+  assert.deepEqual(ok.payload, { ok: true, subscriptions: 1 });
+  assert.equal((await a.send('subscribe_push', { subscription: { endpoint, keys } })).payload.subscriptions, 1); // same phone again
+  assert.equal((await a.send('get_push_config')).payload.subscriptions, 1);
+
+  const prefs = await a.send('update_notification_prefs', { reminder: false });
+  assert.equal(prefs.payload.prefs.reminder, false);
+  assert.equal((await a.send('update_notification_prefs', { bogus: true })).payload.code, 'bad_request');
+  assert.equal((await a.send('update_notification_prefs', { reminder: 'no' })).payload.code, 'bad_request');
+  assert.equal((await a.send('get_push_config')).payload.prefs.reminder, false);
+
+  const status = await (await fetch(`${BASE}/admin/status?token=${ADMIN}`)).json();
+  assert.equal(status.push.enabled, true);
+  assert.equal(status.push.subscriptions, 1);
+  assert.ok(!JSON.stringify(status).includes(endpoint)); // counts only
+
+  const removed = await a.send('unsubscribe_push', { endpoint });
+  assert.deepEqual(removed.payload, { ok: true, removed: true, subscriptions: 0 });
+
+  const stranger = await openPhone();
+  assert.equal((await stranger.send('subscribe_push', { subscription: { endpoint, keys } })).payload.code, 'not_signed_in');
+  assert.equal((await stranger.send('get_push_config')).payload.code, 'not_signed_in');
+  a.ws.close();
+  stranger.ws.close();
 });
 
 test('the server log never contains message text, tokens or passwords', opts, async () => {

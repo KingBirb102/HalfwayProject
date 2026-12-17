@@ -5,7 +5,8 @@
  * Used by:  main.js (route "/settings")
  * Depends:  dom.js, tzPicker.js, toast.js, actions.js, state.js, copy.js
  *
- * EXTENSION POINT (phase 3/4/5): new settings rows (notifications, mood, important days)
+ * (Notifications live in components/notificationSettings.js.)
+ * EXTENSION POINT (phase 3/4): new settings rows (mood, important days)
  * get added to the `blocks` list at the bottom of createSettings().
  */
 
@@ -24,6 +25,8 @@ import { renderMascot } from '../lib/mascot.js';
 import { clearToken } from '../socket.js';
 import { remove } from '../lib/storage.js';
 import { STORAGE_KEYS } from '../config.js';
+import { createNotificationSettings } from '../components/notificationSettings.js';
+import { forgetThisPhone } from '../lib/push.js';
 
 export function createSettings() {
   const snapshot = store.getState().server;
@@ -148,7 +151,9 @@ export function createSettings() {
     {
       class: 'btn btn--outline btn--wide settings__logout',
       type: 'button',
-      onClick: () => {
+      onClick: async () => {
+        logOutButton.disabled = true;
+        await forgetThisPhone(); // stop notifications for this account on this phone (does not wait long)
         clearToken();
         remove(STORAGE_KEYS.ONBOARDING);
         window.location.reload();
@@ -158,7 +163,7 @@ export function createSettings() {
   );
   const logOutBlock = h('div', { class: 'settings__block' }, logOutButton);
 
-  const blocks = [nameForm, zoneHolder, lookBlock, codeBlock, logOutBlock];
+  const blocks = [nameForm, zoneHolder, createNotificationSettings(), lookBlock, codeBlock, logOutBlock];
   return h(
     'main',
     { class: 'screen' },

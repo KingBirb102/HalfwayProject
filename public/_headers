@@ -8,7 +8,8 @@
 # temporarily delete the Content-Security-Policy line below to rule it out.
 #
 # Cache-Control: no-cache means "ask Cloudflare if the file changed before using your copy"
-# (cheap, and it avoids stale-file bugs because we have no service worker yet).
+# (cheap, and it avoids stale-file bugs). The service worker (sw.js) only does notifications and
+# caches nothing, so it doesn't change this. It is also checked for changes on every visit.
 
 /*
   X-Content-Type-Options: nosniff

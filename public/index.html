@@ -4,7 +4,7 @@
   Purpose: The one page. It loads the fonts, the stylesheets, and js/main.js, which builds everything.
   Notes:   - No inline scripts or styles (the server's Content-Security-Policy forbids them).
            - viewport-fit=cover + the apple-* tags make it look right when added to the iPhone home screen.
-           - There is NO service worker in phase 1 (phase 5 adds one for notifications).
+           - /sw.js is a service worker used ONLY for push notifications (no caching). main.js registers it.
 -->
 <html lang="en">
   <head>

@@ -30,6 +30,11 @@ import * as editMessage from './handlers/edit_message.js';
 import * as updateProfile from './handlers/update_profile.js';
 import * as setAnniversary from './handlers/set_anniversary.js';
 import * as listHistory from './handlers/list_history.js';
+import * as getPushConfig from './handlers/get_push_config.js';
+import * as subscribePush from './handlers/subscribe_push.js';
+import * as unsubscribePush from './handlers/unsubscribe_push.js';
+import * as updateNotificationPrefs from './handlers/update_notification_prefs.js';
+import * as sendTestPush from './handlers/send_test_push.js';
 import * as ping from './handlers/ping.js';
 
 // A Map (not a plain object) so odd type names like "__proto__" can never match.
@@ -48,6 +53,11 @@ const handlers = new Map([
   ['update_profile', updateProfile],
   ['set_anniversary', setAnniversary],
   ['list_history', listHistory],
+  ['get_push_config', getPushConfig],
+  ['subscribe_push', subscribePush],
+  ['unsubscribe_push', unsubscribePush],
+  ['update_notification_prefs', updateNotificationPrefs],
+  ['send_test_push', sendTestPush],
   ['ping', ping],
 ]);
 

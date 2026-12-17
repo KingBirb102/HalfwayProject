@@ -9,7 +9,8 @@
 
 import { config } from '../../config.js';
 import { ensureToday } from '../../services/daily.js';
-import { insertMessage } from '../../services/messages.js';
+import { insertMessage, getAnsweredUserIds } from '../../services/messages.js';
+import { notifyPartnerAnswered } from '../../services/push.js';
 import { AppError } from '../../lib/errors.js';
 import { cleanBody, cleanUuid, requireObject } from '../../lib/validate.js';
 import { broadcastToday } from '../broadcast.js';
@@ -31,6 +32,13 @@ export async function handle(ctx, rawPayload) {
   }
 
   const { row, created } = await insertMessage({ id, dailyId, userId: ctx.user.id, kind: 'answer', body });
-  if (created) await broadcastToday(ctx.user.coupleId);
+  if (created) {
+    // If the partner had answered already, this answer completes the pair: say "revealed".
+    const revealed = getAnsweredUserIds(dailyId).size >= 2;
+    notifyPartnerAnswered({
+      coupleId: ctx.user.coupleId, actorUserId: ctx.user.id, dailyId, revealed,
+    });
+    await broadcastToday(ctx.user.coupleId);
+  }
   return { type: 'ack', payload: { id: row.id, createdAt: new Date(row.created_at).toISOString() } };
 }

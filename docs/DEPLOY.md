@@ -100,6 +100,12 @@ Skip it if you don't need it. If you skip it, those addresses simply do not exis
 Anyone with the password can wipe the app, so don't share it. Web addresses can end up in
 browser history; change the secret if you worry about that.
 
+## 7b. Optional: push notifications
+
+Needs three settings: a public key and contact address (in `wrangler.jsonc`) and a private key
+(a Secret). Step by step in `docs/PUSH.md`, section "Switching it on". Without them the app
+works as before and just sends no notifications. (The phone side still has to be built.)
+
 ## 8. Moving over from Render (one-time cleanup)
 
 - Your accounts on the old Render address do not carry over; this is a brand new, empty

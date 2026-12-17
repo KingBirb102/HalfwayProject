@@ -18,11 +18,17 @@ It runs entirely on Cloudflare's free plan: no separate server, no separate data
 - Chat after the reveal, editing your own messages, "depth meter" while you type
 - Installable on an iPhone home screen (PWA), no app store
 
+## Push notifications
+
+New accounts are offered notifications on the Today screen, and Settings has the switches. They stay
+off until you add keys to the server (see `docs/PUSH.md`). The only service worker (`public/sw.js`) is
+for notifications; it caches nothing. On iPhone they only work from the Home Screen app.
+
 ## What is NOT in phase 1
 
 Custom questions, history, rerolls, important days, mood faces, widgets, push
-notifications. See `docs/ROADMAP.md` for where each one plugs in. There is deliberately
-**no service worker** yet (it comes with push in phase 5).
+notifications. See `docs/ROADMAP.md` for where each one plugs in. The only service worker is
+the one for push notifications; it caches nothing.
 
 ## Deploying
 
@@ -56,9 +62,10 @@ You do not need this to deploy. With Node 22 or newer installed:
 | `server/ws/` | WebSocket router and one handler file per message type |
 | `server/migrations/` | Numbered database setup steps, applied automatically |
 | `public/` | Everything the phone loads: HTML, CSS, plain JavaScript modules, icons, `_headers` |
+| `server/services/push.js`, `server/lib/webpush.js` | Push notifications: who gets what and when, and the encryption (`docs/PUSH.md`) |
 | `data/questions.json` | The question bank (see `docs/QUESTION_BANK.md`) |
 | `tests/` | `node --test` tests |
-| `tools/` | `build-pip.mjs`: writes Pip's SVG files and the character sheet from `public/js/lib/pip.js` |
+| `tools/` | `build-pip.mjs`: writes Pip's SVG files and the character sheet from `public/js/lib/pip.js`; `generate-vapid-keys.mjs`: makes the push keys |
 | `docs/` | Architecture, protocol, data model, design system, roadmap, deploy, debugging |
 
 ## Honest status

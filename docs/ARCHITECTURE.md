@@ -54,6 +54,8 @@ Ayden types an answer and taps send:
 | Who may see which message | `server/views.js` → `canViewerSeeMessage` |
 | Device token hashing | `server/lib/security.js` |
 | Email + password login | `server/services/couples.js` → `loginAccount` (handler `ws/handlers/login.js`) |
+| Push notifications (what, to whom, when) | `server/services/push.js` |
+| Push encryption + VAPID signing (no libraries) | `server/lib/webpush.js` |
 | Rate limits (saved so they survive sleep) | `server/lib/limiters.js`, numbers in `server/config.js` |
 | All database access | `server/db.js` (queries live in `server/services/`) |
 
@@ -69,6 +71,15 @@ The next message loads it again and runs the constructor in `hub.js`. So:
 - The phone's heartbeat is the plain text `ping`. Cloudflare answers `pong` without waking
   our code, so idle phones cost nothing and the Hub can sleep.
 
+## Push notifications
+
+Handlers that change the game (`choose_question`, `submit_answer`, `send_message`) call
+`notifyXxx()` in `services/push.js`, which only queues a note in memory. `hub.js` sends the phone
+its reply first and then calls `flushPushOutbox()`, so a slow push service never delays anyone.
+The Hub's alarm also runs `sweepPushes()` for time-based ones ("new question", reminders), and
+it keeps running every few minutes even when nobody is connected, as long as someone has
+notifications on. Details: `docs/PUSH.md`.
+
 ## Start-up
 
 Every time the Hub loads: bind the database → run any new migrations → load the question
@@ -78,7 +89,7 @@ the Hub stays up and `/healthz` reports `startupError`.
 ## Day rollover
 
 While at least one phone is connected, an alarm fires about once a minute and calls
-`ensureToday` for each connected couple. If the day changed, a new row is created and both
+`ensureToday` for each connected couple (and, when push is on, for every couple with a subscribed phone, every 5 minutes even if nobody is connected). If the day changed, a new row is created and both
 phones get `day_rolled`. Every request also checks the day itself, so a couple that opens
 the app after midnight always gets the new day.
 

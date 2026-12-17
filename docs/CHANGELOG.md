@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Push notifications: phone side (phase 5, part 2)
+- **New:** right after you create or join an account, the first time you reach Today, a sheet offers to turn on notifications (**Turn on** / **Not now**). It is asked once. On an iPhone opened in Safari (not the Home Screen app) it shows how to add the app to the Home Screen instead.
+- **New:** Settings has a **Notifications** block: turn them on or off for this phone, pick which of the five kinds you want, send yourself a test. Hidden if the server has no push keys.
+- **New:** `public/sw.js`, the first service worker. It only shows notifications and opens the app when tapped; it caches nothing.
+- The app re-sends its subscription each time it signs in (unless you turned notifications off), and **Log out** stops notifications on that phone.
+- Files: `js/lib/push.js`, `js/components/pushPrompt.js`, `js/components/notificationSettings.js`, plus styles in `css/components.css`.
+
+### Push notifications: back end (phase 5, part 1)
+- **New:** the server can send Web Push notifications (iPhone home-screen app, Android Chrome, desktop). Five kinds: new question, "partner picked", "partner answered" (your turn / revealed), chat message, and a once-a-day reminder. No text from questions, answers or chat is ever put in a push. Per-person on/off for each kind. Full description in `docs/PUSH.md`.
+- New messages: `get_push_config`, `subscribe_push`, `unsubscribe_push`, `update_notification_prefs`, `send_test_push` (see `docs/PROTOCOL.md`). New error codes `push_unavailable`, `not_subscribed`.
+- New migration `004_push` (tables `push_subscriptions`, `notification_prefs`, `push_log`).
+- Encryption and signing are written with Web Crypto only (`server/lib/webpush.js`), tested against RFC 8291's example. `node tools/generate-vapid-keys.mjs` makes the keys.
+- The Hub's alarm now also runs while nobody is connected (every 5 minutes) if anyone has notifications on, so "new question" and reminders go out on time. Quiet hours (22:00 to 08:00 for the receiver) hold those two back.
+- Off by default: set `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` and the secret `VAPID_PRIVATE_KEY` to switch it on. `/admin/status` now shows push counts.
+
 ### Main tabs in the new look, and a look switch
 - Today, Messages and Settings now share the startup look: Fraunces, violet pill buttons and fields, rounded cards instead of paper slips, the HalfWay logo, a Pip above each heading. All of it lives in `public/css/look-new.css`; the colours and fonts come from the same token swap as the startup (`startup.css`).
 - Settings has a new "Look" block: Soft violet (new) or Classic dark (the original). It is saved on that phone only (`lib/look.js`, localStorage key `halfway.look`), nothing goes to the server. The startup screens always use the new look.

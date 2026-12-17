@@ -41,6 +41,28 @@ export const config = {
   // ---- WebSocket ----------------------------------------------------
   MAX_WS_PAYLOAD_BYTES: 16 * 1024, // bigger messages are refused and the socket is closed
 
+  // ---- Push notifications (see docs/PUSH.md) -------------------------
+  PUSH_ENDPOINT_HOST_SUFFIXES: [
+    // A phone gives us the address to POST to, so we only ever talk to the real push
+    // services (otherwise a signed-in person could make our server call any website).
+    'fcm.googleapis.com', // Chrome / Android
+    'push.apple.com', // Safari / iPhone (web.push.apple.com)
+    'push.services.mozilla.com', // Firefox
+    'notify.windows.com', // Edge
+  ],
+  PUSH_MAX_SUBSCRIPTIONS_PER_USER: 5, // phones, tablets, browsers. The oldest is dropped beyond this.
+  PUSH_MAX_FAILURES: 8, // delete a subscription after this many failed sends in a row
+  PUSH_SWEEP_MS: 5 * 60 * 1000, // how often the Hub wakes to send time-based pushes when nobody is connected
+  PUSH_TTL_SECONDS: 4 * 60 * 60, // how long a push service may hold a message for a switched-off phone
+  PUSH_SEND_TIMEOUT_MS: 10 * 1000,
+  PUSH_RETRY_DELAY_MS: 1500, // one retry after a network error or a 5xx from the push service
+  PUSH_SKIP_IF_CONNECTED: false, // true = no push to someone who has the app open right now
+  PUSH_QUIET_HOURS: { startHour: 22, endHour: 8 }, // local time of the RECEIVER; holds back "new question" and reminders
+  PUSH_NEW_QUESTION_MAX_AGE_MS: 20 * 60 * 60 * 1000, // never announce a day that is already this old
+  PUSH_REMINDER_AFTER_MS: 3 * 60 * 60 * 1000, // partner answered this long ago and you haven't: one gentle nudge
+  PUSH_LOG_KEEP_DAYS: 30,
+  PUSH_TEST_COOLDOWN_MS: 30 * 1000, // per person, for the "send me a test notification" button
+
   // ---- Categories (slug -> display name) ----------------------------
   CATEGORIES: [
     { slug: 'getting-to-know-you', name: 'Getting to Know You Better' },

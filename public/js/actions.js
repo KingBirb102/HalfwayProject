@@ -11,14 +11,18 @@
 import * as socket from './socket.js';
 import * as store from './state.js';
 import { newId } from './lib/uuid.js';
+import { writeText } from './lib/storage.js';
+import { STORAGE_KEYS } from './config.js';
 
 // ---- account --------------------------------------------------------
 export async function createCouple(input) {
   await socket.request('create_couple', input); // auth_ok handled inside socket.js
+  writeText(STORAGE_KEYS.PUSH_PROMPT, 'pending'); // components/pushPrompt.js asks about notifications on the Today screen
 }
 
 export async function joinCouple(input) {
   await socket.request('join_couple', input);
+  writeText(STORAGE_KEYS.PUSH_PROMPT, 'pending');
 }
 
 /** Log in on this phone with email + password. Signs out the phone that was signed in before. */

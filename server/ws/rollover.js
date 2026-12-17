@@ -14,8 +14,12 @@
 import { ensureToday } from '../services/daily.js';
 import { connectedCoupleIds } from './registry.js';
 
-export function checkRollover(now = new Date()) {
-  for (const coupleId of connectedCoupleIds()) {
+/**
+ * `alsoCoupleIds` lets the Hub keep days current for couples who are NOT connected but have
+ * subscribed phones, so "new question" pushes can go out at the right moment (see services/push.js).
+ */
+export function checkRollover(now = new Date(), alsoCoupleIds = []) {
+  for (const coupleId of new Set([...connectedCoupleIds(), ...alsoCoupleIds])) {
     try {
       ensureToday(coupleId, now);
     } catch (err) {

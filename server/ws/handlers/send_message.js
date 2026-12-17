@@ -13,6 +13,7 @@ import { ensureToday } from '../../services/daily.js';
 import { insertMessage, getAnsweredUserIds } from '../../services/messages.js';
 import { AppError } from '../../lib/errors.js';
 import { cleanBody, cleanUuid, requireObject } from '../../lib/validate.js';
+import { notifyPartnerMessage } from '../../services/push.js';
 import { broadcastMessage } from '../broadcast.js';
 
 export const requiresAuth = true;
@@ -36,6 +37,9 @@ export async function handle(ctx, rawPayload) {
   }
 
   const { row, created } = await insertMessage({ id, dailyId, userId: ctx.user.id, kind: 'chat', body });
-  if (created) await broadcastMessage(ctx.user.coupleId, 'message_new', row);
+  if (created) {
+    notifyPartnerMessage({ coupleId: ctx.user.coupleId, actorUserId: ctx.user.id, dailyId });
+    await broadcastMessage(ctx.user.coupleId, 'message_new', row);
+  }
   return { type: 'ack', payload: { id: row.id, createdAt: new Date(row.created_at).toISOString() } };
 }

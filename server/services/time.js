@@ -65,6 +65,11 @@ export function dateKeyInZone(timeZone, date = new Date()) {
   return `${pad(p.year, 4)}-${pad(p.month)}-${pad(p.day)}`;
 }
 
+/** The hour of day (0-23) on the wall clock in a time zone. Used for quiet hours. */
+export function localHour(timeZone, date = new Date()) {
+  return readParts(isValidTimeZone(timeZone) ? timeZone : 'UTC', date).hour;
+}
+
 /**
  * THE DAY-KEY RULE
  * ----------------

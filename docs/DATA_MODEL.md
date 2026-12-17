@@ -11,6 +11,9 @@ records them in `schema_migrations`.
 couples 1 ──< users (max 2 per couple)
 couples 1 ──< daily_questions >── 1 questions
 daily_questions 1 ──< messages >── 1 users
+users 1 ──< push_subscriptions (one per phone/browser)
+users 1 ── 1 notification_prefs (optional; no row = everything on)
+users 1 ──< push_log (which notifications were already handled)
 meta: small key/value notes (question-file fingerprint, saved rate-limit lockouts)
 ```
 
@@ -37,6 +40,14 @@ meta: small key/value notes (question-file fingerprint, saved rate-limit lockout
 **messages**: `kind` is `answer` or `chat`. A partial unique index allows only one `answer` per person per day. Order is SQLite's built-in `rowid` (counts up as rows are added). `id` is supplied by the phone (UUID) so retries are idempotent. `deleted_at` is reserved; deleting is out of scope.
 
 **meta**: `key`, `value`. Keys in use: `questions_fingerprint` (so the question file is only rewritten when it changes) and `limiters` (rate-limit lockouts, so they survive the Hub sleeping).
+
+**push_subscriptions** (migration `004_push`): `id`, `user_id`, `endpoint` (unique; the push service address for one install), `p256dh` + `auth` (the keys used to encrypt for it), `user_agent`, `created_at`, `last_success_at`, `failure_count`. A person keeps at most 5; subscribing again from the same phone refreshes the row, and if someone else signs in on that phone it moves to them. Deleted when a send gets 404/410 or fails 8 times in a row.
+
+**notification_prefs**: `user_id` plus one 1/0 column per kind (`new_question`, `question_chosen`, `partner_answered`, `partner_message`, `reminder`). A missing row means all on.
+
+**push_log**: `(user_id, kind, ref)` is the primary key, `ref` being the day's id. A row means "this notification was already sent or deliberately skipped", written before sending so nothing goes out twice. Rows older than 30 days are deleted by the sweep.
+
+See `docs/PUSH.md`.
 
 ## Day key
 

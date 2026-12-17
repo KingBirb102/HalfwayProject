@@ -67,4 +67,6 @@ export const STORAGE_KEYS = {
   TOKEN: 'halfway.token',
   ONBOARDING: 'halfway.onboarding',
   DRAFT_PREFIX: 'halfway.draft.',
+  PUSH_PROMPT: 'halfway.pushPrompt', // 'pending' right after sign-up, 'done' once we have asked (or no need to)
+  PUSH_OPTOUT: 'halfway.pushOptOut', // '1' if this phone's notifications were switched off in Settings
 };
