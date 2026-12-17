@@ -149,7 +149,7 @@ export const copy = {
     pickedByMe: 'You picked this one',
     pickedBy: (name) => `${name} picked this one`,
     answeringLede: (name) => `Take your time. ${name} can't see it until they answer too.`,
-    chatDivider: 'Now talk about it',
+    chatDivider: 'You can also continue the conversation below!',
     sealedTitle: (name) => `${name}'s answer is sealed`,
     sealedLine: (name) => `waiting on ${name}... probably thinking about it.`,
     sealedChatNote: (name) => `${name} will see anything you write here once they answer.`,
@@ -219,7 +219,7 @@ export const copy = {
 
   settings: {
     title: 'Settings',
-    lede: 'Just the essentials, for now.',
+    lede: '',
     open: 'Open settings',
     name: 'Your name',
     saveName: 'Save name',
@@ -230,7 +230,7 @@ export const copy = {
     code: 'Couple code',
     done: 'Done',
     logOut: 'Log out',
-    nameNote: 'Your name is also part of how you sign back in on a new phone.',
+    nameNote: '',
     look: 'Look',
     lookNew: 'Soft violet',
     lookNewLine: 'The new look',
