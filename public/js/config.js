@@ -69,4 +69,5 @@ export const STORAGE_KEYS = {
   DRAFT_PREFIX: 'halfway.draft.',
   PUSH_PROMPT: 'halfway.pushPrompt', // 'pending' right after sign-up, 'done' once we have asked (or no need to)
   PUSH_OPTOUT: 'halfway.pushOptOut', // '1' if this phone's notifications were switched off in Settings
+  INSTALL_DISMISSED: 'halfway.installDismissed', // session flag once the mobile-web home-screen guide is dismissed
 };

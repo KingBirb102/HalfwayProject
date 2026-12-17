@@ -16,7 +16,7 @@
  *   sign up, creator: welcome > name > choice > timezone > account > together > share > [a2hs] > finish
  *   sign up, joiner:  welcome > name > choice > code > timezone > account > [together] > [a2hs] > finish
  *   log in:           welcome > login   (a separate path for someone who already has an account)
- *   ([a2hs] only on iPhone Safari.)
+ *   ([a2hs] only on mobile browsers not yet added to the home screen and not yet dismissed.)
  *
  * WHEN THE ACCOUNT IS CREATED, and why it isn't at "choice":
  * the server needs your email, password and time zone to create you, so we collect everything
@@ -42,17 +42,15 @@ import { createTzPicker } from '../components/tzPicker.js';
 import { showToast } from '../components/toast.js';
 import * as actions from '../actions.js';
 import * as store from '../state.js';
+import { buildInstallGuideContent } from './installGuide.js';
+import { dismissInstallGuide, shouldShowInstallGuide } from '../lib/install.js';
 
 const PROGRESS_HIDDEN_ON = new Set(['welcome', 'finish', 'login']);
 const NO_BACK_ON = new Set(['welcome', 'a2hs', 'finish']);
 
-/** True on iPhone/iPad Safari when NOT yet added to the home screen. */
+/** True on mobile browsers when NOT yet added to the home screen and not yet dismissed. */
 export function shouldShowHomeScreenGuide() {
-  const ua = navigator.userAgent || '';
-  const isIos = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isOtherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
-  const standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-  return isIos && !isOtherBrowser && !standalone;
+  return shouldShowInstallGuide();
 }
 
 /** @param {{onDone: () => void}} options */
@@ -653,23 +651,21 @@ export function createOnboarding({ onDone }) {
       };
     },
 
-    // Picture: a phone with the "Add to Home Screen" sheet. Words: left. Numbered steps.
+    // Picture: a phone with the "Add to Home Screen" sheet. Sliding iPhone/Android switch. Numbered steps.
     a2hs() {
-      const phone = h(
-        'div',
-        { class: 'a2hs', 'aria-hidden': 'true' },
-        h('div', { class: 'a2hs__phone' }, h('div', { class: 'a2hs__page' }), h('div', { class: 'a2hs__bar' }, h('span', { class: 'a2hs__share' }, icon('share', { size: 20 })))),
-        h('div', { class: 'a2hs__sheet' }, h('span', { class: 'a2hs__row' }, 'Add to Home Screen'), h('span', { class: 'a2hs__row a2hs__row--dim' }, 'Add Bookmark')),
-      );
-      const steps = h('ol', { class: 'a2hs__steps' }, h('li', {}, copy.a2hs.step1), h('li', {}, copy.a2hs.step2));
+      const { hero, body } = buildInstallGuideContent();
+      const advance = () => {
+        dismissInstallGuide();
+        next();
+      };
       return {
         el: layout({
           variant: 'phone',
-          hero: phone,
+          hero,
           title: copy.a2hs.title,
           lede: copy.a2hs.lede,
-          body: [steps],
-          actions: [primary(copy.a2hs.done, next), quiet(copy.a2hs.next, next)],
+          body,
+          actions: [primary(copy.a2hs.done, advance), quiet(copy.a2hs.next, advance)],
         }),
       };
     },

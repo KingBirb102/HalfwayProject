@@ -173,6 +173,8 @@
   .envelope__letter { transition: none; }
   .sealed.is-open .envelope { opacity: 0; transition: opacity var(--dur-3) linear; }
   .progress__seg::after { transition: none; }
+  .platform-toggle__thumb,
+  .platform-toggle__btn { transition: none; }
   .option { transition: opacity var(--dur-2) linear; }
   .option.is-leaving { transform: none; }
   .btn:active,

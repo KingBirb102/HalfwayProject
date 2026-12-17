@@ -23,7 +23,9 @@ import * as socket from './socket.js';
 import { defineRoute, mountRouter, navigate, resolve, registerTab, currentRoute } from './router.js';
 import { mountToastRoot, showToast } from './components/toast.js';
 import { createSplash, createWakeScreen } from './screens/wake.js';
+import { createInstallGuideScreen } from './screens/installGuide.js';
 import { createOnboarding } from './screens/onboarding.js';
+import { dismissInstallGuide, shouldShowInstallGuide } from './lib/install.js';
 import { createToday } from './screens/today.js';
 import { createHistory } from './screens/history.js';
 import { createSettings } from './screens/settings.js';
@@ -62,10 +64,10 @@ async function goToToday() {
 function readyForPushPrompt() {
   const state = store.getState();
   const unfinishedSignUp = readJson(STORAGE_KEYS.ONBOARDING, null)?.accountCreated === true;
-  return state.auth === 'signed_in' && Boolean(state.server) && !state.onboardingActive && !unfinishedSignUp && currentRoute() === '/';
+  return !overlayKind && state.auth === 'signed_in' && Boolean(state.server) && !state.onboardingActive && !unfinishedSignUp && currentRoute() === '/';
 }
 
-// ---- overlays (splash / waking) ----------------------------------------
+// ---- overlays (splash / waking / mobile-web install guide) -------------
 let overlayKind = null;
 let overlayEl = null;
 
@@ -78,7 +80,15 @@ function setOverlay(kind) {
   overlay.hidden = !kind;
   app.classList.toggle('has-overlay', Boolean(kind)); // startup.css hides the screen underneath
   if (!kind) return;
-  overlayEl = kind === 'wake' ? createWakeScreen() : createSplash();
+  if (kind === 'wake') overlayEl = createWakeScreen();
+  else if (kind === 'install') {
+    overlayEl = createInstallGuideScreen({
+      onContinue: () => {
+        dismissInstallGuide();
+        onState(store.getState());
+      },
+    });
+  } else overlayEl = createSplash();
   overlay.append(overlayEl);
 }
 
@@ -86,15 +96,18 @@ function setOverlay(kind) {
 let lastNotice = null;
 
 function onState(state) {
-  // 0. The look. The startup screens (signed out, the first steps, splash, waking) get their own
-  //    palette and fonts (see css/startup.css). The main tabs keep the main look.
+  // 0. The look. The startup screens (signed out, the first steps, splash, waking, install guide) get
+  //    their own palette and fonts (see css/startup.css). The main tabs keep the main look.
+  const waking = state.connection === 'waking' && !state.server;
+  const showInstall = !waking && shouldShowInstallGuide();
   const unfinishedSignUp = readJson(STORAGE_KEYS.ONBOARDING, null)?.accountCreated === true;
-  const startup = state.auth !== 'signed_in' || state.onboardingActive === true || unfinishedSignUp;
+  const startup = state.auth !== 'signed_in' || state.onboardingActive === true || unfinishedSignUp || showInstall;
   app.classList.toggle('is-startup', startup);
   syncThemeColour(startup); // the browser's top bar matches the screen (see lib/look.js)
 
-  // 1. Overlays. The waking screen wins; the splash only shows before we know anything.
-  if (state.connection === 'waking' && !state.server) setOverlay('wake');
+  // 1. Overlays. Waking wins; mobile-web install guide shows before entering the app; splash covers unknown auth.
+  if (waking) setOverlay('wake');
+  else if (showInstall) setOverlay('install');
   else if (state.auth === 'unknown') setOverlay('splash');
   else setOverlay(null);
 

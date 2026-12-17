@@ -97,9 +97,30 @@ export const copy = {
 
   a2hs: {
     title: 'Put us on your home screen',
-    lede: "It opens faster, fills the whole screen, and feels like a real app. It's also the only way to get notifications later.",
-    step1: 'Tap the share button in Safari',
-    step2: 'Choose "Add to Home Screen"',
+    lede: "It opens faster, fills the whole screen, and feels like a real app. On iPhone, it's also needed for notifications.",
+    toggleLabel: 'Choose your phone',
+    platforms: {
+      iphone: {
+        label: 'iPhone',
+        sheetPrimary: 'Add to Home Screen',
+        sheetSecondary: 'Add Bookmark',
+        steps: [
+          'Open this page in Safari and tap the Share button at the bottom.',
+          'Scroll down and choose "Add to Home Screen".',
+          'Tap "Add", then open Halfway from your home screen.',
+        ],
+      },
+      android: {
+        label: 'Android',
+        sheetPrimary: 'Add to home screen',
+        sheetSecondary: 'Add to bookmarks',
+        steps: [
+          'Open this page in Chrome and tap the ⋮ menu at the top right.',
+          'Tap "Add to home screen" or "Install app".',
+          'Tap "Install", then open Halfway from your home screen.',
+        ],
+      },
+    },
     next: "I'll do it later",
     done: 'Done, continue',
   },
