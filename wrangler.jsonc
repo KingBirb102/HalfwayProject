@@ -33,7 +33,7 @@
   // never in this file. Leave these empty and the app simply sends no notifications.
   "vars": {
     "VAPID_PUBLIC_KEY": "BCifZo9iO-CdkHRSwklC2VfLIrwmsGpnCde6wdjMtH9-WrXAqp34uh-w5Jq4hz0ZDfYemPlMNoo8z7vRor1heMQ",
-    "VAPID_SUBJECT": "avn2148@g.rit.edu"
+    "VAPID_SUBJECT": "mailto:avn2148@g.rit.edu"
   },
 
   // Lets you read logs in the Cloudflare dashboard (Workers & Pages > halfway > Logs).
