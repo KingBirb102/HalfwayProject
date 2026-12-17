@@ -43,9 +43,9 @@ meta: small key/value notes (question-file fingerprint, saved rate-limit lockout
 
 **push_subscriptions** (migration `004_push`): `id`, `user_id`, `endpoint` (unique; the push service address for one install), `p256dh` + `auth` (the keys used to encrypt for it), `user_agent`, `created_at`, `last_success_at`, `failure_count`. A person keeps at most 5; subscribing again from the same phone refreshes the row, and if someone else signs in on that phone it moves to them. Deleted when a send gets 404/410 or fails 8 times in a row.
 
-**notification_prefs**: `user_id` plus one 1/0 column per kind (`new_question`, `question_chosen`, `partner_answered`, `partner_message`, `reminder`). A missing row means all on.
+**notification_prefs**: `user_id` plus one 1/0 column per setting (`partner_message`, `reminder`). A missing row means both on. Migration `005_push_simplify` rebuilt this table down to just these two columns (it originally had three more, since folded into `partner_message`).
 
-**push_log**: `(user_id, kind, ref)` is the primary key, `ref` being the day's id. A row means "this notification was already sent or deliberately skipped", written before sending so nothing goes out twice. Rows older than 30 days are deleted by the sweep.
+**push_log**: `(user_id, kind, ref)` is the primary key. `kind` is always `reminder` (the only one that ever needs this -- `partner_message` fires every time, with no dedupe). `ref` is the day's id plus which of the three reminder triggers it was (`<dailyId>:1600`, `<dailyId>:2045` or `<dailyId>:partner3h`), so each of the three can fire once a day independently. A row means "this one was already sent", written before sending so nothing goes out twice. Rows older than 30 days are deleted by the sweep.
 
 See `docs/PUSH.md`.
 

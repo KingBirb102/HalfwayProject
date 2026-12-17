@@ -57,23 +57,21 @@ export const config = {
   PUSH_SEND_TIMEOUT_MS: 10 * 1000,
   PUSH_RETRY_DELAY_MS: 1500, // one retry after a network error or a 5xx from the push service
   PUSH_SKIP_IF_CONNECTED: false, // true = no push to someone who has the app open right now
-  PUSH_QUIET_HOURS: { startHour: 22, endHour: 8 }, // local time of the RECEIVER; holds back "new question" and reminders
-  PUSH_NEW_QUESTION_MAX_AGE_MS: 20 * 60 * 60 * 1000, // never announce a day that is already this old
-  PUSH_REMINDER_AFTER_MS: 3 * 60 * 60 * 1000, // partner answered this long ago and you haven't: one gentle nudge
+  PUSH_REMINDER_AFTER_MS: 3 * 60 * 60 * 1000, // partner answered this long ago and you still haven't: one gentle nudge
+  PUSH_REMINDER_FIXED_EXCLUDE_MIN: 30, // the partner-answered reminder stays quiet within this many minutes of 4:00pm or 8:45pm (those two already cover it)
   PUSH_LOG_KEEP_DAYS: 30,
   PUSH_TEST_COOLDOWN_MS: 30 * 1000, // per person, for the "send me a test notification" button
 
   // ---- Categories (slug -> display name) ----------------------------
   CATEGORIES: [
-    { slug: 'basic', name: 'Basic' },
+    { slug: 'getting-to-know-you', name: 'Getting to Know You Better' },
     { slug: 'connection', name: 'Connection' },
     { slug: 'long-distance', name: 'Long Distance' },
-    { slug: 'random', name: 'Random' },
+    { slug: 'fun-random', name: 'Fun & Random' },
     { slug: 'future', name: 'Future' },
     { slug: 'communication', name: 'Communication' },
     { slug: 'important', name: 'Important' },
     { slug: 'everyday-life', name: 'Everyday Life' },
-    { slug: 'sex', name: 'Sex & Intimacy' },
   ],
 };
 

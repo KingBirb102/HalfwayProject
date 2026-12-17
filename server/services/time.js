@@ -65,9 +65,15 @@ export function dateKeyInZone(timeZone, date = new Date()) {
   return `${pad(p.year, 4)}-${pad(p.month)}-${pad(p.day)}`;
 }
 
-/** The hour of day (0-23) on the wall clock in a time zone. Used for quiet hours. */
+/** The hour of day (0-23) on the wall clock in a time zone. */
 export function localHour(timeZone, date = new Date()) {
   return readParts(isValidTimeZone(timeZone) ? timeZone : 'UTC', date).hour;
+}
+
+/** Minutes since local midnight (0-1439) on the wall clock in a time zone. Used for the reminder times. */
+export function localMinutesOfDay(timeZone, date = new Date()) {
+  const parts = readParts(isValidTimeZone(timeZone) ? timeZone : 'UTC', date);
+  return parts.hour * 60 + parts.minute;
 }
 
 /**

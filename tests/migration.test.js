@@ -72,7 +72,7 @@ test('migration 002 wipes old couples and messages, keeps the questions, and dro
 
   // 6. Running again changes nothing.
   runMigrations();
-  assert.equal(all('SELECT id FROM schema_migrations').length, 4);
+  assert.equal(all('SELECT id FROM schema_migrations').length, 5);
 
   // 7. Migration 003 gave a leftover 8-character code a new 4-character one from the alphabet,
   //    and left a 4-character code alone. (Run its statement by hand: 002 had wiped the old rows.)

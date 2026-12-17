@@ -683,6 +683,14 @@ input[type='search']::-webkit-search-cancel-button {
 .btn--outline:active {
   background: var(--plum-wash);
 }
+.btn--pill {
+  border-radius: var(--r-pill);
+  background: var(--stone-fill);
+  color: var(--plum-ink);
+}
+.btn--pill:active {
+  background: var(--plum-wash);
+}
 
 /* ---- Notifications: the switch rows (Settings) and the first-time sheet ------------------------ */
 .notify {

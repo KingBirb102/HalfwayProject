@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Push notifications: simplified to two settings (phase 5, part 3)
+- **Changed:** down from five settings to two: **partnerMessage** ("{name} sends a message") covers your
+  partner picking the question, answering it, or sending a chat message -- it fires every single time,
+  instantly, with no quiet hours. **reminder** ("A reminder if you haven't answered yet") now fires at up to
+  three independent points in your own local day: 4:00pm, 8:45pm, and 3+ hours after your partner answers (the
+  third stays quiet within 30 minutes of the other two, since those already cover that window).
+  Quiet hours and the "new question" push are gone.
+- New migration `005_push_simplify` folds the three retired settings into `partnerMessage` for everyone.
+- Settings: the "Send a test notification" button is now a pill, to the right of **Turn off notifications**
+  (renamed from "Turn off on this phone").
+
 ### Push notifications: phone side (phase 5, part 2)
 - **New:** right after you create or join an account, the first time you reach Today, a sheet offers to turn on notifications (**Turn on** / **Not now**). It is asked once. On an iPhone opened in Safari (not the Home Screen app) it shows how to add the app to the Home Screen instead.
 - **New:** Settings has a **Notifications** block: turn them on or off for this phone, pick which of the five kinds you want, send yourself a test. Hidden if the server has no push keys.

@@ -31,7 +31,7 @@ import { setSocketSource, allSockets, connectedCoupleIds, userOf } from './ws/re
 import { broadcastState } from './ws/broadcast.js';
 import { checkRollover } from './ws/rollover.js';
 import {
-  configurePush, setConnectedUsersSource, sweepCouple, sweepPushes, flushPushOutbox,
+  configurePush, setConnectedUsersSource, sweepPushes, flushPushOutbox,
   couplesWithSubscribers, hasAnySubscribers, pushStatus, pushCounts,
 } from './services/push.js';
 
@@ -49,10 +49,7 @@ export class Hub extends DurableObject {
 
     // 2. Tell the websocket code how to list open sockets, and what to do on a new day.
     setSocketSource(() => ctx.getWebSockets());
-    setDayCreatedHook((coupleId) => {
-      broadcastState(coupleId, 'day_rolled');
-      sweepCouple(coupleId); // a new day: queue the "new question" push (held back during quiet hours)
-    });
+    setDayCreatedHook((coupleId) => broadcastState(coupleId, 'day_rolled'));
 
     // 2b. Push notifications switch on only if the three VAPID settings exist (docs/PUSH.md).
     //     Without them the app works exactly as before and just never sends a push.
@@ -155,7 +152,7 @@ export class Hub extends DurableObject {
     checkRollover(new Date(), subscribed); // new day rows (connected couples, and subscribed ones)
     if (pushStatus().enabled) {
       await Promise.resolve(); // let the new-day hooks finish first
-      sweepPushes(); // reminders, and any "new question" that was waiting for quiet hours to end
+      sweepPushes(); // the reminder's time-based triggers (see services/push.js)
       await flushPushOutbox();
     }
     const delay = this.nextAlarmDelayMs();

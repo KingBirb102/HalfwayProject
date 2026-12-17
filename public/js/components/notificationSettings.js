@@ -15,7 +15,7 @@ import { showToast } from './toast.js';
 import * as push from '../lib/push.js';
 import * as store from '../state.js';
 
-const KIND_ORDER = ['newQuestion', 'questionChosen', 'partnerAnswered', 'partnerMessage', 'reminder'];
+const KIND_ORDER = ['partnerMessage', 'reminder'];
 
 export function createNotificationSettings() {
   const body = h('div', { class: 'notify' }, h('p', { class: 'field-note' }, copy.push.loading));
@@ -59,7 +59,7 @@ export function createNotificationSettings() {
       parts.push(h('p', { class: 'field-note' }, copy.push.denied));
     } else if (status.subscribed) {
       const off = h('button', { class: 'btn btn--outline btn--small', type: 'button' }, copy.push.turnOff);
-      const test = h('button', { class: 'btn btn--quiet btn--small', type: 'button' }, copy.push.test);
+      const test = h('button', { class: 'btn btn--quiet btn--small btn--pill', type: 'button' }, copy.push.test);
       off.addEventListener('click', async () => {
         off.disabled = true;
         try {
@@ -82,8 +82,7 @@ export function createNotificationSettings() {
       parts.push(
         h('p', { class: 'field-note' }, copy.push.statusOn),
         h('div', { class: 'notify__switches' }, KIND_ORDER.map((name) => toggleRow(name, status))),
-        h('p', { class: 'field-note' }, copy.push.quietNote),
-        h('div', { class: 'notify__buttons' }, test, off),
+        h('div', { class: 'notify__buttons' }, off, test),
       );
     } else {
       const on = h('button', { class: 'btn btn--small', type: 'button' }, copy.push.turnOn);

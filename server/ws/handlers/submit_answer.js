@@ -10,7 +10,7 @@
 import { config } from '../../config.js';
 import { ensureToday } from '../../services/daily.js';
 import { insertMessage, getAnsweredUserIds } from '../../services/messages.js';
-import { notifyPartnerAnswered } from '../../services/push.js';
+import { notifyPartner } from '../../services/push.js';
 import { AppError } from '../../lib/errors.js';
 import { cleanBody, cleanUuid, requireObject } from '../../lib/validate.js';
 import { broadcastToday } from '../broadcast.js';
@@ -35,8 +35,8 @@ export async function handle(ctx, rawPayload) {
   if (created) {
     // If the partner had answered already, this answer completes the pair: say "revealed".
     const revealed = getAnsweredUserIds(dailyId).size >= 2;
-    notifyPartnerAnswered({
-      coupleId: ctx.user.coupleId, actorUserId: ctx.user.id, dailyId, revealed,
+    notifyPartner({
+      coupleId: ctx.user.coupleId, actorUserId: ctx.user.id, dailyId, action: 'answered', revealed,
     });
     await broadcastToday(ctx.user.coupleId);
   }

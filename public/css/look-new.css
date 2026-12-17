@@ -103,6 +103,18 @@ html[data-look='new'] #app:not(.is-startup) .btn--quiet {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* A quiet button that is ALSO a pill (the "send a test notification" button) stays a filled
+   pill here too, instead of the plain underlined text .btn--quiet normally becomes. */
+html[data-look='new'] #app:not(.is-startup) .btn--quiet.btn--pill {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  box-shadow: var(--rim);
+  text-decoration: none;
+  font-weight: 700;
+}
+html[data-look='new'] #app:not(.is-startup) .btn--quiet.btn--pill:active {
+  background: rgba(255, 255, 255, 0.18);
+}
 html[data-look='new'] #app:not(.is-startup) .btn[disabled] {
   opacity: 0.55;
   box-shadow: var(--rim);

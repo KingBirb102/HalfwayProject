@@ -9,7 +9,7 @@
 
 import { chooseQuestion } from '../../services/daily.js';
 import { cleanUuid, cleanQuestionId, requireObject } from '../../lib/validate.js';
-import { notifyQuestionChosen } from '../../services/push.js';
+import { notifyPartner } from '../../services/push.js';
 import { broadcastToday } from '../broadcast.js';
 
 export const requiresAuth = true;
@@ -23,7 +23,9 @@ export async function handle(ctx, rawPayload) {
     dailyId,
     questionId: cleanQuestionId(payload.questionId),
   });
-  notifyQuestionChosen({ coupleId: ctx.user.coupleId, actorUserId: ctx.user.id, dailyId }); // push, sent after the reply (hub.js)
+  notifyPartner({
+    coupleId: ctx.user.coupleId, actorUserId: ctx.user.id, dailyId, action: 'chosen',
+  }); // push, sent after the reply (hub.js)
   await broadcastToday(ctx.user.coupleId); // both phones update live
   return { type: 'ack', payload: { ok: true } };
 }

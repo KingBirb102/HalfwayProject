@@ -7,15 +7,14 @@
  *           hub.js (flush after each message, the time-based sweep from the alarm).
  * Depends:  db.js, config.js, lib/webpush.js, services/time.js
  *
- * THE FOUR KINDS OF NOTIFICATION (each can be switched off per person in notification_prefs)
- *   new_question      a new day's question is ready, nobody has picked yet. Time-based (found by
- *                     the sweep), held back during quiet hours, sent to both people.
- *   question_chosen   your partner picked today's question. Event-based, to the partner only.
- *   partner_answered  your partner answered (says "your turn", or "revealed" if you had already
- *                     answered). Event-based, to the partner only.
- *   partner_message   a chat message. Event-based. Many in a row replace each other on the phone.
- *   reminder          your partner answered a few hours ago and you have not. Time-based, once per
- *                     day, held back during quiet hours.
+ * THE TWO KINDS OF NOTIFICATION (each can be switched off per person in notification_prefs)
+ *   partner_message   your partner picked today's question, answered it, or sent a chat message.
+ *                     Event-based, to the partner only, every single time -- no quiet hours, no
+ *                     "only once". A new one replaces an older one still on screen.
+ *   reminder          you have not finished (answered) today's question yet. Time-based, from the
+ *                     Hub's alarm, at up to three points in your day (see sweepCouple below).
+ *                     Nothing about quiet hours here: the three times are themselves chosen to be
+ *                     reasonable hours, and they can each fire independently, same day.
  *
  * PRIVACY: a push passes through Apple's / Google's servers (encrypted, but they see that it
  * exists and when). We never put a question, answer or message in it, only "Lynn answered".
@@ -35,7 +34,7 @@ import {
 import { config } from '../config.js';
 import { AppError } from '../lib/errors.js';
 import { b64urlDecode, isValidPublicKey, sendWebPush } from '../lib/webpush.js';
-import { localHour } from './time.js';
+import { localMinutesOfDay } from './time.js';
 
 // ---------- Runtime settings (filled in by hub.js from Cloudflare variables/secrets) ----------
 
@@ -168,16 +167,10 @@ function listSubscriptions(userId) {
 // ---------- Preferences -------------------------------------------------------------------
 
 const PREF_COLUMNS = {
-  newQuestion: 'new_question',
-  questionChosen: 'question_chosen',
-  partnerAnswered: 'partner_answered',
   partnerMessage: 'partner_message',
   reminder: 'reminder',
 };
 const KIND_TO_PREF = {
-  new_question: 'newQuestion',
-  question_chosen: 'questionChosen',
-  partner_answered: 'partnerAnswered',
   partner_message: 'partnerMessage',
   reminder: 'reminder',
 };
@@ -218,14 +211,14 @@ function wants(userId, kind) {
 
 // ---------- Deciding what to say ------------------------------------------------------------
 
-function message(kind, { partnerName, revealed }) {
+function message(kind, { partnerName, action, revealed }) {
   const who = partnerName || 'Your partner';
   switch (kind) {
-    case 'new_question': return 'A new question is waiting for you two.';
-    case 'question_chosen': return `${who} picked today's question.`;
-    case 'partner_answered': return revealed ? `${who} answered. Your answers are revealed!` : `${who} answered. Your turn.`;
-    case 'partner_message': return `${who} sent you a message.`;
-    case 'reminder': return `${who} answered a while ago. Whenever you're ready.`;
+    case 'partner_message':
+      if (action === 'chosen') return `${who} picked today's question.`;
+      if (action === 'answered') return revealed ? `${who} answered. Your answers are revealed!` : `${who} answered. Your turn.`;
+      return `${who} sent you a message.`;
+    case 'reminder': return "You haven't answered today's question yet.";
     case 'test': return 'Notifications are working on this phone.';
     default: return 'Something new is waiting.';
   }
@@ -243,17 +236,7 @@ function buildPayload(kind, details, now) {
   };
 }
 
-const URGENCY = {
-  new_question: 'normal', question_chosen: 'normal', partner_answered: 'high', partner_message: 'high', reminder: 'low', test: 'high',
-};
-
-/** Quiet hours are measured on the RECEIVER's wall clock. */
-export function inQuietHours(timeZone, now = new Date()) {
-  const { startHour, endHour } = config.PUSH_QUIET_HOURS;
-  if (startHour === endHour) return false;
-  const hour = localHour(timeZone, now);
-  return startHour > endHour ? hour >= startHour || hour < endHour : hour >= startHour && hour < endHour;
-}
+const URGENCY = { partner_message: 'high', reminder: 'low', test: 'high' };
 
 /** "Have we dealt with this one yet?" Claims it in one statement; true only for the first caller. */
 function claim(userId, kind, ref, now) {
@@ -276,34 +259,28 @@ function actorName(userId) {
   return row ? row.display_name : null;
 }
 
-// ---------- Event-based notifications (called by the game handlers) -------------------------
-// Each only queues a note; nothing here waits, throws, or touches the network.
+// ---------- Event-based notification (called by the game handlers) --------------------------
+// Only queues a note; nothing here waits, throws, or touches the network. Always sent (no
+// quiet hours, no "only once"): a pick, an answer and a chat message are each their own moment.
 
-function notifyPartner(kind, { coupleId, actorUserId, dailyId, revealed = false, once = true }, now = new Date()) {
+/**
+ * @param {{coupleId, actorUserId, dailyId, action: 'chosen'|'answered'|'message', revealed?: boolean}} args
+ *   `action` only changes the wording; `revealed` only applies to 'answered' (the partner had
+ *   already answered too, so both can now read each other's answers).
+ */
+export function notifyPartner({
+  coupleId, actorUserId, action, revealed = false,
+}, now = new Date()) {
   if (!runtime.enabled) return;
   try {
     const name = actorName(actorUserId);
     for (const partner of partnersOf(coupleId, actorUserId)) {
-      if (countSubscriptions(partner.id) === 0 || !wants(partner.id, kind)) continue;
-      if (once && !claim(partner.id, kind, dailyId, now)) continue;
-      queue(partner.id, kind, buildPayload(kind, { partnerName: name, revealed }, now));
+      if (countSubscriptions(partner.id) === 0 || !wants(partner.id, 'partner_message')) continue;
+      queue(partner.id, 'partner_message', buildPayload('partner_message', { partnerName: name, action, revealed }, now));
     }
   } catch (err) {
-    console.error(`[push] could not queue ${kind}:`, err.message);
+    console.error('[push] could not queue partner_message:', err.message);
   }
-}
-
-export function notifyQuestionChosen(args, now) {
-  notifyPartner('question_chosen', args, now);
-}
-
-/** `revealed` = the partner had already answered, so both can now read each other's answers. */
-export function notifyPartnerAnswered(args, now) {
-  notifyPartner('partner_answered', args, now);
-}
-
-export function notifyPartnerMessage(args, now) {
-  notifyPartner('partner_message', { ...args, once: false }, now);
 }
 
 // ---------- Time-based notifications (called from the Hub's alarm) --------------------------
@@ -319,41 +296,57 @@ export function hasAnySubscribers() {
   return Boolean(get('SELECT 1 AS yes FROM push_subscriptions LIMIT 1'));
 }
 
+// The reminder's three trigger points, as minutes since local midnight.
+const REMINDER_FIXED_TIMES = [
+  { ref: '1600', minutes: 16 * 60 }, // 4:00pm
+  { ref: '2045', minutes: 20 * 60 + 45 }, // 8:45pm
+];
+/** True if `minutes` (local minutes since midnight) falls within 30 minutes of a fixed reminder time. */
+function nearAFixedReminderTime(minutes) {
+  return REMINDER_FIXED_TIMES.some(({ minutes: at }) => Math.abs(minutes - at) < config.PUSH_REMINDER_FIXED_EXCLUDE_MIN);
+}
+
 /**
- * Looks at one couple's latest day and queues whatever is due: "new question" and the reminder.
- * Safe to call as often as you like: push_log stops repeats, and quiet hours just mean
- * "not yet, ask me again on the next sweep".
+ * Looks at one couple's latest day and queues whatever reminder is due. Three independent
+ * triggers, each its own push_log ref so each can fire at most once per day, and firing one
+ * doesn't stop another later the same day:
+ *   1. it is 4:00pm (or later) your local time and you have not answered
+ *   2. it is 8:45pm (or later) your local time and you have not answered
+ *   3. your partner answered 3+ hours ago, you have not, and we are NOT within 30 minutes of
+ *      either fixed time above (those cover that window on their own)
+ * Safe to call as often as you like: push_log stops repeats.
  */
 export function sweepCouple(coupleId, now = new Date()) {
   const members = all('SELECT id, display_name, timezone FROM users WHERE couple_id = ?', coupleId);
   if (members.length < config.MAX_COUPLE_MEMBERS) return 0;
   const daily = get('SELECT * FROM daily_questions WHERE couple_id = ? ORDER BY day_key DESC LIMIT 1', coupleId);
-  if (!daily) return 0;
-  const ageMs = now.getTime() - new Date(daily.created_at).getTime();
+  if (!daily || !daily.chosen_question_id) return 0;
   const before = outbox.length;
-
-  if (!daily.chosen_question_id && ageMs <= config.PUSH_NEW_QUESTION_MAX_AGE_MS) {
-    for (const member of members) {
-      if (countSubscriptions(member.id) === 0 || !wants(member.id, 'new_question')) continue;
-      if (inQuietHours(member.timezone, now)) continue;
-      if (claim(member.id, 'new_question', daily.id, now)) queue(member.id, 'new_question', buildPayload('new_question', {}, now));
-    }
-  }
 
   const answers = all(
     `SELECT user_id, created_at FROM messages WHERE daily_question_id = ? AND kind = 'answer' AND deleted_at IS NULL`,
     daily.id,
   );
-  if (answers.length === 1 && ageMs <= 36 * 60 * 60 * 1000) {
-    const [first] = answers;
-    const waiting = members.find((m) => m.id !== first.user_id);
-    const author = members.find((m) => m.id === first.user_id);
-    const sinceMs = now.getTime() - new Date(first.created_at).getTime();
-    if (waiting && author && sinceMs >= config.PUSH_REMINDER_AFTER_MS
-      && countSubscriptions(waiting.id) > 0 && wants(waiting.id, 'reminder')
-      && !inQuietHours(waiting.timezone, now)
-      && claim(waiting.id, 'reminder', daily.id, now)) {
-      queue(waiting.id, 'reminder', buildPayload('reminder', { partnerName: author.display_name }, now));
+  const answeredIds = new Set(answers.map((a) => a.user_id));
+
+  for (const member of members) {
+    if (answeredIds.has(member.id)) continue; // already finished today's question: nothing to remind them about
+    if (countSubscriptions(member.id) === 0 || !wants(member.id, 'reminder')) continue;
+    const minutes = localMinutesOfDay(member.timezone, now);
+
+    for (const { ref, minutes: at } of REMINDER_FIXED_TIMES) {
+      if (minutes >= at && claim(member.id, 'reminder', `${daily.id}:${ref}`, now)) {
+        queue(member.id, 'reminder', buildPayload('reminder', {}, now));
+      }
+    }
+
+    const partnerAnswer = answers.find((a) => a.user_id !== member.id);
+    if (partnerAnswer) {
+      const sinceMs = now.getTime() - new Date(partnerAnswer.created_at).getTime();
+      if (sinceMs >= config.PUSH_REMINDER_AFTER_MS && !nearAFixedReminderTime(minutes)
+        && claim(member.id, 'reminder', `${daily.id}:partner3h`, now)) {
+        queue(member.id, 'reminder', buildPayload('reminder', {}, now));
+      }
     }
   }
   return outbox.length - before;

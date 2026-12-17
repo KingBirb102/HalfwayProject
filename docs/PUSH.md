@@ -5,42 +5,51 @@ the sign-up prompt and the Settings switches). This page covers both and how to 
 
 ## What gets sent
 
-| Kind | Who gets it | When | Setting name |
+Just two settings, each on until a person switches it off:
+
+| Setting | Label on screen | Who gets it | When |
 | --- | --- | --- | --- |
-| `new_question` | both of you | A new day's question is ready and nobody has picked yet. Held back during quiet hours. | `newQuestion` |
-| `question_chosen` | the partner | Someone picked today's question | `questionChosen` |
-| `partner_answered` | the partner | Someone answered ("your turn", or "your answers are revealed" if you had answered too) | `partnerAnswered` |
-| `partner_message` | the partner | A chat message. Several in a row replace each other on the phone. | `partnerMessage` |
-| `reminder` | the one who has not answered | Partner answered 3+ hours ago and you have not. Once per day. Held back during quiet hours. | `reminder` |
-| `test` | you | The "send me a test" button. Ignores your settings. | none |
+| `partnerMessage` | "{name} sends a message" | the partner | **Every single time**, instantly, no quiet hours: your partner picks today's question, answers it, or sends a chat message. A later one replaces an earlier one still on the phone's screen. |
+| `reminder` | "A reminder if you haven't answered yet" | whoever hasn't finished today's question | At up to three points in **your own** local day (see below). Each can fire at most once per day, independently of the others. |
 
-Everything is on until a person switches it off. **No question, answer or message text is ever
-in a push**, only things like "Lynn answered. Your turn." (A push passes through Apple's or
-Google's servers; it is encrypted, but they see that it exists.)
+Plus a `test` push (no setting; the "Send a test notification" button in Settings, ignores your
+other settings).
 
-**Quiet hours** (22:00 to 08:00 on the *receiver's* clock, `config.PUSH_QUIET_HOURS`) only hold
-back the automatic ones. The new-day question appears at 3 a.m. New York time for Ayden, so
-without this his phone would buzz in the night. It is sent at 8 a.m. instead, if nobody has picked
-by then. Things your partner *does* (answers, chats) are sent straight away; your phone's own
-Do Not Disturb handles the night.
+**No question, answer or message text is ever in a push**, only things like "Ayden sent you a
+message." (A push passes through Apple's or Google's servers; it is encrypted, but they see that
+it exists.)
+
+### The reminder's three trigger points
+
+All three check "have you answered today's question yet?" at the moment they would fire, and do
+nothing if you have. Each is its own independent flag for the day, so more than one can fire on a
+day you're slow to answer.
+
+1. **4:00pm**, your local time.
+2. **8:45pm**, your local time.
+3. **Your partner answered 3+ hours ago.** This one stays quiet within 30 minutes of either fixed
+   time above (15:30–16:30 or 20:15–21:15 your local time) -- those two already cover that window,
+   so this is only the "in-between" nudge.
 
 ## How it works
 
 ```
  game handler (choose / answer / chat)         Hub alarm (every 1 min if a phone is connected,
-   └─ notifyXxx(): writes a note to an           every 5 min if nobody is but notifications are on)
-      in-memory OUTBOX and returns                 ├─ keep today's row current for subscribed couples
- hub.js: the phone's reply goes out first,         ├─ sweepPushes(): "new question" and "reminder"
-   THEN flushPushOutbox() runs                     └─ flushPushOutbox()
+   └─ notifyPartner(): writes a note to an       every 5 min if nobody is but notifications are on)
+      in-memory OUTBOX and returns                 ├─ sweepPushes(): the reminder's 3 trigger points
+ hub.js: the phone's reply goes out first,         └─ flushPushOutbox()
+   THEN flushPushOutbox() runs
         │
         ▼
  services/push.js deliverToUser ──► lib/webpush.js: encrypt (RFC 8291) + sign (VAPID, RFC 8292)
         └─► POST to the phone's push service (Apple / Google / Mozilla / Microsoft) ──► phone
 ```
 
-- **Never twice:** the `push_log` table holds one row per (person, kind, day). The row is written
-  *before* sending, so a restart or a repeated alarm cannot double-send. A failed send is not
-  retried later (a late "Lynn answered" is worse than none).
+- **partnerMessage never dedupes:** every pick, answer and message queues its own push, right
+  away, regardless of time of day.
+- **reminder never repeats itself:** the `push_log` table holds one row per (person, trigger, day)
+  -- the row is written *before* sending, so a restart or a repeated alarm cannot double-send any
+  one of the three triggers. A failed send is not retried later.
 - **Dead phones:** HTTP 404/410 means the phone un-subscribed, so we delete it. Any other
   failure counts against it (`failure_count`); after `PUSH_MAX_FAILURES` (8) in a row it is deleted.
   Network errors, 429 and 5xx get one retry first.
@@ -54,7 +63,7 @@ Do Not Disturb handles the night.
 - **Write budget:** a successful send writes to the database only if it changes something
   (first success, or recovering from failures). The alarm does reads only, unless something is due.
 
-All the numbers (quiet hours, reminder delay, sweep interval, limits) are in `server/config.js`
+All the numbers (the two fixed reminder times, the 3-hour delay, the 30-minute exclusion, sweep interval, limits) are in `server/config.js`
 under "Push notifications".
 
 ## Switching it on (deploy)
@@ -79,7 +88,7 @@ Local testing: put the same three values in a `.dev.vars` file (already git-igno
 | `get_push_config` | `{}` | `push_config { enabled, publicKey, prefs, subscriptions }` |
 | `subscribe_push` | `{ subscription, userAgent? }` where `subscription` is `PushSubscription.toJSON()` | `ack { ok, subscriptions }` |
 | `unsubscribe_push` | `{ endpoint }` | `ack { ok, removed, subscriptions }` |
-| `update_notification_prefs` | any of `newQuestion`, `questionChosen`, `partnerAnswered`, `partnerMessage`, `reminder` as booleans | `ack { ok, prefs }` |
+| `update_notification_prefs` | either of `partnerMessage`, `reminder` as booleans | `ack { ok, prefs }` |
 | `send_test_push` | `{}` | `ack { ok, sent, failed, removed, skipped }` (30 s cooldown) |
 
 Errors: `push_unavailable` (server has no VAPID settings), `not_subscribed`, plus the usual `bad_request` and `rate_limited`.
@@ -89,9 +98,11 @@ Errors: `push_unavailable` (server has no VAPID settings), `not_subscribed`, plu
 The service worker's `push` event receives this JSON:
 
 ```json
-{ "title": "Halfway", "body": "Lynn answered. Your turn.", "kind": "partner_answered",
-  "tag": "halfway-partner_answered", "url": "/", "ts": 1766000000000 }
+{ "title": "Halfway", "body": "Lynn answered. Your turn.", "kind": "partner_message",
+  "tag": "halfway-chat", "url": "/", "ts": 1766000000000 }
 ```
+
+(A reminder payload looks the same, with `"kind": "reminder"` and `"tag": "halfway-reminder"`.)
 
 ## The phone side (front end)
 
@@ -132,7 +143,7 @@ subscription); and the app only works for push when installed to the Home Screen
 
 ## Checking it works
 
-- `npm test` covers the encryption, VAPID signing, all five kinds, quiet hours, never-twice, retries and clean-up.
+- `npm test` covers the encryption, VAPID signing, partnerMessage, all three reminder triggers (and their 30-minute exclusion), never-twice, retries and clean-up.
 - `RUN_WORKER_TESTS=1 npm test` also checks the real runtime: config, subscribe, settings, admin counts.
 - The phone side was driven in headless Chromium against the real local runtime (prompt, subscribe, settings,
   turn off, reload), with the browser's push API faked.

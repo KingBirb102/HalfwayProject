@@ -33,7 +33,7 @@ Connect to `/ws`. Every message, both directions, is JSON in one envelope:
 | `get_push_config` | `{}` | yes | `push_config { enabled, publicKey, prefs, subscriptions }` |
 | `subscribe_push` | `{ subscription, userAgent? }` (`subscription` = `PushSubscription.toJSON()`) | yes | `ack { ok, subscriptions }` |
 | `unsubscribe_push` | `{ endpoint }` | yes | `ack { ok, removed, subscriptions }` |
-| `update_notification_prefs` | any of `newQuestion`, `questionChosen`, `partnerAnswered`, `partnerMessage`, `reminder` (booleans) | yes | `ack { ok, prefs }` |
+| `update_notification_prefs` | either of `partnerMessage`, `reminder` (booleans) | yes | `ack { ok, prefs }` |
 | `send_test_push` | `{}` | yes | `ack { ok, sent, failed, removed, skipped }` |
 | `ping` (JSON form) | `{}` | no | `pong { t }` |
 
