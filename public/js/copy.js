@@ -96,8 +96,10 @@ export const copy = {
   },
 
   a2hs: {
-    title: 'Put us on your home screen',
-    lede: "It opens faster, fills the whole screen, and feels like a real app. On iPhone, it's also needed for notifications.",
+    title: 'Put us on your home screen!',
+    ledeBefore: "Sorry, but we don't support a mobile ",
+    ledeUnderline: 'web version',
+    ledeAfter: ' of this app yet~. Please add us to the home screen or visit us on a computer',
     toggleLabel: 'Choose your phone',
     platforms: {
       iphone: {
@@ -105,9 +107,10 @@ export const copy = {
         sheetPrimary: 'Add to Home Screen',
         sheetSecondary: 'Add Bookmark',
         steps: [
-          'Open this page in Safari and tap the Share button at the bottom.',
-          'Scroll down and choose "Add to Home Screen".',
-          'Tap "Add", then open Halfway from your home screen.',
+          ['Open this page in Safari and tap the 3 lines ', { icon: 'menu' }, ' to the left of the URL'],
+          ['Click "Share" ', { icon: 'share' }],
+          'Scroll down and choose "Add to Home Screen"',
+          'Click "Add"',
         ],
       },
       android: {
@@ -121,8 +124,7 @@ export const copy = {
         ],
       },
     },
-    next: "I'll do it later",
-    done: 'Done, continue',
+    next: 'This is a computer - Continue',
   },
 
   finish: {

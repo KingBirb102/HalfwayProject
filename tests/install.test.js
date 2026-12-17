@@ -157,9 +157,16 @@ test('installGuide renders only one platform at a time and slides between iPhone
     assert.equal(tabs[0].getAttribute('aria-selected'), 'true');
     assert.equal(tabs[1].getAttribute('aria-selected'), 'false');
 
-    // Only iPhone instructions are shown initially.
+    // Only iPhone instructions are shown initially (4 steps, with inline menu/share icons).
     const iphoneText = stepsList.children.map((li) => li.textContent);
-    assert.deepEqual(iphoneText, copy.a2hs.platforms.iphone.steps);
+    assert.deepEqual(iphoneText, [
+      'Open this page in Safari and tap the 3 lines  to the left of the URL',
+      'Click "Share" ',
+      'Scroll down and choose "Add to Home Screen"',
+      'Click "Add"',
+    ]);
+    assert.ok(findAll(stepsList.children[0], (n) => n.classList?.contains('icon--menu')).length === 1);
+    assert.ok(findAll(stepsList.children[1], (n) => n.classList?.contains('icon--share')).length === 1);
     assert.ok(!iphoneText.join(' ').includes('Chrome'));
 
     // Click Android tab -> slides toggle and swaps to Android-only instructions.
@@ -171,9 +178,11 @@ test('installGuide renders only one platform at a time and slides between iPhone
     assert.deepEqual(androidText, copy.a2hs.platforms.android.steps);
     assert.ok(!androidText.join(' ').includes('Safari'));
 
-    // Primary button triggers onContinue.
-    const doneBtn = findAll(screen, (n) => n.tagName === 'button' && n.textContent === copy.a2hs.done)[0];
-    doneBtn.click();
+    // Only the "This is a computer - Continue" button exists and triggers onContinue.
+    const continueBtn = findAll(screen, (n) => n.tagName === 'button' && n.textContent === copy.a2hs.next)[0];
+    assert.ok(continueBtn);
+    assert.equal(findAll(screen, (n) => n.tagName === 'button' && n.textContent === 'Done, continue').length, 0);
+    continueBtn.click();
     assert.equal(continued, 1);
   } finally {
     globalThis.document = prevDoc;

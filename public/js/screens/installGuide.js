@@ -34,6 +34,26 @@ function renderPhoneIllustration(platform) {
   return [phone, sheet];
 }
 
+function renderStep(step) {
+  if (!Array.isArray(step)) return h('li', {}, step);
+  return h(
+    'li',
+    {},
+    ...step.map((part) => (typeof part === 'string' ? part : h('span', { class: 'a2hs__step-icon', 'aria-hidden': 'true' }, icon(part.icon, { size: 16 })))),
+  );
+}
+
+/** Builds the lede paragraph with an underlined "web version" span. */
+export function renderInstallLede() {
+  return h(
+    'p',
+    { class: 'lede' },
+    copy.a2hs.ledeBefore,
+    h('span', { class: 'lede__underline' }, copy.a2hs.ledeUnderline),
+    copy.a2hs.ledeAfter,
+  );
+}
+
 /**
  * Builds the reusable hero + body (sliding iPhone/Android toggle + single-platform steps)
  * shared by both the mobile-web startup screen and the onboarding `a2hs` step.
@@ -83,7 +103,7 @@ export function buildInstallGuideContent({ initialPlatform = detectMobilePlatfor
     }
     hero.replaceChildren(...renderPhoneIllustration(platform));
     stepsList.setAttribute('aria-labelledby', `platform-tab-${platform}`);
-    stepsList.replaceChildren(...copy.a2hs.platforms[platform].steps.map((step) => h('li', {}, step)));
+    stepsList.replaceChildren(...copy.a2hs.platforms[platform].steps.map(renderStep));
     if (animate) {
       stepsList.classList.remove('is-fade');
       void stepsList.offsetWidth;
@@ -107,8 +127,7 @@ export function buildInstallGuideContent({ initialPlatform = detectMobilePlatfor
  */
 export function createInstallGuideScreen({ onContinue, initialPlatform } = {}) {
   const { hero, body } = buildInstallGuideContent({ initialPlatform });
-  const done = h('button', { class: 'btn btn--wide', type: 'button', onClick: () => onContinue && onContinue() }, copy.a2hs.done);
-  const later = h('button', { class: 'btn btn--quiet btn--wide', type: 'button', onClick: () => onContinue && onContinue() }, copy.a2hs.next);
+  const later = h('button', { class: 'btn btn--quiet btn--wide a2hs__continue', type: 'button', onClick: () => onContinue && onContinue() }, copy.a2hs.next);
 
   const main = h(
     'div',
@@ -116,9 +135,9 @@ export function createInstallGuideScreen({ onContinue, initialPlatform } = {}) {
     h('p', { class: 'logo' }, copy.logo),
     h('div', { class: 'scr__hero' }, hero),
     h('h1', { class: 'title' }, copy.a2hs.title),
-    h('p', { class: 'lede' }, copy.a2hs.lede),
+    renderInstallLede(),
     h('div', { class: 'scr__body' }, ...body),
-    h('div', { class: 'scr__actions' }, done, later),
+    h('div', { class: 'scr__actions' }, later),
   );
   stagger(main);
 

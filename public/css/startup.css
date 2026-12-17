@@ -849,6 +849,20 @@ html[data-look='new'] #app {
 .ob .scr--phone .scr__body {
   gap: var(--sp-3);
 }
+.ob .scr--phone .lede__underline {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ob .scr--phone .a2hs__continue {
+  font-size: calc(1rem - 2px);
+}
+.ob .a2hs__step-icon {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: -0.18em;
+  margin-inline: 2px;
+  color: #f2b177;
+}
 .ob .a2hs {
   width: 100%;
   max-width: 340px;

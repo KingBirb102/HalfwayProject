@@ -42,7 +42,7 @@ import { createTzPicker } from '../components/tzPicker.js';
 import { showToast } from '../components/toast.js';
 import * as actions from '../actions.js';
 import * as store from '../state.js';
-import { buildInstallGuideContent } from './installGuide.js';
+import { buildInstallGuideContent, renderInstallLede } from './installGuide.js';
 import { dismissInstallGuide, shouldShowInstallGuide } from '../lib/install.js';
 
 const PROGRESS_HIDDEN_ON = new Set(['welcome', 'finish', 'login']);
@@ -658,16 +658,16 @@ export function createOnboarding({ onDone }) {
         dismissInstallGuide();
         next();
       };
-      return {
-        el: layout({
-          variant: 'phone',
-          hero,
-          title: copy.a2hs.title,
-          lede: copy.a2hs.lede,
-          body,
-          actions: [primary(copy.a2hs.done, advance), quiet(copy.a2hs.next, advance)],
-        }),
-      };
+      const built = layout({
+        variant: 'phone',
+        hero,
+        title: copy.a2hs.title,
+        body,
+        actions: [h('button', { class: 'btn btn--quiet btn--wide a2hs__continue', type: 'button', onClick: advance }, copy.a2hs.next)],
+      });
+      const titleEl = built.querySelector('h1');
+      if (titleEl) titleEl.after(renderInstallLede());
+      return { el: built };
     },
 
     // Picture: confetti with Pip celebrating, large. Words: centred and big.
