@@ -1,7 +1,7 @@
 /**
  * public/js/screens/settings.js
- * Purpose:  The Settings tab: a full page (it used to be a bottom sheet). For now it has:
- *           change name, change time zone, view the couple code. Nothing else, on purpose.
+ * Purpose:  The Settings tab: a full page (it used to be a bottom sheet). It has: change name, change
+ *           time zone, notifications, question categories (with reshuffle), the look, and the couple code.
  * Used by:  main.js (route "/settings")
  * Depends:  dom.js, tzPicker.js, toast.js, actions.js, state.js, copy.js
  *
@@ -26,6 +26,7 @@ import { clearToken } from '../socket.js';
 import { remove } from '../lib/storage.js';
 import { STORAGE_KEYS } from '../config.js';
 import { createNotificationSettings } from '../components/notificationSettings.js';
+import { createCategorySettings } from '../components/categorySettings.js';
 import { forgetThisPhone } from '../lib/push.js';
 
 export function createSettings() {
@@ -163,8 +164,9 @@ export function createSettings() {
   );
   const logOutBlock = h('div', { class: 'settings__block' }, logOutButton);
 
-  const blocks = [nameForm, zoneHolder, createNotificationSettings(), lookBlock, codeBlock, logOutBlock];
-  return h(
+  const categoryBlock = createCategorySettings();
+  const blocks = [nameForm, zoneHolder, createNotificationSettings(), categoryBlock, lookBlock, codeBlock, logOutBlock];
+  const screen = h(
     'main',
     { class: 'screen' },
     h(
@@ -175,4 +177,8 @@ export function createSettings() {
     ),
     h('div', { class: 'screen-scroll' }, h('div', { class: 'settings settings--page' }, blocks)),
   );
+  screen.destroy = () => {
+    if (categoryBlock.destroy) categoryBlock.destroy(); // stop listening for changes once you leave Settings
+  };
+  return screen;
 }

@@ -112,3 +112,17 @@ export function cleanDateOrNull(value) {
   if (!valid || tooEarly || tooLate) throw bad('That date is invalid.', 'anniversaryDate');
   return value;
 }
+
+/**
+ * A list of category slugs. Each must exist in server/config.js. Repeats are dropped.
+ * An empty list is the "at least one category must be on" rule, so it gets its own friendly error.
+ */
+export function cleanCategories(value) {
+  if (!Array.isArray(value) || value.length > 100 || value.some((slug) => typeof slug !== 'string')) {
+    throw bad('Pick which categories you want.', 'categories');
+  }
+  const known = new Set(config.CATEGORIES.map((c) => c.slug));
+  const chosen = [...new Set(value)].filter((slug) => known.has(slug));
+  if (chosen.length === 0) throw new AppError('no_categories', 'Keep at least one category turned on.', { field: 'categories' });
+  return config.CATEGORIES.map((c) => c.slug).filter((slug) => chosen.includes(slug));
+}

@@ -1,9 +1,9 @@
 /**
  * server/services/daily.js
- * Purpose:  The couple's daily question row: creating today's (idempotently), and the
- *           first-to-pick race.
+ * Purpose:  The couple's daily question row: creating today's (idempotently, from the categories
+ *           the couple has on), the first-to-pick race, and "reshuffle".
  * Used by:  services/state.js, ws handlers, hub.js (rollover alarm).
- * Depends:  db.js, services/time.js, services/picking.js, services/questions.js
+ * Depends:  db.js, services/time.js, services/picking.js, services/questions.js, services/categories.js
  */
 
 import {
@@ -14,6 +14,7 @@ import { AppError } from '../lib/errors.js';
 import { computeDayKey } from './time.js';
 import { pickOptions } from './picking.js';
 import { getActivePool } from './questions.js';
+import { resolveEnabled, newestSelection } from './categories.js';
 
 /**
  * EXTENSION POINT (phase 2): "bump" categories or questions so they show up more often.
@@ -38,6 +39,33 @@ function toDaily(row) {
 }
 
 /**
+ * Picks the day's options from the given categories. If those categories somehow have no active
+ * questions (a category emptied out of the question file), it falls back to every category rather
+ * than failing, so a day can always be created.
+ * `avoidIds` are questions to steer away from (the current options, when reshuffling).
+ */
+function drawOptions(coupleId, slugs, avoidIds = []) {
+  const everything = getActivePool(coupleId);
+  const wanted = new Set(slugs);
+  const inCategories = everything.filter((q) => wanted.has(q.category));
+  const pool = inCategories.length > 0 ? inCategories : everything;
+  const chosen = all(
+    'SELECT chosen_question_id FROM daily_questions WHERE couple_id = ? AND chosen_question_id IS NOT NULL',
+    coupleId,
+  );
+  const weights = {};
+  for (const category of new Set(pool.map((q) => q.category))) {
+    weights[category] = getCategoryWeight(coupleId, category);
+  }
+  return pickOptions({
+    pool,
+    chosenIds: [...chosen.map((r) => r.chosen_question_id), ...avoidIds],
+    weights,
+    count: config.OPTIONS_PER_DAY,
+  });
+}
+
+/**
  * Makes sure today's row exists for this couple and returns it.
  * Returns null if the couple doesn't have two members yet (no questions until both join).
  *
@@ -56,22 +84,9 @@ export function ensureToday(coupleId, now = new Date()) {
   const existing = get('SELECT * FROM daily_questions WHERE couple_id = ? AND day_key = ?', coupleId, dayKey);
   if (existing) return { daily: toDaily(existing), created: false };
 
-  // Pick 3 options for both phones to share.
-  const pool = getActivePool(coupleId);
-  const chosen = all(
-    'SELECT chosen_question_id FROM daily_questions WHERE couple_id = ? AND chosen_question_id IS NOT NULL',
-    coupleId,
-  );
-  const weights = {};
-  for (const category of new Set(pool.map((q) => q.category))) {
-    weights[category] = getCategoryWeight(coupleId, category);
-  }
-  const optionIds = pickOptions({
-    pool,
-    chosenIds: chosen.map((r) => r.chosen_question_id),
-    weights,
-    count: config.OPTIONS_PER_DAY,
-  });
+  // Pick 3 options for both phones to share, from the categories the couple has switched on
+  // (a change they made earlier takes over here, on the first draw of its start day).
+  const optionIds = drawOptions(coupleId, resolveEnabled(coupleId, dayKey));
   if (optionIds.length === 0) throw new Error('No active questions available to offer');
 
   const inserted = get(
@@ -128,4 +143,30 @@ export function chooseQuestion({ coupleId, userId, dailyId, questionId, now = ne
     resync: true,
     chosenByName: name || null,
   });
+}
+
+/**
+ * RESHUFFLE: draws a fresh set of options for today from the NEWEST category selection (a change
+ * that is still waiting for tomorrow counts). There is no limit on how often. It only works while
+ * nobody has picked today's question yet; the update itself checks that, so a pick that lands at
+ * the same moment wins and the reshuffle is refused.
+ *
+ * @throws AppError day_changed | reshuffle_locked (both with resync:true)
+ */
+export function reshuffleToday({ coupleId, dailyId, now = new Date() }) {
+  const today = ensureToday(coupleId, now);
+  if (!today || today.daily.id !== dailyId) {
+    throw new AppError('day_changed', 'A new day just started. Here is the new one.', { resync: true });
+  }
+  const locked = () => new AppError('reshuffle_locked', "Today's question is already picked, so there's nothing to reshuffle.", { resync: true });
+  if (today.daily.chosen_question_id) throw locked();
+
+  const optionIds = drawOptions(coupleId, newestSelection(coupleId), today.daily.option_ids);
+  if (optionIds.length === 0) throw new Error('No active questions available to offer');
+  const updated = get(
+    'UPDATE daily_questions SET option_ids = ? WHERE id = ? AND chosen_question_id IS NULL RETURNING *',
+    JSON.stringify(optionIds), dailyId,
+  );
+  if (!updated) throw locked();
+  return toDaily(updated);
 }

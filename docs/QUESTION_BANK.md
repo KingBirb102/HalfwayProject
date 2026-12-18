@@ -8,7 +8,7 @@ Phase 1 ships 24 (3 in each of 8 categories). Add as many as you like.
 1. Edit `data/questions.json` (on GitHub, click the file, then the pencil icon).
 2. Give each new question a **unique, permanent id**, like `con-004`. Pattern: three
    letters for the category + a number. Never reuse or renumber an id: past days point at it.
-3. `category` must be one of: `getting-to-know-you`, `connection`, `long-distance`,
+3. `category` must be one of the slugs in `CATEGORIES` in `server/config.js` (the one place categories are defined; the sign-up screen and Settings toggles are built from it). Today that is: `getting-to-know-you`, `connection`, `long-distance`,
    `fun-random`, `future`, `communication`, `important`, `everyday-life`.
 4. Commit the change. Cloudflare redeploys, and when the Hub next starts it **upserts** the
    file: new ids are added, changed text is updated. (The list is built into the deployed

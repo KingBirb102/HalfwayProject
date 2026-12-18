@@ -18,7 +18,7 @@ Connect to `/ws`. Every message, both directions, is JSON in one envelope:
 
 | type | payload | Needs sign-in | Reply |
 | --- | --- | --- | --- |
-| `create_couple` | `{ name, email, password, timezone, anniversaryDate? }` (the date is optional; leaving it out means "unknown") | no | `auth_ok` with `token` + `state` |
+| `create_couple` | `{ name, email, password, timezone, anniversaryDate?, categories? }` (the date is optional; leaving it out means "unknown". `categories` is the list of category slugs the creator switched on; leaving it out means every category) | no | `auth_ok` with `token` + `state` |
 | `join_couple` | `{ code, name, email, password, timezone }` (no date here; see `set_anniversary`) | no | `auth_ok` with `token` + `state` |
 | `login` | `{ email, password }` (the email is not case-sensitive) | no | `auth_ok` with a NEW `token` + `state` (the old phone is signed out) |
 | `auth` | `{ token }` | no | `auth_ok` with `state` |
@@ -33,6 +33,9 @@ Connect to `/ws`. Every message, both directions, is JSON in one envelope:
 | `get_push_config` | `{}` | yes | `push_config { enabled, publicKey, prefs, subscriptions }` |
 | `subscribe_push` | `{ subscription, userAgent? }` (`subscription` = `PushSubscription.toJSON()`) | yes | `ack { ok, subscriptions }` |
 | `unsubscribe_push` | `{ endpoint }` | yes | `ack { ok, removed, subscriptions }` |
+| `get_categories` | none | no | `categories { categories: [{ slug, name, blurb }] }` (the list from `server/config.js`, for the sign-up screen) |
+| `update_categories` | `{ categories: [slug, ...] }` (at least one; error `no_categories` / `categories_empty`) | yes | `ack { ok, changed, startsOn }`; the change starts on the couple's next day; both phones get a fresh `state` whose `categories.next` tells the partner |
+| `reshuffle_options` | `{ dailyId }` | yes | `ack { ok }`; both phones get `daily_updated` with new options from the newest selection. Unlimited, but error `reshuffle_locked` once today's question is picked |
 | `update_notification_prefs` | either of `partnerMessage`, `reminder` (booleans) | yes | `ack { ok, prefs }` |
 | `send_test_push` | `{}` | yes | `ack { ok, sent, failed, removed, skipped }` |
 | `ping` (JSON form) | `{}` | no | `pong { t }` |

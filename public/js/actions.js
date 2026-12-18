@@ -1,7 +1,7 @@
 /**
  * public/js/actions.js
  * Purpose:  Everything a person can DO, as plain functions the screens call:
- *           sign up (create/join), log in, choose a question, send/edit messages, change profile.
+ *           sign up (create/join), log in, choose a question, choose categories, reshuffle, send/edit messages, change profile.
  *           Handles optimistic sending ("sending / failed / retry") and resending after
  *           a reconnect.
  * Used by:  screens and components.
@@ -51,6 +51,24 @@ export async function loadHistory(before = null) {
 export function signOutLocally() {
   socket.clearToken();
   store.setState({ auth: 'signed_out', server: null, pending: [] });
+}
+
+// ---- categories -----------------------------------------------------
+/** The category list from the server's config, for the sign-up screen (no account needed yet). */
+export async function fetchCategories() {
+  const reply = await socket.request('get_categories', {});
+  return reply.payload.categories;
+}
+
+/** Saves which categories the couple wants. The change starts on the couple's next day. */
+export async function updateCategories(categories) {
+  const reply = await socket.request('update_categories', { categories });
+  return reply.payload; // { ok, changed, startsOn }
+}
+
+/** Draws new options for today from the newest selection. */
+export async function reshuffleOptions(dailyId) {
+  await socket.request('reshuffle_options', { dailyId });
 }
 
 // ---- picking --------------------------------------------------------

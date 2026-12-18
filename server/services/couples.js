@@ -18,6 +18,7 @@ import {
 import { config } from '../config.js';
 import { AppError } from '../lib/errors.js';
 import { newDeviceToken, hashToken, safeEqualHex, randomIntBelow } from '../lib/security.js';
+import { saveInitialCategories } from './categories.js';
 
 const NAME_TAKEN = () => new AppError('name_taken', 'Your partner is already using that name. Try a nickname?');
 const EMAIL_TAKEN = () => new AppError('email_taken', 'That email already has an account. Try logging in instead.');
@@ -32,10 +33,13 @@ export function generateCoupleCode() {
 }
 
 /**
- * Creates a couple plus its first member.
+ * Creates a couple plus its first member. `categories` (optional) is the list of category slugs the
+ * creator switched on while signing up; leave it out and every category is on.
  * @returns {Promise<{coupleId:string, userId:string, token:string, code:string}>}
  */
-export async function createCouple({ name, email, password, timezone, anniversaryDate }) {
+export async function createCouple({
+  name, email, password, timezone, anniversaryDate, categories,
+}) {
   const token = newDeviceToken();
 
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -54,6 +58,7 @@ export async function createCouple({ name, email, password, timezone, anniversar
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           userId, coupleId, name, email, password, timezone, hashToken(token), now, now,
         );
+        if (categories) saveInitialCategories(coupleId, userId, categories);
         return { coupleId, userId, token, code };
       });
     } catch (err) {

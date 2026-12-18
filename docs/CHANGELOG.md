@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Question categories: choose them, change them, reshuffle (phase 5, part 4)
+- **New:** a sign-up step where the person who creates the couple switches each question category on or off
+  (everything on to begin with; at least one must stay on, with a message and a disabled Continue otherwise).
+  The partner sees that choice, read-only, after joining. Existing accounts: every category stays on.
+- **New:** Settings -> Question categories. Toggle and Save; the change starts the couple's next day, the other
+  person is told (a one-time message, plus a note in their Settings until it starts), and the day's draw uses it.
+- **New:** an underlined "Reshuffle today's questions" button under the toggles. Draws a new set from your
+  newest selection (including a change still waiting for tomorrow). No limit, but not once today's question is picked.
+- **Config-driven:** the categories (name, optional one-line `blurb`) come only from `CATEGORIES` in `server/config.js`.
+  The phones are sent the list, so adding, renaming, reordering or removing one is a one-file edit.
+- New migration `006_categories`; new messages `get_categories`, `update_categories`, `reshuffle_options`.
+
 ### Push notifications: simplified to two settings (phase 5, part 3)
 - **Changed:** down from five settings to two: **partnerMessage** ("{name} sends a message") covers your
   partner picking the question, answering it, or sending a chat message -- it fires every single time,

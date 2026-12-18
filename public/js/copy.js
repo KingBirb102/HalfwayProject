@@ -95,36 +95,44 @@ export const copy = {
     partnerHasCode: 'Never mind, my partner has a code instead',
   },
 
+  // The category toggles (sign-up and Settings). The category NAMES come from server/config.js, not from here.
+  categories: {
+    title: 'What do you want to talk about?',
+    lede: "Pick the kinds of questions you two get. You can change this any time in Settings.",
+    ledeJoiner: (name) => `${name} chose these for you both. You can change them any time in Settings, and changes start the next day.`,
+    ledeJoinerAlone: 'Your partner chose these for you both. You can change them any time in Settings, and changes start the next day.',
+    next: 'Continue',
+    nextJoiner: 'Sounds good',
+    needOne: 'Keep at least one category turned on.',
+    loading: 'Loading the categories...',
+    loadFailed: "Couldn't load the categories.",
+    retry: 'Try again',
+    // Settings
+    label: 'Question categories',
+    note: (name) => `Changes start tomorrow, and ${name} will be told.`,
+    noteAlone: 'Changes start tomorrow.',
+    save: 'Save changes',
+    saved: 'Saved. The new categories start tomorrow.',
+    unchanged: 'Nothing to save yet.',
+    waitingMine: 'Saved. This selection starts tomorrow.',
+    waitingTheirs: (name) => `${name} changed these. This selection starts tomorrow.`,
+    todayUses: (names) => `Today still uses: ${names}.`,
+    changedToast: (name) => `${name} changed your question categories. They start tomorrow.`,
+    reshuffle: "Reshuffle today's questions",
+    reshuffleDone: 'Fresh questions are ready on the Today tab.',
+    reshuffleDirty: 'Save your changes first, then reshuffle will use them.',
+    reshuffleLocked: "Today's question is already picked.",
+    reshuffleNoDay: 'Available once your partner has joined.',
+    reshuffleNote: 'Draws new choices from your newest selection.',
+  },
+
   a2hs: {
-    title: 'Put us on your home screen!',
-    ledeBefore: "Sorry, but we don't support a mobile ",
-    ledeUnderline: 'web version',
-    ledeAfter: ' of this app yet~. Please add us to the home screen or visit us on a computer',
-    toggleLabel: 'Choose your phone',
-    platforms: {
-      iphone: {
-        label: 'iPhone',
-        sheetPrimary: 'Add to Home Screen',
-        sheetSecondary: 'Add Bookmark',
-        steps: [
-          ['Open this page in Safari and tap the 3 lines ', { icon: 'menu' }, ' to the left of the URL'],
-          ['Click "Share" ', { icon: 'share' }],
-          'Scroll down and choose "Add to Home Screen"',
-          'Click "Add"',
-        ],
-      },
-      android: {
-        label: 'Android',
-        sheetPrimary: 'Add to home screen',
-        sheetSecondary: 'Add to bookmarks',
-        steps: [
-          'Open this page in Chrome and tap the ⋮ menu at the top right.',
-          'Tap "Add to home screen" or "Install app".',
-          'Tap "Install", then open Halfway from your home screen.',
-        ],
-      },
-    },
-    next: 'This is a computer - Continue',
+    title: 'Put us on your home screen',
+    lede: "It opens faster, fills the whole screen, and feels like a real app. It's also the only way to get notifications later.",
+    step1: 'Tap the share button in Safari',
+    step2: 'Choose "Add to Home Screen"',
+    next: "I'll do it later",
+    done: 'Done, continue',
   },
 
   finish: {
@@ -149,7 +157,7 @@ export const copy = {
     pickedByMe: 'You picked this one',
     pickedBy: (name) => `${name} picked this one`,
     answeringLede: (name) => `Take your time. ${name} can't see it until they answer too.`,
-    chatDivider: 'You can also continue the conversation below!',
+    chatDivider: 'Now talk about it',
     sealedTitle: (name) => `${name}'s answer is sealed`,
     sealedLine: (name) => `waiting on ${name}... probably thinking about it.`,
     sealedChatNote: (name) => `${name} will see anything you write here once they answer.`,
@@ -219,7 +227,7 @@ export const copy = {
 
   settings: {
     title: 'Settings',
-    lede: '',
+    lede: 'Just the essentials, for now.',
     open: 'Open settings',
     name: 'Your name',
     saveName: 'Save name',
@@ -230,7 +238,7 @@ export const copy = {
     code: 'Couple code',
     done: 'Done',
     logOut: 'Log out',
-    nameNote: '',
+    nameNote: 'Your name is also part of how you sign back in on a new phone.',
     look: 'Look',
     lookNew: 'Soft violet',
     lookNewLine: 'The new look',
@@ -319,6 +327,9 @@ export const copy = {
     push_unavailable: "Notifications aren't set up on the server yet.",
     not_subscribed: "This phone isn't signed up for notifications yet.",
     signed_in_elsewhere: 'You signed in on another phone, so this one was signed out.',
+    no_categories: 'Keep at least one category turned on.',
+    categories_empty: "Those categories don't have any questions yet. Turn on at least one that does.",
+    reshuffle_locked: "Today's question is already picked, so there's nothing to reshuffle.",
   },
 
   ios: {

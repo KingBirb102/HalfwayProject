@@ -2,7 +2,7 @@
 // Only edit this if you know why. The full explanation is in docs/DEPLOY.md.
 {
   // The name becomes part of your address:  https://halfway.<your-account>.workers.dev
-  "name": "halfwayproject",
+  "name": "halfway",
 
   // The Worker (the "front door"). It also exports the Hub, our back end.
   "main": "server/worker.js",
@@ -32,8 +32,8 @@
   // VAPID_PRIVATE_KEY is a SECRET: add it in the Cloudflare dashboard (Variables and Secrets),
   // never in this file. Leave these empty and the app simply sends no notifications.
   "vars": {
-    "VAPID_PUBLIC_KEY": "BCifZo9iO-CdkHRSwklC2VfLIrwmsGpnCde6wdjMtH9-WrXAqp34uh-w5Jq4hz0ZDfYemPlMNoo8z7vRor1heMQ",
-    "VAPID_SUBJECT": "mailto:avn2148@g.rit.edu"
+    "VAPID_PUBLIC_KEY": "",
+    "VAPID_SUBJECT": ""
   },
 
   // Lets you read logs in the Cloudflare dashboard (Workers & Pages > halfway > Logs).

@@ -14,6 +14,7 @@ daily_questions 1 ──< messages >── 1 users
 users 1 ──< push_subscriptions (one per phone/browser)
 users 1 ── 1 notification_prefs (optional; no row = everything on)
 users 1 ──< push_log (which notifications were already handled)
+couples 1 ── 1 couple_categories (optional; no row = every category on)
 meta: small key/value notes (question-file fingerprint, saved rate-limit lockouts)
 ```
 
@@ -44,6 +45,8 @@ meta: small key/value notes (question-file fingerprint, saved rate-limit lockout
 **push_subscriptions** (migration `004_push`): `id`, `user_id`, `endpoint` (unique; the push service address for one install), `p256dh` + `auth` (the keys used to encrypt for it), `user_agent`, `created_at`, `last_success_at`, `failure_count`. A person keeps at most 5; subscribing again from the same phone refreshes the row, and if someone else signs in on that phone it moves to them. Deleted when a send gets 404/410 or fails 8 times in a row.
 
 **notification_prefs**: `user_id` plus one 1/0 column per setting (`partner_message`, `reminder`). A missing row means both on. Migration `005_push_simplify` rebuilt this table down to just these two columns (it originally had three more, since folded into `partner_message`).
+
+**couple_categories**: one row per couple, made only when somebody chooses (so every couple from before the feature has no row, which means every category in `server/config.js` is on). `enabled` is a JSON list of slugs in effect (NULL = everything, which is also what "all on" is saved as, so categories added to the config later reach those couples automatically). `pending` / `pending_from` / `pending_by` / `pending_at` hold a change made in Settings that starts on a later day; the first draw of that day promotes it. `chosen_by` is who picked at sign-up. Slugs not in the config are ignored. Migration `006_categories`.
 
 **push_log**: `(user_id, kind, ref)` is the primary key. `kind` is always `reminder` (the only one that ever needs this -- `partner_message` fires every time, with no dedupe). `ref` is the day's id plus which of the three reminder triggers it was (`<dailyId>:1600`, `<dailyId>:2045` or `<dailyId>:partner3h`), so each of the three can fire once a day independently. A row means "this one was already sent", written before sending so nothing goes out twice. Rows older than 30 days are deleted by the sweep.
 

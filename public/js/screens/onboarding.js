@@ -13,15 +13,20 @@
  * from screen to screen instead of repeating one template.
  *
  * STEP ORDER
- *   sign up, creator: welcome > name > choice > timezone > account > together > share > [a2hs] > finish
- *   sign up, joiner:  welcome > name > choice > code > timezone > account > [together] > [a2hs] > finish
+ *   sign up, creator: welcome > name > choice > timezone > account > categories > together > share > [a2hs] > finish
+ *   sign up, joiner:  welcome > name > choice > code > timezone > account > [together] > categories > [a2hs] > finish
  *   log in:           welcome > login   (a separate path for someone who already has an account)
- *   ([a2hs] only on mobile browsers not yet added to the home screen and not yet dismissed.)
+ *   ([a2hs] only on iPhone Safari.)
  *
  * WHEN THE ACCOUNT IS CREATED, and why it isn't at "choice":
  * the server needs your email, password and time zone to create you, so we collect everything
  * first and make one request. For creators that is after "together" (their date goes in the
  * same request); for joiners it is right after "account".
+ *
+ * THE CATEGORIES STEP: the person who creates the couple chooses which question categories are on
+ * (it goes in with the account, like their date). The joiner is only SHOWN that choice, read-only, after
+ * joining; they can change it later in Settings. The list of categories is never written here: it
+ * comes from the server's config (get_categories before an account exists, the state afterwards).
  *
  * THE ANNIVERSARY QUESTION: only the person who creates the couple is asked up front.
  * The joiner is asked only AFTER joining, and only if the creator skipped it (the
@@ -39,18 +44,21 @@ import { readJson, writeJson, remove } from '../lib/storage.js';
 import { detectTimeZone, cityOf, longName, offsetLabel, localTime } from '../lib/tz.js';
 import { segmentedInput } from '../components/segmentedInput.js';
 import { createTzPicker } from '../components/tzPicker.js';
+import { createCategoryPicker } from '../components/categoryPicker.js';
 import { showToast } from '../components/toast.js';
 import * as actions from '../actions.js';
 import * as store from '../state.js';
-import { buildInstallGuideContent, renderInstallLede } from './installGuide.js';
-import { dismissInstallGuide, shouldShowInstallGuide } from '../lib/install.js';
 
 const PROGRESS_HIDDEN_ON = new Set(['welcome', 'finish', 'login']);
 const NO_BACK_ON = new Set(['welcome', 'a2hs', 'finish']);
 
-/** True on mobile browsers when NOT yet added to the home screen and not yet dismissed. */
+/** True on iPhone/iPad Safari when NOT yet added to the home screen. */
 export function shouldShowHomeScreenGuide() {
-  return shouldShowInstallGuide();
+  const ua = navigator.userAgent || '';
+  const isIos = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isOtherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+  const standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  return isIos && !isOtherBrowser && !standalone;
 }
 
 /** @param {{onDone: () => void}} options */
@@ -63,6 +71,7 @@ export function createOnboarding({ onDone }) {
     code: '',
     timezone: detectTimeZone(),
     together: null,
+    categories: null, // creators: the slugs they switched on (null until they have seen the step)
     accountCreated: false,
     askTogether: false, // joiners only: true if the creator skipped the date, so we ask now
     email: '',
@@ -83,8 +92,10 @@ export function createOnboarding({ onDone }) {
     const steps = ['welcome', 'name', 'choice'];
     if (ob.path === 'join') steps.push('code');
     steps.push('timezone', 'account');
+    if (ob.path === 'create') steps.push('categories'); // the creator chooses before the account is made
     if (ob.path === 'create' || ob.askTogether) steps.push('together');
     if (ob.path === 'create') steps.push('share');
+    if (ob.path === 'join') steps.push('categories'); // the joiner is shown the creator's choice
     if (shouldShowHomeScreenGuide()) steps.push('a2hs');
     steps.push('finish');
     return steps;
@@ -133,8 +144,8 @@ export function createOnboarding({ onDone }) {
     [...progress.children].forEach((seg, i) => seg.classList.toggle('is-done', i < position));
     progress.setAttribute('aria-valuenow', String(Math.round((position / track.length) * 100)));
     progress.setAttribute('aria-label', `Step ${position} of ${track.length}`);
-    // A joiner's "together" step comes after their account exists, so there is no going back from it.
-    const joinerAfterAccount = ob.step === 'together' && ob.path === 'join';
+    // A joiner's "together" and "categories" steps come after their account exists, so there is no going back from them.
+    const joinerAfterAccount = (ob.step === 'together' || ob.step === 'categories') && ob.path === 'join';
     const showBack = ob.step === 'login' || (!NO_BACK_ON.has(ob.step) && !joinerAfterAccount);
     backButton.style.setProperty('visibility', showBack ? 'visible' : 'hidden');
   }
@@ -237,6 +248,7 @@ export function createOnboarding({ onDone }) {
       const base = { name: ob.name, email: ob.email, password: ob.password, timezone: ob.timezone };
       if (ob.path === 'create') {
         if (date) base.anniversaryDate = date;
+        if (Array.isArray(ob.categories) && ob.categories.length > 0) base.categories = ob.categories;
         await actions.createCouple(base);
       } else {
         await actions.joinCouple({ ...base, code: ob.code });
@@ -520,6 +532,69 @@ export function createOnboarding({ onDone }) {
       };
     },
 
+    // Picture: a small Pip. Words: left. One toggle per category. The creator chooses; the joiner sees the
+    // creator's choice read-only. The categories themselves come from the server's config.
+    categories() {
+      const joiner = ob.path === 'join';
+      const root = h('section', {});
+      let destroyed = false;
+
+      const screen = ({ lede, body, actionList }) => {
+        const built = layout({ variant: 'form', top: miniPip('happy', 84), title: copy.categories.title, lede, body, actions: actionList });
+        root.replaceChildren(...built.childNodes);
+      };
+
+      function showReady(available, selected) {
+        const server = store.getState().server;
+        const chooser = (server && server.categories && server.categories.chosenBy && server.categories.chosenBy.name)
+          || (server && server.partner && server.partner.name);
+        const picker = createCategoryPicker({ available, selected, readOnly: joiner, onChange: () => { button.disabled = !picker.isValid(); } });
+        const go = () => {
+          if (!picker.isValid()) return;
+          if (!joiner) {
+            ob.categories = picker.getSelected();
+            persist();
+          }
+          next();
+        };
+        const button = primary(joiner ? copy.categories.nextJoiner : copy.categories.next, go, { disabled: !picker.isValid() });
+        screen({
+          lede: joiner ? (chooser ? copy.categories.ledeJoiner(chooser) : copy.categories.ledeJoinerAlone) : copy.categories.lede,
+          body: [picker.el],
+          actionList: [button],
+        });
+      }
+
+      function showMessage(text, retry) {
+        screen({
+          lede: copy.categories.lede,
+          body: [h('p', { class: retry ? 'field-error' : 'field-note', role: retry ? 'alert' : 'status' }, text)],
+          actionList: retry ? [primary(copy.categories.retry, retry)] : [],
+        });
+      }
+
+      async function loadForCreator() {
+        showMessage(copy.categories.loading, null);
+        try {
+          const available = await actions.fetchCategories();
+          if (destroyed) return;
+          const known = new Set(available.map((c) => c.slug));
+          const kept = Array.isArray(ob.categories) ? ob.categories.filter((slug) => known.has(slug)) : [];
+          showReady(available, kept.length > 0 ? kept : available.map((c) => c.slug)); // everything on to begin with
+        } catch {
+          if (!destroyed) showMessage(copy.categories.loadFailed, loadForCreator);
+        }
+      }
+
+      if (joiner) {
+        const info = store.getState().server && store.getState().server.categories;
+        showReady(info ? info.available : [], info ? info.current : []);
+      } else {
+        loadForCreator();
+      }
+      return { el: root, destroy: () => { destroyed = true; } };
+    },
+
     // Picture: a calendar with Pip excited. Words: centred. One date field.
     together() {
       const input = h('input', { class: 'input input--centre', id: 'ob-date', type: 'date', max: new Date().toISOString().slice(0, 10) });
@@ -651,23 +726,25 @@ export function createOnboarding({ onDone }) {
       };
     },
 
-    // Picture: a phone with the "Add to Home Screen" sheet. Sliding iPhone/Android switch. Numbered steps.
+    // Picture: a phone with the "Add to Home Screen" sheet. Words: left. Numbered steps.
     a2hs() {
-      const { hero, body } = buildInstallGuideContent();
-      const advance = () => {
-        dismissInstallGuide();
-        next();
+      const phone = h(
+        'div',
+        { class: 'a2hs', 'aria-hidden': 'true' },
+        h('div', { class: 'a2hs__phone' }, h('div', { class: 'a2hs__page' }), h('div', { class: 'a2hs__bar' }, h('span', { class: 'a2hs__share' }, icon('share', { size: 20 })))),
+        h('div', { class: 'a2hs__sheet' }, h('span', { class: 'a2hs__row' }, 'Add to Home Screen'), h('span', { class: 'a2hs__row a2hs__row--dim' }, 'Add Bookmark')),
+      );
+      const steps = h('ol', { class: 'a2hs__steps' }, h('li', {}, copy.a2hs.step1), h('li', {}, copy.a2hs.step2));
+      return {
+        el: layout({
+          variant: 'phone',
+          hero: phone,
+          title: copy.a2hs.title,
+          lede: copy.a2hs.lede,
+          body: [steps],
+          actions: [primary(copy.a2hs.done, next), quiet(copy.a2hs.next, next)],
+        }),
       };
-      const built = layout({
-        variant: 'phone',
-        hero,
-        title: copy.a2hs.title,
-        body,
-        actions: [h('button', { class: 'btn btn--quiet btn--wide a2hs__continue', type: 'button', onClick: advance }, copy.a2hs.next)],
-      });
-      const titleEl = built.querySelector('h1');
-      if (titleEl) titleEl.after(renderInstallLede());
-      return { el: built };
     },
 
     // Picture: confetti with Pip celebrating, large. Words: centred and big.

@@ -76,6 +76,13 @@ export function localMinutesOfDay(timeZone, date = new Date()) {
   return parts.hour * 60 + parts.minute;
 }
 
+/** The day after a day key: "2026-11-19" -> "2026-11-20" (handles month and year ends). */
+export function nextDayKey(dayKey) {
+  const date = new Date(`${dayKey}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
 /**
  * THE DAY-KEY RULE
  * ----------------

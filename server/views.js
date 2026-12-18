@@ -18,7 +18,7 @@
  * by a curious person with the browser's developer tools, even if the screen hides it.
  */
 
-import { categoryName } from './config.js';
+import { categoryName, availableCategories } from './config.js';
 
 /**
  * The rule itself, in one small function.
@@ -136,15 +136,49 @@ export function buildHistoryView({ members, days, hasMore, viewerId, before = nu
 }
 
 /**
+ * The couple's category settings as one viewer sees them.
+ *   available  the list from server/config.js (the phones build every toggle from this)
+ *   current    slugs in effect today
+ *   next       a change that starts on a later day (or null): { categories, startsOn, byMe, byName, at }
+ *   chosenBy   who picked at sign-up (or null for accounts older than the feature): { byMe, name }
+ * With no saved settings every category is on.
+ * @param {{enabled:string[], pending:string[]|null, pendingFrom:string|null, pendingBy:string|null, pendingAt:string|null, chosenBy:string|null}} [raw]
+ */
+export function buildCategoriesView({ raw, members, viewerId }) {
+  const available = availableCategories();
+  const person = (id) => (id ? members.find((m) => m.id === id) || null : null);
+  const current = raw ? raw.enabled : available.map((c) => c.slug);
+  const waitingBy = raw && raw.pending ? person(raw.pendingBy) : null;
+  const chooser = raw ? person(raw.chosenBy) : null;
+  return {
+    available,
+    current,
+    next: raw && raw.pending
+      ? {
+        categories: raw.pending,
+        startsOn: raw.pendingFrom,
+        byMe: Boolean(waitingBy) && waitingBy.id === viewerId,
+        byName: waitingBy ? waitingBy.display_name : null,
+        at: toIso(raw.pendingAt),
+      }
+      : null,
+    chosenBy: chooser ? { byMe: chooser.id === viewerId, name: chooser.display_name } : null,
+  };
+}
+
+/**
  * The full snapshot for one viewer (sent as `state`, and inside `auth_ok`).
  * @param {object} args
  * @param {{code:string, anniversary_date:string|null}} args.couple
  * @param {{id:string, display_name:string, timezone:string}[]} args.members
  * @param {object|null} args.today  null until both people have joined
+ * @param {object} [args.categories]  raw category settings (see buildCategoriesView)
  * @param {string} args.viewerId
  * @param {Date} [args.serverNow]
  */
-export function buildStateView({ couple, members, today, viewerId, serverNow = new Date() }) {
+export function buildStateView({
+  couple, members, today, categories, viewerId, serverNow = new Date(),
+}) {
   const me = members.find((m) => m.id === viewerId);
   const partner = members.find((m) => m.id !== viewerId) || null;
   if (!me) throw new Error('viewer is not a member of this couple');
@@ -160,6 +194,7 @@ export function buildStateView({ couple, members, today, viewerId, serverNow = n
     me: { id: me.id, name: me.display_name, timezone: me.timezone },
     partner: partner ? { id: partner.id, name: partner.display_name, timezone: partner.timezone } : null,
     today: today ? buildTodayView({ today, members, viewerId }) : null,
+    categories: buildCategoriesView({ raw: categories, members, viewerId }),
     // EXTENSION POINT (phase 4): partner mood goes here, e.g. `partnerMood`.
   };
 }

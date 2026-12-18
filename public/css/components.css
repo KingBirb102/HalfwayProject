@@ -769,6 +769,78 @@ input[type='search']::-webkit-search-cancel-button {
   color: var(--ink-soft);
   line-height: 1.5;
 }
+/* ---- Question categories: the toggle list (sign-up, and Settings) --------------------------------- */
+.cat-picker {
+  display: grid;
+  gap: var(--sp-2);
+}
+.cat-list {
+  display: grid;
+}
+.cat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  min-height: var(--tap);
+  padding-block: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+}
+.cat-row:last-child {
+  border-bottom: 0;
+}
+.cat-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cat-row__name {
+  color: var(--ink);
+  font-weight: 600;
+}
+.cat-row__blurb {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+.cat-row.is-off .cat-row__name {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+/* Shown to the person who did not choose: the choices are visible but not changeable. */
+.cat-list.is-readonly .switch {
+  cursor: default;
+}
+.cat-list.is-readonly .cat-row.is-off {
+  opacity: 0.6;
+}
+.cat-settings .cat-picker {
+  margin-top: var(--sp-1);
+}
+.cat-waiting {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-field);
+  background: rgba(255, 255, 255, 0.06);
+}
+.cat-waiting__line {
+  color: var(--ink);
+}
+.cat-actions {
+  display: flex;
+  margin-top: var(--sp-2);
+}
+/* The reshuffle button is plain underlined text (not a pill), under the toggles. */
+.cat-reshuffle {
+  align-self: flex-start;
+  margin-top: var(--sp-3);
+  padding-inline: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .switch,
   .switch::after {

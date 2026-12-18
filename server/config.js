@@ -57,25 +57,40 @@ export const config = {
   PUSH_SEND_TIMEOUT_MS: 10 * 1000,
   PUSH_RETRY_DELAY_MS: 1500, // one retry after a network error or a 5xx from the push service
   PUSH_SKIP_IF_CONNECTED: false, // true = no push to someone who has the app open right now
-  PUSH_QUIET_HOURS: { startHour: 22, endHour: 8 }, // local time of the RECEIVER; holds back "new question" and reminders
-  PUSH_NEW_QUESTION_MAX_AGE_MS: 20 * 60 * 60 * 1000, // never announce a day that is already this old
-  PUSH_REMINDER_AFTER_MS: 3 * 60 * 60 * 1000, // partner answered this long ago and you haven't: one gentle nudge
+  PUSH_REMINDER_AFTER_MS: 3 * 60 * 60 * 1000, // partner answered this long ago and you still haven't: one gentle nudge
+  PUSH_REMINDER_FIXED_EXCLUDE_MIN: 30, // the partner-answered reminder stays quiet within this many minutes of 4:00pm or 8:45pm (those two already cover it)
   PUSH_LOG_KEEP_DAYS: 30,
   PUSH_TEST_COOLDOWN_MS: 30 * 1000, // per person, for the "send me a test notification" button
 
-  // ---- Categories (slug -> display name) ----------------------------
+  // ---- Categories ----------------------------------------------------
+  // THE ONE PLACE the list of categories lives. The sign-up screen, the Settings toggles and the
+  // daily picker are all built from this list (the server sends it to the phones), so to add,
+  // rename, reorder or remove a category you only edit it here:
+  //   slug   a short id: lowercase letters, digits and dashes. Questions in data/questions.json
+  //          point at it, and couples' choices are saved by it. Never reuse a slug for a different idea.
+  //   name   what people see.
+  //   blurb  (optional) the small line under the name on the toggle.
+  // Adding one: add a line here, then add questions with that category to data/questions.json.
+  //   (Couples who have EVERYTHING on, including every account made before this feature, get it on
+  //   automatically. Couples who switched some categories off get it off until they turn it on in Settings.)
+  // Removing one: delete its line. It simply stops being offered; saved choices that mention it are ignored.
   CATEGORIES: [
-    { slug: 'basic', name: 'Basic' },
-    { slug: 'connection', name: 'Connection' },
-    { slug: 'long-distance', name: 'Long Distance' },
-    { slug: 'random', name: 'Random' },
-    { slug: 'future', name: 'Future' },
-    { slug: 'communication', name: 'Communication' },
-    { slug: 'important', name: 'Important' },
-    { slug: 'everyday-life', name: 'Everyday Life' },
-    { slug: 'sex', name: 'Sex & Intimacy' },
+    { slug: 'basic', name: 'Basic', blurb: 'The small things about your partner <3' },
+    { slug: 'connection', name: 'Connection', blurb: 'Learning your partner loves' },
+    { slug: 'long-distance', name: 'Long Distance', blurb: 'A' },
+    { slug: 'random', name: 'Random', blurb: 'B' },
+    { slug: 'future', name: 'Future', blurb: 'C' },
+    { slug: 'communication', name: 'Communication', blurb: 'D' },
+    { slug: 'important', name: 'Important', blurb: 'E' },
+    { slug: 'everyday-life', name: 'Everyday Life', blurb: 'F' },
+    { slug: 'sex', name: 'Sex & Intimacy', blurb: 'G' },
   ],
 };
+
+/** The category list exactly as the phones get it (sign-up screen and Settings are built from this). */
+export function availableCategories() {
+  return config.CATEGORIES.map(({ slug, name, blurb }) => ({ slug, name, blurb: blurb || '' }));
+}
 
 /** Looks up a category's friendly name; falls back to the slug. */
 export function categoryName(slug) {

@@ -12,16 +12,18 @@ import { getCoupleWithMembers } from './couples.js';
 import { ensureToday } from './daily.js';
 import { getQuestionsByIds } from './questions.js';
 import { getMessagesForDaily } from './messages.js';
+import { getCategoryState } from './categories.js';
 
 /**
- * @returns {{couple: object, members: object[], today: object|null}}
+ * @returns {{couple: object, members: object[], today: object|null, categories: object}}
  */
 export function loadSnapshot(coupleId, now = new Date()) {
   const { couple, members } = getCoupleWithMembers(coupleId);
   if (!couple) throw new Error('couple not found');
 
-  const ensured = ensureToday(coupleId, now); // lazy day check on every load
-  if (!ensured) return { couple, members, today: null };
+  const ensured = ensureToday(coupleId, now); // lazy day check on every load (may start a waiting category change)
+  const categories = getCategoryState(coupleId); // after ensureToday, so a change that just came due is included
+  if (!ensured) return { couple, members, today: null, categories };
 
   const { daily } = ensured;
   const questionIds = [...daily.option_ids];
@@ -35,5 +37,5 @@ export function loadSnapshot(coupleId, now = new Date()) {
   const chosenQuestion = daily.chosen_question_id ? byId.get(daily.chosen_question_id) || null : null;
   const messages = chosenQuestion ? getMessagesForDaily(daily.id) : [];
 
-  return { couple, members, today: { daily, options, chosenQuestion, messages } };
+  return { couple, members, today: { daily, options, chosenQuestion, messages }, categories };
 }
