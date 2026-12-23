@@ -23,11 +23,18 @@ const PATHS = {
   letter: ['M3.8 6 h16.4 v12 h-16.4 z', 'M4.2 6.6 L12 13 L19.8 6.6'],
   key: ['M11.4 12 H20.2', 'M17.2 12 v3.2', 'M20.2 12 v2.4'],
   retry: ['M19 12 a7 7 0 1 1 -2.1 -5', 'M19 4.8 v4.6 h-4.6'],
+  menu: ['M4.5 7 h15', 'M4.5 12 h15', 'M4.5 17 h15'],
+  more: [],
 };
 
 const EXTRAS = {
   key: () => [s('circle', { cx: 7.8, cy: 12, r: 3.6 })],
   sliders: () => [s('circle', { cx: 15, cy: 8, r: 2.3 }), s('circle', { cx: 9, cy: 16, r: 2.3 })],
+  more: () => [
+    s('circle', { cx: 12, cy: 5.5, r: 1.4, fill: 'currentColor', stroke: 'none' }),
+    s('circle', { cx: 12, cy: 12, r: 1.4, fill: 'currentColor', stroke: 'none' }),
+    s('circle', { cx: 12, cy: 18.5, r: 1.4, fill: 'currentColor', stroke: 'none' }),
+  ],
 };
 
 /**

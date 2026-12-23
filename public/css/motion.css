@@ -79,13 +79,12 @@
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.6); }
 }
 @keyframes a2hs-sheet {
-  0%, 20% { opacity: 0; transform: translateY(16px); }
-  35%, 85% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(16px); }
+  0%, 25% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes a2hs-tap {
-  0%, 10%, 30%, 100% { transform: scale(1); }
-  18% { transform: scale(1.3); }
+  0%, 15%, 55%, 100% { transform: scale(1); }
+  32% { transform: scale(1.28); }
 }
 
 /* ---- Staggered entrance: used on each screen's first appearance ------------------------ */
@@ -123,9 +122,9 @@
 .sealed:not(.is-open) .envelope { animation: sway 3.6s ease-in-out infinite; }
 .sealed:not(.is-open) .envelope__seal { animation: pulse 2.4s ease-in-out infinite; }
 
-/* ---- Add-to-home-screen illustration ----------------------------------------------------------- */
-.a2hs__sheet { animation: a2hs-sheet 5s var(--ease-out) infinite; }
-.a2hs__share { animation: a2hs-tap 5s ease-in-out infinite; }
+/* ---- Add-to-home-screen illustration: plays once on load or platform switch, then stays static */
+.a2hs__sheet { animation: a2hs-sheet 1.1s var(--ease-out) both; }
+.a2hs__share { animation: a2hs-tap 1.1s ease-in-out both; }
 
 /* ---- View Transitions: the chosen question expands into the answering screen ------------------ */
 ::view-transition-old(root),
@@ -173,6 +172,8 @@
   .envelope__letter { transition: none; }
   .sealed.is-open .envelope { opacity: 0; transition: opacity var(--dur-3) linear; }
   .progress__seg::after { transition: none; }
+  .platform-toggle__thumb,
+  .platform-toggle__btn { transition: none; }
   .option { transition: opacity var(--dur-2) linear; }
   .option.is-leaving { transform: none; }
   .btn:active,

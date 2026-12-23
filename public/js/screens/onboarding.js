@@ -46,19 +46,17 @@ import { segmentedInput } from '../components/segmentedInput.js';
 import { createTzPicker } from '../components/tzPicker.js';
 import { createCategoryPicker } from '../components/categoryPicker.js';
 import { showToast } from '../components/toast.js';
+import { buildInstallGuideContent, renderInstallLede } from './installGuide.js';
+import { dismissInstallGuide, shouldShowInstallGuide } from '../lib/install.js';
 import * as actions from '../actions.js';
 import * as store from '../state.js';
 
 const PROGRESS_HIDDEN_ON = new Set(['welcome', 'finish', 'login']);
 const NO_BACK_ON = new Set(['welcome', 'a2hs', 'finish']);
 
-/** True on iPhone/iPad Safari when NOT yet added to the home screen. */
+/** True on mobile browsers when NOT yet added to the home screen and not yet dismissed. */
 export function shouldShowHomeScreenGuide() {
-  const ua = navigator.userAgent || '';
-  const isIos = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isOtherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
-  const standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-  return isIos && !isOtherBrowser && !standalone;
+  return shouldShowInstallGuide();
 }
 
 /** @param {{onDone: () => void}} options */
@@ -726,25 +724,23 @@ export function createOnboarding({ onDone }) {
       };
     },
 
-    // Picture: a phone with the "Add to Home Screen" sheet. Words: left. Numbered steps.
+    // Picture: a phone with the "Add to Home Screen" sheet. Sliding iPhone/Android switch. Numbered steps.
     a2hs() {
-      const phone = h(
-        'div',
-        { class: 'a2hs', 'aria-hidden': 'true' },
-        h('div', { class: 'a2hs__phone' }, h('div', { class: 'a2hs__page' }), h('div', { class: 'a2hs__bar' }, h('span', { class: 'a2hs__share' }, icon('share', { size: 20 })))),
-        h('div', { class: 'a2hs__sheet' }, h('span', { class: 'a2hs__row' }, 'Add to Home Screen'), h('span', { class: 'a2hs__row a2hs__row--dim' }, 'Add Bookmark')),
-      );
-      const steps = h('ol', { class: 'a2hs__steps' }, h('li', {}, copy.a2hs.step1), h('li', {}, copy.a2hs.step2));
-      return {
-        el: layout({
-          variant: 'phone',
-          hero: phone,
-          title: copy.a2hs.title,
-          lede: copy.a2hs.lede,
-          body: [steps],
-          actions: [primary(copy.a2hs.done, next), quiet(copy.a2hs.next, next)],
-        }),
+      const { hero, body } = buildInstallGuideContent();
+      const advance = () => {
+        dismissInstallGuide();
+        next();
       };
+      const built = layout({
+        variant: 'phone',
+        hero,
+        title: copy.a2hs.title,
+        body,
+        actions: [h('button', { class: 'btn btn--quiet btn--wide a2hs__continue', type: 'button', onClick: advance }, copy.a2hs.next)],
+      });
+      const titleEl = built.querySelector('h1');
+      if (titleEl) titleEl.after(renderInstallLede());
+      return { el: built };
     },
 
     // Picture: confetti with Pip celebrating, large. Words: centred and big.
