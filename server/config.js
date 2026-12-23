@@ -75,15 +75,15 @@ export const config = {
   //   automatically. Couples who switched some categories off get it off until they turn it on in Settings.)
   // Removing one: delete its line. It simply stops being offered; saved choices that mention it are ignored.
   CATEGORIES: [
-    { slug: 'basic', name: 'Basic', blurb: 'The small things about your partner <3' },
+    { slug: 'basic', name: 'Basic', blurb: 'Learning the small things about your partner <3' },
     { slug: 'connection', name: 'Connection', blurb: 'Learning your partner loves' },
-    { slug: 'long-distance', name: 'Long Distance', blurb: 'A' },
-    { slug: 'random', name: 'Random', blurb: 'B' },
-    { slug: 'future', name: 'Future', blurb: 'C' },
-    { slug: 'communication', name: 'Communication', blurb: 'D' },
-    { slug: 'important', name: 'Important', blurb: 'E' },
-    { slug: 'everyday-life', name: 'Everyday Life', blurb: 'F' },
-    { slug: 'sex', name: 'Sex & Intimacy', blurb: 'G' },
+    { slug: 'long-distance', name: 'Long Distance', blurb: 'Questions to help close the distance' },
+    { slug: 'random', name: 'Random', blurb: 'Random questions about your partner' },
+    { slug: 'future', name: 'Future', blurb: 'Asking where this relationship might lead' },
+    { slug: 'communication', name: 'Communication', blurb: 'Learning how to best communicate with your partner' },
+    { slug: 'important', name: 'Important', blurb: 'Misc. questions about important parts of your relationship' },
+    { slug: 'everyday-life', name: 'Everyday Life', blurb: 'Misc. questions about how you live day-to-day' },
+    { slug: 'sex', name: 'Sex & Intimacy', blurb: 'Questions about your partners intimate preferences' }
   ],
 };
 

@@ -164,6 +164,7 @@ export function createSettings() {
   );
   const logOutBlock = h('div', { class: 'settings__block' }, logOutButton);
 
+  // ---- category section
   const categoryBlock = createCategorySettings();
   const blocks = [nameForm, zoneHolder, createNotificationSettings(), categoryBlock, lookBlock, codeBlock, logOutBlock];
   const screen = h(
